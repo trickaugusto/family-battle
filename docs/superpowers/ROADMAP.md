@@ -8,10 +8,12 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (13/10/2026)
 
-**Plano 2 (`lib/game`) em andamento** na branch `lib-game` (execução native). Continuar da primeira checkbox `- [ ]` aberta em `plans/2026-10-13-lib-game.md`.
+**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`, depois do merge do PR do Plano 2.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
-- Plano 2: escrito e aprovado em 13/10; ao terminar, abre PR para revisão humana.
+- Plano 2 (`lib/game`): **feito** na branch `lib-game`, PR aberto aguardando revisão/merge.
+- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`.
+- Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
 
 ## Como retomar (leia primeiro)
 
@@ -26,7 +28,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | # | Plano | Status | Arquivo |
 | --- | --- | --- | --- |
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
-| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | em andamento | `plans/2026-10-13-lib-game.md` |
+| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
@@ -87,3 +89,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 11: bônus de fase, pódio e entrada tardia (`bonuses.ts`).
 - 13/10/2026 — Plano 2, Task 12: troféus com elegibilidade e desempate por semente (`awards.ts`).
 - 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
+- 13/10/2026 — Plano 2, Task 14: teste de pureza do `lib/game`. Revisão da branch inteira (revisor novo): 1 Important (arredondamento de `q4` no meio-ponto pulava o desempate por "gostoso") e a falta de conversão `numeric(8,4)` ↔ pontos-base, ambos corrigidos com teste RED→GREEN; 4 Minors adiados (notas pro Plano 5 no "Estado atual"). 177 testes verdes, lint e typecheck limpos. Plano 2 **feito**; PR aberto. **Próximo: planejar o Plano 3 (Identidade).**
