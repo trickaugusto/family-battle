@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { config as loadEnv } from "dotenv";
 import { defineConfig } from "vitest/config";
 
@@ -5,6 +7,12 @@ import { defineConfig } from "vitest/config";
 loadEnv({ path: ".env.local" });
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      // `server-only` lança fora do runtime do Next; nos testes vira no-op.
+      "server-only": fileURLToPath(new URL("./tests/server-only-stub.ts", import.meta.url)),
+    },
+  },
   test: {
     environment: "node",
     globals: false,
