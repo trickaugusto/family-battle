@@ -77,3 +77,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 1: tipos, config do evento (`parseGameConfig`) e `Rng` com semente.
 - 13/10/2026 — Plano 2, Task 2: odds travadas em pontos-base e pagamento (`odds.ts`).
 - 13/10/2026 — Plano 2, Task 3: abertura de mercados e validação de apostas (`markets.ts`, `bet-rules.ts`).
+- 13/10/2026 — Plano 2, Task 4: notas da classificatória e desempate com semente (`scoring.ts`).
