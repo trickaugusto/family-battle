@@ -38,15 +38,13 @@ export async function resetDb(): Promise<void> {
 }
 
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ"; // sem O, I, L
-let codeSeq = 0;
 
-/** Gera um código de evento válido e único por processo de teste. */
+/** Gera um código de evento válido (4 letras sem O/I/L), aleatório. */
 export function newCode(): string {
-  codeSeq += 1;
-  const n = codeSeq;
-  const a = CODE_ALPHABET[n % CODE_ALPHABET.length]!;
-  const b = CODE_ALPHABET[(n >> 2) % CODE_ALPHABET.length]!;
-  const c = CODE_ALPHABET[(n >> 4) % CODE_ALPHABET.length]!;
-  const d = CODE_ALPHABET[(n >> 6) % CODE_ALPHABET.length]!;
-  return `${a}${b}${c}${d}`;
+  let code = "";
+  for (let i = 0; i < 4; i += 1) {
+    const idx = Math.floor(Math.random() * CODE_ALPHABET.length);
+    code += CODE_ALPHABET[idx]!;
+  }
+  return code;
 }

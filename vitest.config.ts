@@ -9,5 +9,9 @@ export default defineConfig({
     environment: "node",
     globals: false,
     include: ["tests/**/*.test.ts"],
+    // Testes de integração compartilham um único banco Postgres local.
+    // Rodar os arquivos em série evita que o truncate de um arquivo
+    // interfira nas inserções de outro.
+    fileParallelism: false,
   },
 });
