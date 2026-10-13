@@ -1,10 +1,10 @@
-import { afterAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { newCode, queryTestDb, resetDb, testSql } from "./helpers";
 
 /**
- * Testes de integração das migrations de batalha, apostas, leilão,
- * patrocínio e troféus (seções 3.2–3.5 do spec).
+ * Integration tests for the battle, bets, auction, sponsors and awards
+ * migrations (spec sections 3.2–3.5).
  */
 
 type Ids = { eventId: string; battleId: string };
@@ -51,7 +51,7 @@ afterAll(async () => {
 });
 
 describe("ratings", () => {
-  test("é único por (voter_id, dish_id)", async () => {
+  it("should be unique per (voter_id, dish_id)", async () => {
     const { eventId, battleId } = await seedEventWithBattle();
     const voter = await newParticipant(eventId, "Voter");
     const dish = await newDish(battleId);
@@ -60,7 +60,7 @@ describe("ratings", () => {
     await expect(queryTestDb(insert)).rejects.toThrow();
   });
 
-  test("rejeita nota fora de 1..5", async () => {
+  it("should reject a score outside 1..5", async () => {
     const { eventId, battleId } = await seedEventWithBattle();
     const voter = await newParticipant(eventId, "V2");
     const dish = await newDish(battleId);
@@ -73,7 +73,7 @@ describe("ratings", () => {
 });
 
 describe("markets", () => {
-  test("aceita só os 6 tipos do spec", async () => {
+  it("should accept only the six market kinds from the spec", async () => {
     const { battleId } = await seedEventWithBattle();
     await expect(
       queryTestDb(`insert into markets(game_id, stage, kind) values ('${battleId}', 'qualif', 'xpto')`),
@@ -85,7 +85,7 @@ describe("markets", () => {
 });
 
 describe("bets", () => {
-  test("stake fora de 10..100 é rejeitado", async () => {
+  it("should reject a stake outside 10..100", async () => {
     const { eventId, battleId } = await seedEventWithBattle();
     const bettor = await newParticipant(eventId, "Bettor");
     const market = await queryTestDb<{ id: string }>(
@@ -104,7 +104,7 @@ describe("bets", () => {
 });
 
 describe("sponsors", () => {
-  test("no máximo um sponsor entrance por evento", async () => {
+  it("should allow at most one entrance sponsor per event", async () => {
     const { eventId } = await seedEventWithBattle();
     await queryTestDb(
       `insert into sponsors(event_id, name, tier) values ('${eventId}', 'A', 'entrance')`,

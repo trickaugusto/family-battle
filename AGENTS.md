@@ -38,6 +38,12 @@ MVP do **Family Battle** (Natal 2026): hub de jogos em família com uma batalha 
 - Dependências com **versão exata** (sem `^`/`~`).
 - Migrations SQL são a **fonte da verdade**; o schema Drizzle espelha o banco.
 
+## Testes
+
+- Nomes de teste **em inglês**, estilo BDD: `should ...`, encadeando com `and ...`; quando usar `describe`, o bloco nomeia o sujeito e o `it(...)` descreve o comportamento. Exemplos: `it("should reject a code with forbidden letters")`, `describe("wallets", () => it("should not allow a negative balance"))`.
+- Um comportamento por teste; nome claro que descreve o comportamento, não a implementação.
+- Assert sobre comportamento real, não sobre mocks.
+
 ## Segurança (inegociável)
 
 - O **servidor é a autoridade**: sorteio, odds, saldo, notas e pagamentos são decididos no servidor. O cliente só exibe.

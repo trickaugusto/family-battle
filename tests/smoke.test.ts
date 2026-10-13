@@ -1,5 +1,7 @@
-import { expect, test } from "vitest";
+import { describe, expect, it } from "vitest";
 
-test("ambiente de teste roda", () => {
-  expect(1 + 1).toBe(2);
+describe("test environment", () => {
+  it("should run", () => {
+    expect(1 + 1).toBe(2);
+  });
 });

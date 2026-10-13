@@ -1,10 +1,10 @@
-import { afterAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { newCode, queryTestDb, resetDb, testSql } from "./helpers";
 
 /**
- * Testes de integração do schema de hub/identidade/carteira.
- * Exigem Supabase local no ar e as migrations aplicadas (npm run db:reset).
+ * Integration tests for the hub/identity/wallet schema.
+ * Require the local Supabase running with migrations applied (npm run db:reset).
  */
 
 async function familyId(): Promise<string> {
@@ -23,14 +23,14 @@ afterAll(async () => {
 });
 
 describe("events.code", () => {
-  test("aceita 4 letras válidas", async () => {
+  it("should accept four valid letters", async () => {
     const fid = await familyId();
     await expect(
       queryTestDb(`insert into events(family_id, name, code) values ('${fid}', 'x', '${newCode()}')`),
     ).resolves.toBeTruthy();
   });
 
-  test("rejeita letras proibidas (O, I, L)", async () => {
+  it("should reject forbidden letters (O, I, L)", async () => {
     const fid = await familyId();
     await expect(
       queryTestDb(`insert into events(family_id, name, code) values ('${fid}', 'y', 'AOCD')`),
@@ -39,7 +39,7 @@ describe("events.code", () => {
 });
 
 describe("wallets", () => {
-  test("balance não pode ser negativo", async () => {
+  it("should not allow a negative balance", async () => {
     const fid = await familyId();
     const ev = await queryTestDb<{ id: string }>(
       `insert into events(family_id, name, code) values ('${fid}', 'ev', '${newCode()}') returning id`,
@@ -60,7 +60,7 @@ describe("wallets", () => {
 });
 
 describe("members", () => {
-  test("nome é único por família", async () => {
+  it("should enforce a unique name per family", async () => {
     const fid = await familyId();
     await queryTestDb(`insert into members(family_id, name) values ('${fid}', 'Dup')`);
     await expect(
@@ -70,7 +70,7 @@ describe("members", () => {
 });
 
 describe("participants.role", () => {
-  test("rejeita papel inválido", async () => {
+  it("should reject an invalid role", async () => {
     const fid = await familyId();
     const ev = await queryTestDb<{ id: string }>(
       `insert into events(family_id, name, code) values ('${fid}', 'ev', '${newCode()}') returning id`,
