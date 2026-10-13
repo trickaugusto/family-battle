@@ -8,11 +8,12 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (13/10/2026)
 
-**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`, depois do merge do PR do Plano 2.
+**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
-- Plano 2 (`lib/game`): **feito** na branch `lib-game`, PR aberto aguardando revisão/merge.
-- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`.
+- Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
+- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. A execução roda numa branch `identidade` a partir de `main`.
+- O Plano 3 usa o que já existe: `lib/server/db.ts` (transação), `lib/server/ledger.ts` (`applyCoins`), `lib/server/idempotency.ts`, e de `lib/game` o `lateJoinCredits` (B4: bônus de quem entra no meio do evento) e o `isAtOrAfter`.
 - Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
 
 ## Como retomar (leia primeiro)
@@ -90,3 +91,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 12: troféus com elegibilidade e desempate por semente (`awards.ts`).
 - 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
 - 13/10/2026 — Plano 2, Task 14: teste de pureza do `lib/game`. Revisão da branch inteira (revisor novo): 1 Important (arredondamento de `q4` no meio-ponto pulava o desempate por "gostoso") e a falta de conversão `numeric(8,4)` ↔ pontos-base, ambos corrigidos com teste RED→GREEN; 4 Minors adiados (notas pro Plano 5 no "Estado atual"). 177 testes verdes, lint e typecheck limpos. Plano 2 **feito**; PR aberto. **Próximo: planejar o Plano 3 (Identidade).**
+- 13/10/2026 — PR #2 (Plano 2) mergeado na `main`. `semantic-review/` (relatórios locais do revisor) entrou no `.gitignore`. **Próximo: planejar o Plano 3 (Identidade)** numa conversa nova.
