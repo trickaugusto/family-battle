@@ -277,8 +277,9 @@ Bilhete vencedor recebe `payout = floor(stake × locked_odd)` e uma linha `bet_w
 ### 6.5 Pote em dinheiro (`pot.ts`)
 
 - `pote = R$10 × cozinheiros com paid = true`, incluindo desistentes.
-- Divisão: 60% pro 1º (vencedor da final), 30% pro 2º (perdedor da final) e 10% pro 3º (3º da classificatória).
-- Valores em centavos, arredondados pra baixo. A sobra de centavos vai pro 1º.
+- Divisão: o 2º (perdedor da final) recebe R$10, o valor da própria inscrição; o 1º (vencedor da final) recebe `pote − R$10`. Do 3º em diante ninguém recebe.
+- Quem não pagou ("só come e vota") não entra no pote. O dinheiro dos desistentes fica no pote e vai pro 1º.
+- Valores em centavos, sem arredondamento: o pote é sempre múltiplo de R$10.
 - O app só exibe a divisão. O pagamento é por Pix, fora do app.
 
 ### 6.6 Sorteio de sobremesa e ingrediente (`draw.ts`)
@@ -352,7 +353,7 @@ As migrations SQL em `supabase/migrations` são a fonte da verdade do banco. O s
 
 Em ordem de prioridade:
 
-1. **`lib/game`, unitários, com TDD.** Cada regra do doc de negócio vira caso de teste: odd com semente, limites 1,1x / 10x / 15x, bônus por minuto, descarte de extremos (com 2, 3 e 10 notas), desempates, polêmico, margin, comissão, pote com arredondamento, transições de fase e pré-condições.
+1. **`lib/game`, unitários, com TDD.** Cada regra do doc de negócio vira caso de teste: odd com semente, limites 1,1x / 10x / 15x, bônus por minuto, descarte de extremos (com 2, 3 e 10 notas), desempates, polêmico, margin, comissão, divisão do pote (2º recebe R$10, 1º o resto), transições de fase e pré-condições.
 2. **RLS, integração contra o Supabase local.** Um teste por linha da tabela 2.3, por exemplo: "cozinheiro A não lê o `draw` de B" e "ninguém lê `ratings` alheios".
    - Também testa que **`anon` e `authenticated` não conseguem INSERT/UPDATE/DELETE em nenhuma tabela** (o teste percorre todas as tabelas do schema).
 3. **Concorrência:**

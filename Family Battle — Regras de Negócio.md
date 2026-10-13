@@ -6,7 +6,7 @@ Oct 8, 2026 · @Patrick Augusto de Oliveira
 
 O Family Battle é um hub de jogos em família. O MVP é o Natal de 2026, com dois jogos ligados por uma economia de moedas: a **batalha de sobremesas** e o **leilão**.
 
-- Na batalha, cozinheiros sorteiam uma sobremesa, a família prova às cegas, vota e aposta. O vencedor leva o pote em dinheiro real.
+- Na batalha, cozinheiros sorteiam uma sobremesa, a família prova às cegas, vota e aposta. O campeão leva o pote em dinheiro real, e o 2º lugar recebe a inscrição de volta.
 - Durante a batalha, todos ganham e perdem moedas (falsas), que depois são gastas no leilão de itens baratos.
 - Tudo acontece no mesmo dia. O app roda no celular de cada um e numa TV com o placar ao vivo.
 
@@ -23,7 +23,7 @@ Quatro papéis cobrem o evento. O organizador é o único que sabe quem fez cada
 
 ## Inscrição e prêmio
 
-Cada cozinheiro paga R$10, e o pote é dividido em 60% / 30% / 10% entre os três primeiros. Com 8 a 10 cozinheiros, o pote fica entre R$80 e R$100.
+Cada cozinheiro paga R$10. A batalha tem duas etapas, a classificatória e a final, e só os 2 finalistas recebem dinheiro: o 2º lugar recebe de volta o valor da própria inscrição, e todo o resto do pote vai pro campeão. Com 8 a 10 cozinheiros, o pote fica entre R$80 e R$100, e o campeão leva de R$70 a R$90.
 
 - O pagamento é por Pix, fora do app. O app só registra quem pagou.
 - A inscrição fecha antes do sorteio. Cozinheiro que não pagou até o admin liberar o sorteio vira "só come e vota" e não sorteia.
@@ -32,11 +32,13 @@ Cada cozinheiro paga R$10, e o pote é dividido em 60% / 30% / 10% entre os trê
 
 | Posição | Quem é | Parte do pote |
 | --- | --- | --- |
-| 1º | Vencedor da final | 60% |
-| 2º | Perdedor da final | 30% |
-| 3º | 3º lugar da classificatória | 10% |
+| 1º | Vencedor da final | O pote menos R$10 |
+| 2º | Perdedor da final | R$10 (a própria inscrição de volta) |
+| 3º em diante | Demais cozinheiros | Nada |
 
-**Desistência:** quem desiste depois do sorteio não recebe o valor de volta, e o dinheiro fica no pote. O admin marca a pessoa como desistente, e ela continua no evento votando e apostando. Cozinheiro cujo prato não chega no dia fica igual a um desistente.
+Quem virou "só come e vota" por não pagar não entra no pote.
+
+**Desistência:** quem desiste depois do sorteio não recebe o valor de volta, e o dinheiro fica no pote (ou seja, vai pro campeão). O admin marca a pessoa como desistente, e ela continua no evento votando e apostando. Cozinheiro cujo prato não chega no dia fica igual a um desistente.
 
 ## Entrada no app
 
