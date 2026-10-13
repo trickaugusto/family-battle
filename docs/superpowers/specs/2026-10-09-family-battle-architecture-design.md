@@ -4,7 +4,7 @@ Oct 9, 2026 · Spec de arquitetura
 
 Referências:
 
-- Regras de negócio: [`Family Battle — Regras de Negócio.md`](../../../Family%20Battle%20—%20Regras%20de%20Negócio.md)
+- Regras de negócio: [`docs/regras-de-negocio.md`](../../regras-de-negocio.md)
 - Design das telas: canvas "Family Battle — Natal 2026" (claude.ai/artifact/TzshKueLfvoGoRXP44xu8w), com 18 artboards de celular, admin, TV e entrada
 
 ## 1. Visão geral

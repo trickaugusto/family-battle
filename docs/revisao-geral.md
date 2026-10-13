@@ -2,7 +2,7 @@
 
 Oct 13, 2026 · Revisão das regras de negócio, do spec de arquitetura e do canvas de design, já com as mudanças da reunião (ainda sem commit).
 
-O que foi lido: `Family Battle — Regras de Negócio.md`, `docs/superpowers/specs/2026-10-09-family-battle-architecture-design.md`, as 20 telas do canvas "Family Battle — Natal 2026" e a thread "Revisão dos tópicos da reunião".
+O que foi lido: `docs/regras-de-negocio.md`, `docs/superpowers/specs/2026-10-09-family-battle-architecture-design.md`, as 20 telas do canvas "Family Battle — Natal 2026" e a thread "Revisão dos tópicos da reunião".
 
 Resumo: a base está sólida e dá pra começar pelo `lib/game` (odds, notas, liquidação, pote) já. Antes de escrever a máquina de fases e as telas, há **6 decisões suas** e **7 lacunas no spec** que mudam o modelo de dados ou o fluxo. Os riscos do dia são quase todos de login/sessão no celular e do admin como ponto único de falha.
 

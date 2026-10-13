@@ -1,0 +1,54 @@
+# Family Battle — Decisões consolidadas
+
+Registro único das decisões de negócio, dos riscos tratados e das lacunas resolvidas no spec. Fonte: `docs/regras-de-negocio.md`, `docs/superpowers/specs/2026-10-09-family-battle-architecture-design.md` e `docs/revisao-geral.md` (reunião de 13/10/2026).
+
+Serve pra qualquer sessão nova entender *por que* o modelo e o fluxo estão como estão, sem reabrir discussões já encerradas.
+
+## Decisões de negócio (D) — reunião 13/10
+
+| # | Decisão | Status | Onde está no spec |
+| --- | --- | --- | --- |
+| D1 | O nome da sobremesa sorteada aparece em cada prato na degustação ("#3 · Pudim de leite"). Não revela o cozinheiro. | Aceito | Seção 2.3 (`dishes.dessert_name` legível a partir de `tasting`); seção 4 (efeitos de `tasting`) |
+| D2 | Vota antes, aposta depois — na classificatória e na final. Inverte a regra antiga "apostas fecham antes da votação". | Aceito | Seção 4 (ordem das fases: `tasting` → `qualif_betting`; `final_voting` → `final_betting`) |
+| D3 | O Patrick é o admin e **não cozinha** (admin vê o mapa prato→cozinheiro, então não pode competir). | Aceito | Seção 3.1 (`role = admin`); regras, tabela de papéis |
+| D4 | Quem mora junto sabe o prato um do outro. Aceito; não dá pra bloquear. | Aceito | Regras, casos de borda |
+| D5 | A vitrine permite passar moedas disfarçado (vender item barato por preço alto). Aceito; sem teto de preço. | Aceito | Seção 6.9 ("Não há teto de preço... decisão de 13/10") |
+| D6 | Cozinheiro que não pagou até liberar o sorteio vira "só come e vota" (`guest`). | Aceito | Seção 4 (transição pra `draw_open`: `paid = false` → `guest`) |
+
+Pendências de negócio que **não bloqueiam o código**: preço de cada cota de patrocínio, destino do dinheiro dos patrocínios, data e horário do evento (noite de 24 ou almoço de 25). Ver ROADMAP → "Pendências do usuário".
+
+## Riscos tratados (R)
+
+| # | Risco | Mitigação adotada | Onde está no spec |
+| --- | --- | --- | --- |
+| R1 | iPhone esquece o login (Safari apaga storage JS após 7 dias). | Sessão anônima criada **no servidor**, cookie httpOnly longo via `Set-Cookie`; PIN digitado 2× na criação; admin reseta PIN no dia. | Seção 2.2 |
+| R2 | Limite de logins anônimos do Supabase por IP (todos saem pelo mesmo Wi-Fi). | Subir o limite no painel antes do ensaio (~100). | Seção 9, checklist |
+| R3 | Supabase Free pausa após 7 dias sem uso, entre o sorteio e o Natal. | Ping diário (GitHub Action) de dezembro até o evento. | Seção 9, checklist |
+| R4 | Celular do admin é ponto único de falha. | 2º aparelho logado como admin desde o começo; carregador; procedimento de reset de PIN pelo painel. | Revisão §4 |
+| R5 | Escolha de nome errada "rouba" a identidade de outro. | Confirmação "Você é a Tia Lu?" antes de criar o PIN; admin vê quantos aparelhos cada pessoa tem. | Seção 2.2 |
+| R6 | A odd muda entre ver e confirmar. | Cliente manda `expected_odd`; se a do servidor for menor, devolve a nova pra reconfirmar. | Seção 6.2 |
+| R7 | Turbinada de 30s vista com atraso (RLS esconde turbinadas futuras). | Polling de 3–5s durante janelas de aposta abertas. | Seção 5 (Turbinada) |
+| R8 | Tela cheia do Master na troca de fase come o bônus de coragem do 1º minuto. | Não mostrar o Master quando a fase nova é `qualif_betting`/`final_betting`. | Seção 6.10 (Patrocínio na UI) |
+| R9 | Cozinheiro aposta Lanterna no próprio prato e lucra sabendo que deu errado. | Intencional; fica como brincadeira. | Seção 6.2; regras |
+| R10 | Cota Entrada aparece pouco (QR só na chegada). | QR pequeno no canto de todas as cenas da TV, sempre com o selo Entrada. | Revisão §5 |
+| R11 | Fase só avança e não tem volta; toque errado revela/fecha antes da hora. | Confirmação com pendências ("3 pessoas ainda não responderam. Revelar mesmo assim?"). | Seção 4 |
+
+## Lacunas do spec resolvidas (B)
+
+| # | Lacuna | Resolução | Onde está no spec |
+| --- | --- | --- | --- |
+| B1 | Trocar de pessoa no mesmo celular (`devices.auth_uid` apontava pra 1 participante só). | Server action `switchPerson` apaga a linha em `devices`; app volta pra lista de nomes. | Seção 2.2 |
+| B2 | Desempate só estava definido no 2º lugar. | Mesma regra em qualquer posição: nota final → média de "gostoso" → sorteio com semente gravada. | Seção 6.3 |
+| B3 | Revelação em etapas controlada por quem (TV é só leitura, mas o canvas tinha botões). | `events.reveal_step`, avançado pelo celular do admin; a TV só acompanha. | Seção 3.1, seção 4 |
+| B4 | Participante adicionado no meio do evento ficava sem bônus coletivos. | Ao criar participante, creditar os bônus de fases já passadas que valem pra todos (início, leilão). | Seção 4 (fim) |
+| B5 | Ranking de saldo ao vivo na TV do leilão (saldo era só do dono). | Função `balance_ranking()` pública a partir de `auction`. | Seção 2.3, seção 5 |
+| B6 | Faltava a tela do painel do admin no dia (controle das 13 fases). | Rota `e/[code]/admin` com o controle das fases, contadores e revelações. | Seção 7 |
+| B7 | Opções erradas do palpite do ingrediente eram ambíguas. | Erradas sorteadas entre **todos** os ingredientes cadastrados (inclusive de outros pratos), menos o certo, embaralhadas. | Seção 3.2, seção 4 (`tasting`) |
+
+## Detalhes de cálculo já fixados (da revisão §6)
+
+- Questionário incompleto: as notas dos pratos respondidos contam; só o +20 exige todos.
+- Jurado justo compara a nota do votante (sem ingrediente) com a `média_questionário` do prato (mesma escala).
+- Acertos do ingrediente creditados numa linha só ("+30"), sem `ref_id` de prato, pra não revelar o ingrediente de cada número antes da grande revelação.
+- O próprio prato some da lista do questionário (sem marcação "SEU").
+- Descarte de extremos só com 3+ notas; com menos, usa todas.
