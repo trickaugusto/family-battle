@@ -28,6 +28,8 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 Status possíveis: **pendente** · **em andamento** · **feito**.
 
+Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `main`, e termina num **PR** para revisão humana antes do merge. Ver `AGENTS.md`.
+
 ## Marco crítico
 
 **Planos 1 a 4 precisam estar em produção antes de liberar o sorteio** (começo de dezembro de 2026). O sorteio acontece ~3 semanas antes do Natal, então o deploy (Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do plano Free) entra no fim do plano 4, não no plano 7.

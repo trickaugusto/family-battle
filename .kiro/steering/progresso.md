@@ -6,6 +6,8 @@ inclusion: always
 
 Este projeto segue o fluxo do **superpowers** (skills em `~/.kiro/skills/`, globais) para construir o MVP do Family Battle (Natal 2026), um plano por subsistema.
 
+**Leia também `AGENTS.md` na raiz** — é a fonte compartilhada entre ferramentas de IA, com o fluxo, as regras de código e as de segurança. Este steering é o complemento específico do Kiro.
+
 ## No início de toda sessão
 
 1. Leia `docs/superpowers/ROADMAP.md` e identifique o **plano ativo** (status "em andamento").

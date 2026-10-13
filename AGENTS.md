@@ -1,0 +1,60 @@
+# AGENTS.md — Family Battle
+
+Instruções para qualquer agente de IA (Kiro, Cursor, Copilot, Codex, Claude Code, etc.) que trabalhe neste repositório. Compartilhado entre ferramentas de propósito; o steering específico do Kiro em `.kiro/steering/` aponta pra cá.
+
+## O que é
+
+MVP do **Family Battle** (Natal 2026): hub de jogos em família com uma batalha de sobremesas e um leilão, ligados por uma economia de moedas. App web único (Next.js + Supabase) com três superfícies: participante (celular), admin e TV.
+
+## Antes de começar qualquer sessão
+
+1. Leia `docs/superpowers/ROADMAP.md` e identifique o **plano ativo** (status "em andamento").
+2. Abra o arquivo do plano ativo em `docs/superpowers/plans/` e continue da **primeira checkbox `- [ ]` aberta**.
+3. Confirme o estado real com `npm test` (e `npm run lint && npm run typecheck`, quando existirem) antes de escrever código.
+4. Não reabra decisões já tomadas: elas estão em `docs/superpowers/DECISOES.md`.
+
+## Documentos de referência
+
+- Regras de negócio: `docs/regras-de-negocio.md`
+- Arquitetura (spec): `docs/superpowers/specs/2026-10-09-family-battle-architecture-design.md`
+- Decisões (D/R/B): `docs/superpowers/DECISOES.md`
+- Andamento: `docs/superpowers/ROADMAP.md`
+- Planos de implementação: `docs/superpowers/plans/`
+
+## Fluxo de trabalho
+
+- Um **plano por subsistema** (ver ROADMAP). Cada plano é escrito antes de implementar e revisado.
+- **TDD obrigatório:** teste primeiro, visto falhar, depois o código mínimo pra passar. Nunca código de produção sem um teste que falhou antes.
+- **Uma branch por plano** (ex.: `fundacao`), criada a partir de `main`. Não trabalhar direto na `main`.
+- **Um PR por plano** ao final, para revisão humana antes do merge.
+- Ao terminar cada tarefa: marcar as checkboxes do plano, atualizar o ROADMAP (status + histórico) e fazer commit com os arquivos específicos (nunca `git add .`).
+- Commits pequenos e frequentes, um por tarefa (ou por passo, quando fizer sentido).
+
+## Regras de código
+
+- Arquivos pequenos, **uma responsabilidade cada** (~200 linhas/arquivo, ~40 linhas/função). Dividir schema e server actions por domínio.
+- TypeScript **strict**, sem `any`.
+- Validação de entrada com **zod** nas server actions; queries parametrizadas (Drizzle).
+- Dependências com **versão exata** (sem `^`/`~`).
+- Migrations SQL são a **fonte da verdade**; o schema Drizzle espelha o banco.
+
+## Segurança (inegociável)
+
+- O **servidor é a autoridade**: sorteio, odds, saldo, notas e pagamentos são decididos no servidor. O cliente só exibe.
+- O cliente **nunca** escreve no banco direto: toda escrita por server action, toda leitura por route handler. A única conexão do navegador com o Supabase é o canal de avisos do Realtime.
+- **RLS** ligada em todas as tabelas. **Nenhuma** policy de INSERT/UPDATE/DELETE para `anon` ou `authenticated`.
+- `pin_hash` fica **fora** do grant de `select`. Funções SQL de leitura são `security definer` com `search_path` fixo.
+- Segredos só no servidor: `DATABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` **nunca** com prefixo `NEXT_PUBLIC_`. `.env.local` fora do git.
+- Idempotência em toda ação que mexe em moedas (`action_keys` + `idempotency_key`).
+
+## Ambientes
+
+- **Local (Docker):** dev e testes. Supabase CLI como devDependency (`npx supabase`), sem instalação global.
+- **Cloud (`sa-east-1`), plano Free:** só produção (ensaio e Natal). As mesmas migrations de `supabase/migrations` vão pra nuvem com `supabase db push`. App na Vercel `gru1`.
+
+## Comandos (após o Plano 1)
+
+- `npm run dev` — servidor de desenvolvimento
+- `npm test` / `npm run test:run` — testes (Vitest)
+- `npm run lint` / `npm run typecheck` — qualidade
+- `npm run db:start` / `db:stop` / `db:reset` — Supabase local (Docker precisa estar rodando)
