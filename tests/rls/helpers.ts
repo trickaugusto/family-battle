@@ -26,4 +26,11 @@ export async function authedClient(): Promise<SupabaseClient> {
   return client;
 }
 
+/** Retorna o auth.uid() da sessão de um cliente autenticado. */
+export async function authUid(client: SupabaseClient): Promise<string> {
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) throw error ?? new Error("sem usuário");
+  return data.user.id;
+}
+
 export { listPublicTables };
