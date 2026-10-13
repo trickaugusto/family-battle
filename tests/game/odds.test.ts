@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import { courageBonusPct, payout, quoteOdd } from "../../lib/game/odds";
+
+const base = { marketTotal: 40, optionTotal: 10, slots: 1, stake: 0, elapsedMs: 600_000, boosted: false };
+
+describe("courageBonusPct", () => {
+  it("should give +30% until 59_999 ms, +20% from 60_000, +10% from 120_000 and 0 from 180_000", () => {
+    expect([0, 59_999].map(courageBonusPct)).toEqual([30, 30]);
+    expect([60_000, 119_999].map(courageBonusPct)).toEqual([20, 20]);
+    expect([120_000, 179_999].map(courageBonusPct)).toEqual([10, 10]);
+    expect([180_000, 600_000].map(courageBonusPct)).toEqual([0, 0]);
+  });
+
+  it("should reject a negative elapsed time", () => {
+    expect(() => courageBonusPct(-1)).toThrow(RangeError);
+  });
+});
+
+describe("quoteOdd", () => {
+  it("should quote 4.0x for an untouched 4-option market", () => {
+    expect(quoteOdd(base).oddBp).toBe(40_000);
+  });
+
+  it("should include the own stake and the courage bonus before locking", () => {
+    expect(quoteOdd({ ...base, stake: 100, elapsedMs: 0 })).toEqual({
+      oddBp: 16_545,
+      bonusPct: 30,
+      boosted: false,
+    });
+  });
+
+  it("should quote exactly 2.3x without float drift", () => {
+    expect(quoteOdd({ ...base, marketTotal: 23 }).oddBp).toBe(23_000);
+  });
+
+  it("should divide the market total by the number of slots", () => {
+    expect(quoteOdd({ ...base, marketTotal: 80, slots: 2 }).oddBp).toBe(40_000);
+  });
+
+  it("should clamp at 1.1x and 10x", () => {
+    expect(quoteOdd({ ...base, optionTotal: 40 }).oddBp).toBe(11_000);
+    expect(quoteOdd({ ...base, marketTotal: 1000 }).oddBp).toBe(100_000);
+  });
+
+  it("should multiply by 1.5 and cap at 15x when boosted", () => {
+    expect(quoteOdd({ ...base, boosted: true })).toEqual({ oddBp: 60_000, bonusPct: 0, boosted: true });
+    expect(quoteOdd({ ...base, marketTotal: 1000, boosted: true }).oddBp).toBe(150_000);
+  });
+
+  it("should reject non-integer or non-positive totals, slots and stakes", () => {
+    expect(() => quoteOdd({ ...base, stake: 10.5 })).toThrow(RangeError);
+    expect(() => quoteOdd({ ...base, stake: -1 })).toThrow(RangeError);
+    expect(() => quoteOdd({ ...base, optionTotal: 0 })).toThrow(RangeError);
+    expect(() => quoteOdd({ ...base, slots: 0 })).toThrow(RangeError);
+    expect(() => quoteOdd({ ...base, marketTotal: Number.NaN })).toThrow(RangeError);
+  });
+});
+
+describe("payout", () => {
+  it("should pay floor(stake × odd) in whole coins", () => {
+    expect(payout(100, 16_545)).toBe(165);
+    expect(payout(100, 23_000)).toBe(230);
+    expect(payout(15, 11_000)).toBe(16);
+  });
+});

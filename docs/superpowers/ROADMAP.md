@@ -75,3 +75,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 1 implementado na branch `fundacao` (execução native, 9 tasks, TDD). 33 testes verdes, lint e typecheck limpos. Self-review da branch feita (fechou corrida de idempotência e cobriu UPDATE/DELETE nos testes de RLS). PR #1 aberto, aguardando revisão/merge. **Próximo: planejar o Plano 2 (`lib/game`).**
 - 13/10/2026 — PR #1 mergeado. Plano 2 (`lib/game`) escrito em `plans/2026-10-13-lib-game.md` e aprovado (execução native). Branch `lib-game` criada.
 - 13/10/2026 — Plano 2, Task 1: tipos, config do evento (`parseGameConfig`) e `Rng` com semente.
+- 13/10/2026 — Plano 2, Task 2: odds travadas em pontos-base e pagamento (`odds.ts`).
