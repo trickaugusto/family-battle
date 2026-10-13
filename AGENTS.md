@@ -8,9 +8,9 @@ MVP do **Family Battle** (Natal 2026): hub de jogos em família com uma batalha 
 
 ## Antes de começar qualquer sessão
 
-1. Leia `docs/superpowers/ROADMAP.md` e identifique o **plano ativo** (status "em andamento").
-2. Abra o arquivo do plano ativo em `docs/superpowers/plans/` e continue da **primeira checkbox `- [ ]` aberta**.
-3. Confirme o estado real com `npm test` (e `npm run lint && npm run typecheck`, quando existirem) antes de escrever código.
+1. Leia `docs/superpowers/ROADMAP.md` (seção "Estado atual" + tabela de Planos).
+2. **Se há um plano "em andamento":** abra o arquivo dele em `docs/superpowers/plans/` e continue da **primeira checkbox `- [ ]` aberta**; confirme o estado com `npm run test:run && npm run lint && npm run typecheck` antes de escrever código.
+3. **Se não há plano "em andamento":** o próximo passo é **planejar** o primeiro plano "pendente" com a skill `writing-plans` (salvar em `docs/superpowers/plans/`). Só implemente depois do plano escrito e aprovado pelo usuário. É isto que "bora planejar o próximo passo" significa.
 4. Não reabra decisões já tomadas: elas estão em `docs/superpowers/DECISOES.md`.
 
 ## Documentos de referência
