@@ -8,11 +8,10 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (13/10/2026)
 
-**Próximo passo: planejar o Plano 2 (`lib/game`)** com a skill `writing-plans`.
+**Plano 2 (`lib/game`) em andamento** na branch `lib-game` (execução native). Continuar da primeira checkbox `- [ ]` aberta em `plans/2026-10-13-lib-game.md`.
 
-- Plano 1 (Fundação): **feito**, na branch `fundacao`, aguardando merge do PR #1.
-- Nenhum plano está "em andamento". Quando o usuário disser algo como "bora planejar o próximo passo", o próximo passo é **escrever o Plano 2** (o primeiro plano com status "pendente" na tabela), seguindo a skill `writing-plans` e salvando em `docs/superpowers/plans/`.
-- Só depois de o Plano 2 estar escrito e revisado por ele é que se parte para a execução (numa branch `lib-game` a partir de `main`, após o merge do PR #1).
+- Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
+- Plano 2: escrito e aprovado em 13/10; ao terminar, abre PR para revisão humana.
 
 ## Como retomar (leia primeiro)
 
@@ -27,7 +26,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | # | Plano | Status | Arquivo |
 | --- | --- | --- | --- |
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
-| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | pendente | — |
+| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | em andamento | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
@@ -74,3 +73,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Skills do superpowers instaladas globalmente. Docs de andamento criados. Arquivo de regras renomeado pra `docs/regras-de-negocio.md`.
 - 13/10/2026 — Plano 1 (Fundação) escrito em `plans/2026-10-13-fundacao.md` e revisado (self-review da skill).
 - 13/10/2026 — Plano 1 implementado na branch `fundacao` (execução native, 9 tasks, TDD). 33 testes verdes, lint e typecheck limpos. Self-review da branch feita (fechou corrida de idempotência e cobriu UPDATE/DELETE nos testes de RLS). PR #1 aberto, aguardando revisão/merge. **Próximo: planejar o Plano 2 (`lib/game`).**
+- 13/10/2026 — PR #1 mergeado. Plano 2 (`lib/game`) escrito em `plans/2026-10-13-lib-game.md` e aprovado (execução native). Branch `lib-game` criada.
+- 13/10/2026 — Plano 2, Task 1: tipos, config do evento (`parseGameConfig`) e `Rng` com semente.
