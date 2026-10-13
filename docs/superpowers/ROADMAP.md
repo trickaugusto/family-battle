@@ -86,3 +86,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 10: máquina de fases com bloqueios e avisos (`phases.ts`).
 - 13/10/2026 — Plano 2, Task 11: bônus de fase, pódio e entrada tardia (`bonuses.ts`).
 - 13/10/2026 — Plano 2, Task 12: troféus com elegibilidade e desempate por semente (`awards.ts`).
+- 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
