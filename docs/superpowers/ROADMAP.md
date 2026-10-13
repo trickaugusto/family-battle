@@ -18,7 +18,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 | # | Plano | Status | Arquivo |
 | --- | --- | --- | --- |
-| 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | pendente | `plans/` (a criar) |
+| 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | em andamento | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | pendente | — |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
@@ -61,4 +61,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 
 ## Histórico
 
-- 13/10/2026 — Skills do superpowers instaladas globalmente. Docs de andamento criados. Arquivo de regras renomeado pra `docs/regras-de-negocio.md`. Próximo: escrever o Plano 1 (Fundação).
+- 13/10/2026 — Skills do superpowers instaladas globalmente. Docs de andamento criados. Arquivo de regras renomeado pra `docs/regras-de-negocio.md`.
+- 13/10/2026 — Plano 1 (Fundação) escrito em `plans/2026-10-13-fundacao.md` e revisado (self-review da skill). Aguardando escolha do modo de execução (subagent-driven ou native) antes de implementar.
