@@ -6,19 +6,27 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Decisões:** `docs/superpowers/DECISOES.md`
 **Revisão pré-início:** `docs/revisao-geral.md`
 
+## Estado atual (13/10/2026)
+
+**Próximo passo: planejar o Plano 2 (`lib/game`)** com a skill `writing-plans`.
+
+- Plano 1 (Fundação): **feito**, na branch `fundacao`, aguardando merge do PR #1.
+- Nenhum plano está "em andamento". Quando o usuário disser algo como "bora planejar o próximo passo", o próximo passo é **escrever o Plano 2** (o primeiro plano com status "pendente" na tabela), seguindo a skill `writing-plans` e salvando em `docs/superpowers/plans/`.
+- Só depois de o Plano 2 estar escrito e revisado por ele é que se parte para a execução (numa branch `lib-game` a partir de `main`, após o merge do PR #1).
+
 ## Como retomar (leia primeiro)
 
-1. Leia este ROADMAP e descubra o **plano ativo** (status "em andamento").
-2. Abra o arquivo do plano ativo em `docs/superpowers/plans/` e continue da **primeira checkbox `- [ ]` aberta**.
-3. Rode `npm test` (e `npm run lint && npm run typecheck`, quando já existirem) pra confirmar o estado real antes de continuar.
-4. Ao terminar cada tarefa: marque as checkboxes no plano, atualize a tabela abaixo e faça commit.
+1. Leia este "Estado atual" e a tabela de Planos.
+2. **Se há um plano "em andamento":** abra o arquivo dele em `docs/superpowers/plans/` e continue da **primeira checkbox `- [ ]` aberta**; rode `npm run test:run && npm run lint && npm run typecheck` pra confirmar o estado real antes de escrever código.
+3. **Se não há plano "em andamento":** o próximo passo é **planejar** o primeiro plano "pendente" (skill `writing-plans`). Não comece a implementar sem o plano escrito e aprovado pelo usuário.
+4. Ao terminar cada tarefa de execução: marque as checkboxes no plano, atualize a tabela e o histórico abaixo, e faça commit.
 5. O Docker precisa estar rodando pros comandos de banco (`npm run db:start`, `db:reset`).
 
 ## Planos (um por subsistema)
 
 | # | Plano | Status | Arquivo |
 | --- | --- | --- | --- |
-| 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | em andamento | `plans/2026-10-13-fundacao.md` |
+| 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | pendente | — |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
@@ -64,4 +72,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 ## Histórico
 
 - 13/10/2026 — Skills do superpowers instaladas globalmente. Docs de andamento criados. Arquivo de regras renomeado pra `docs/regras-de-negocio.md`.
-- 13/10/2026 — Plano 1 (Fundação) escrito em `plans/2026-10-13-fundacao.md` e revisado (self-review da skill). Aguardando escolha do modo de execução (subagent-driven ou native) antes de implementar.
+- 13/10/2026 — Plano 1 (Fundação) escrito em `plans/2026-10-13-fundacao.md` e revisado (self-review da skill).
+- 13/10/2026 — Plano 1 implementado na branch `fundacao` (execução native, 9 tasks, TDD). 33 testes verdes, lint e typecheck limpos. Self-review da branch feita (fechou corrida de idempotência e cobriu UPDATE/DELETE nos testes de RLS). PR #1 aberto, aguardando revisão/merge. **Próximo: planejar o Plano 2 (`lib/game`).**

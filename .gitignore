@@ -6,3 +6,8 @@ node_modules/
 !.env.example
 .vercel/
 supabase/.temp/
+.superpowers/
+coverage/
+.vitest/
+*.tsbuildinfo
+next-env.d.ts
