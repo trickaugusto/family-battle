@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courageBonusPct, payout, quoteOdd } from "../../lib/game/odds";
+import { bpFromNumeric, bpToNumeric, courageBonusPct, payout, quoteOdd } from "../../lib/game/odds";
 
 const base = { marketTotal: 40, optionTotal: 10, slots: 1, stake: 0, elapsedMs: 600_000, boosted: false };
 
@@ -62,5 +62,31 @@ describe("payout", () => {
     expect(payout(100, 16_545)).toBe(165);
     expect(payout(100, 23_000)).toBe(230);
     expect(payout(15, 11_000)).toBe(16);
+  });
+});
+
+describe("numeric(8,4) conversion", () => {
+  it("should read a stored odd as exact basis points without float drift", () => {
+    expect(bpFromNumeric("1.1017")).toBe(11_017);
+    expect(bpFromNumeric("2.3")).toBe(23_000);
+    expect(bpFromNumeric("15.0000")).toBe(150_000);
+    expect(bpFromNumeric("10")).toBe(100_000);
+  });
+
+  it("should round-trip every odd between 1.1x and 15x", () => {
+    for (let bp = 11_000; bp <= 150_000; bp++) {
+      expect(bpFromNumeric(bpToNumeric(bp))).toBe(bp);
+    }
+  });
+
+  it("should write basis points with 4 decimals", () => {
+    expect(bpToNumeric(16_545)).toBe("1.6545");
+    expect(bpToNumeric(23_000)).toBe("2.3000");
+  });
+
+  it("should reject malformed or over-precise stored odds", () => {
+    for (const s of ["", "abc", "1.12345", "-1.5", "1e3"]) {
+      expect(() => bpFromNumeric(s)).toThrow(RangeError);
+    }
   });
 });

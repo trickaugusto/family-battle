@@ -70,3 +70,24 @@ export function payout(stake: number, oddBp: number): number {
   assertInt("oddBp", oddBp, 0);
   return Math.floor((stake * oddBp) / BP);
 }
+
+const NUMERIC_RE = /^(\d+)(?:\.(\d{1,4}))?$/;
+
+/**
+ * Converte `bets.locked_odd` (numeric(8,4), lido como string) em pontos-base
+ * inteiros só com texto, sem multiplicar float (Number("1.1017") * 10000
+ * daria 11016.999…).
+ */
+export function bpFromNumeric(value: string): number {
+  const m = NUMERIC_RE.exec(value);
+  if (!m) throw new RangeError(`odd numeric inválida: "${value}"`);
+  const whole = Number(m[1]);
+  const frac = Number((m[2] ?? "").padEnd(4, "0"));
+  return whole * BP + frac;
+}
+
+/** Pontos-base → texto com 4 casas, pra gravar em numeric(8,4). */
+export function bpToNumeric(bp: number): string {
+  assertInt("oddBp", bp, 0);
+  return `${Math.floor(bp / BP)}.${String(bp % BP).padStart(4, "0")}`;
+}

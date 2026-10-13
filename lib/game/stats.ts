@@ -1,8 +1,13 @@
 /** Helpers numéricos compartilhados pelas regras de nota. */
 
-/** Arredonda pra 4 casas como inteiro, pra comparar notas sem ruído de ponto flutuante. */
+/**
+ * Arredonda pra 4 casas como inteiro, pra comparar notas sem ruído de ponto
+ * flutuante. Antes do round, corta o ruído em 6 casas: assim duas contas que
+ * dão o mesmo valor exato (ex.: 2,62625 e 2,6262499999999998) caem do mesmo
+ * lado do meio-ponto e o desempate por "gostoso" roda.
+ */
 export function q4(x: number): number {
-  return Math.round(x * 10_000);
+  return Math.round(Number((x * 10_000).toFixed(6)));
 }
 
 /** Ordem de ids independente de locale (determinística em qualquer runtime). */
