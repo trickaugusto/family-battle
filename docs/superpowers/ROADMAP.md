@@ -8,11 +8,13 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (13/10/2026)
 
-**Próximo passo: planejar o Plano 2 (`lib/game`)** com a skill `writing-plans`.
+**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`.
 
-- Plano 1 (Fundação): **feito**, na branch `fundacao`, aguardando merge do PR #1.
-- Nenhum plano está "em andamento". Quando o usuário disser algo como "bora planejar o próximo passo", o próximo passo é **escrever o Plano 2** (o primeiro plano com status "pendente" na tabela), seguindo a skill `writing-plans` e salvando em `docs/superpowers/plans/`.
-- Só depois de o Plano 2 estar escrito e revisado por ele é que se parte para a execução (numa branch `lib-game` a partir de `main`, após o merge do PR #1).
+- Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
+- Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
+- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. A execução roda numa branch `identidade` a partir de `main`.
+- O Plano 3 usa o que já existe: `lib/server/db.ts` (transação), `lib/server/ledger.ts` (`applyCoins`), `lib/server/idempotency.ts`, e de `lib/game` o `lateJoinCredits` (B4: bônus de quem entra no meio do evento) e o `isAtOrAfter`.
+- Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
 
 ## Como retomar (leia primeiro)
 
@@ -27,7 +29,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | # | Plano | Status | Arquivo |
 | --- | --- | --- | --- |
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
-| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | pendente | — |
+| 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
@@ -74,3 +76,19 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Skills do superpowers instaladas globalmente. Docs de andamento criados. Arquivo de regras renomeado pra `docs/regras-de-negocio.md`.
 - 13/10/2026 — Plano 1 (Fundação) escrito em `plans/2026-10-13-fundacao.md` e revisado (self-review da skill).
 - 13/10/2026 — Plano 1 implementado na branch `fundacao` (execução native, 9 tasks, TDD). 33 testes verdes, lint e typecheck limpos. Self-review da branch feita (fechou corrida de idempotência e cobriu UPDATE/DELETE nos testes de RLS). PR #1 aberto, aguardando revisão/merge. **Próximo: planejar o Plano 2 (`lib/game`).**
+- 13/10/2026 — PR #1 mergeado. Plano 2 (`lib/game`) escrito em `plans/2026-10-13-lib-game.md` e aprovado (execução native). Branch `lib-game` criada.
+- 13/10/2026 — Plano 2, Task 1: tipos, config do evento (`parseGameConfig`) e `Rng` com semente.
+- 13/10/2026 — Plano 2, Task 2: odds travadas em pontos-base e pagamento (`odds.ts`).
+- 13/10/2026 — Plano 2, Task 3: abertura de mercados e validação de apostas (`markets.ts`, `bet-rules.ts`).
+- 13/10/2026 — Plano 2, Task 4: notas da classificatória e desempate com semente (`scoring.ts`).
+- 13/10/2026 — Plano 2, Task 5: numeração da degustação, opções do palpite e regras do questionário (`tasting.ts`, `questionnaire.ts`).
+- 13/10/2026 — Plano 2, Task 6: liquidação da classificatória com mercados exclusivos (`settlement.ts`).
+- 13/10/2026 — Plano 2, Task 7: duelo, margem, comissão de torcida e divisão do pote (`final.ts`, `pot.ts`).
+- 13/10/2026 — Plano 2, Task 8: tamanho mínimo dos pools, sorteio e re-roll (`draw.ts`).
+- 13/10/2026 — Plano 2, Task 9: turbinadas pré-sorteadas (`boosts.ts`).
+- 13/10/2026 — Plano 2, Task 10: máquina de fases com bloqueios e avisos (`phases.ts`).
+- 13/10/2026 — Plano 2, Task 11: bônus de fase, pódio e entrada tardia (`bonuses.ts`).
+- 13/10/2026 — Plano 2, Task 12: troféus com elegibilidade e desempate por semente (`awards.ts`).
+- 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
+- 13/10/2026 — Plano 2, Task 14: teste de pureza do `lib/game`. Revisão da branch inteira (revisor novo): 1 Important (arredondamento de `q4` no meio-ponto pulava o desempate por "gostoso") e a falta de conversão `numeric(8,4)` ↔ pontos-base, ambos corrigidos com teste RED→GREEN; 4 Minors adiados (notas pro Plano 5 no "Estado atual"). 177 testes verdes, lint e typecheck limpos. Plano 2 **feito**; PR aberto. **Próximo: planejar o Plano 3 (Identidade).**
+- 13/10/2026 — PR #2 (Plano 2) mergeado na `main`. `semantic-review/` (relatórios locais do revisor) entrou no `.gitignore`. **Próximo: planejar o Plano 3 (Identidade)** numa conversa nova.

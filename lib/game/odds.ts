@@ -1,0 +1,93 @@
+import { ODD_MAX_BOOSTED_BP, ODD_MAX_BP, ODD_MIN_BP } from "./config";
+
+/** Odd em pontos-base inteiros: 1x = 10000 (igual ao numeric(8,4) do banco). */
+export const BP = 10_000;
+
+export type CourageBonus = 0 | 10 | 20 | 30;
+
+export interface OddQuoteInput {
+  /** Total do mercado, já incluindo a semente de cada opção. */
+  marketTotal: number;
+  /** Total da opção, já incluindo a semente. */
+  optionTotal: number;
+  slots: number;
+  /** Stake do bilhete (0 pra odd exibida na lista). */
+  stake: number;
+  /** Tempo desde a abertura da janela. */
+  elapsedMs: number;
+  /** Turbinada ativa na opção neste instante. */
+  boosted: boolean;
+}
+
+export interface OddQuote {
+  oddBp: number;
+  bonusPct: CourageBonus;
+  boosted: boolean;
+}
+
+/** Bônus de coragem: +30% no 1º minuto, +20% no 2º, +10% no 3º. */
+export function courageBonusPct(elapsedMs: number): CourageBonus {
+  if (!Number.isFinite(elapsedMs) || elapsedMs < 0) {
+    throw new RangeError(`tempo decorrido inválido: ${elapsedMs}`);
+  }
+  if (elapsedMs < 60_000) return 30;
+  if (elapsedMs < 120_000) return 20;
+  if (elapsedMs < 180_000) return 10;
+  return 0;
+}
+
+function assertInt(name: string, value: number, min: number): void {
+  if (!Number.isInteger(value) || value < min) {
+    throw new RangeError(`${name} inválido: ${value}`);
+  }
+}
+
+/**
+ * Odd travada do bilhete, só com inteiros e um floor no fim:
+ * floor((M+s)·10000·(100+bônus)·num / (vagas·(O+s)·100·den)), depois o clamp.
+ */
+export function quoteOdd(input: OddQuoteInput): OddQuote {
+  const { marketTotal, optionTotal, slots, stake, elapsedMs, boosted } = input;
+  assertInt("marketTotal", marketTotal, 1);
+  assertInt("optionTotal", optionTotal, 1);
+  assertInt("slots", slots, 1);
+  assertInt("stake", stake, 0);
+
+  const bonusPct = courageBonusPct(elapsedMs);
+  const [num, den] = boosted ? [3, 2] : [1, 1];
+  const numerator = (marketTotal + stake) * BP * (100 + bonusPct) * num;
+  const denominator = slots * (optionTotal + stake) * 100 * den;
+  const raw = Math.floor(numerator / denominator);
+
+  const max = boosted ? ODD_MAX_BOOSTED_BP : ODD_MAX_BP;
+  const oddBp = Math.min(Math.max(raw, ODD_MIN_BP), max);
+  return { oddBp, bonusPct, boosted };
+}
+
+/** Pagamento do bilhete vencedor: floor(stake × odd), em moedas inteiras. */
+export function payout(stake: number, oddBp: number): number {
+  assertInt("stake", stake, 0);
+  assertInt("oddBp", oddBp, 0);
+  return Math.floor((stake * oddBp) / BP);
+}
+
+const NUMERIC_RE = /^(\d+)(?:\.(\d{1,4}))?$/;
+
+/**
+ * Converte `bets.locked_odd` (numeric(8,4), lido como string) em pontos-base
+ * inteiros só com texto, sem multiplicar float (Number("1.1017") * 10000
+ * daria 11016.999…).
+ */
+export function bpFromNumeric(value: string): number {
+  const m = NUMERIC_RE.exec(value);
+  if (!m) throw new RangeError(`odd numeric inválida: "${value}"`);
+  const whole = Number(m[1]);
+  const frac = Number((m[2] ?? "").padEnd(4, "0"));
+  return whole * BP + frac;
+}
+
+/** Pontos-base → texto com 4 casas, pra gravar em numeric(8,4). */
+export function bpToNumeric(bp: number): string {
+  assertInt("oddBp", bp, 0);
+  return `${Math.floor(bp / BP)}.${String(bp % BP).padStart(4, "0")}`;
+}
