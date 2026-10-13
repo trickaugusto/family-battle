@@ -53,6 +53,29 @@ admin as (
   insert into participants (event_id, member_id, role)
   select ev.id, mem.id, 'admin' from ev, mem
   returning id, event_id
+),
+-- Convidados de teste (sem PIN): dá pra entrar à mão no fluxo de identidade.
+guests_members as (
+  insert into members (family_id, name)
+  select fam.id, g.name
+  from fam, (values ('Tia Lu'), ('Vô Zé'), ('Vó Nena')) as g(name)
+  returning id, name
+),
+guests_participants as (
+  insert into participants (event_id, member_id, role, cook_status, paid)
+  select
+    ev.id,
+    gm.id,
+    case when gm.name = 'Vó Nena' then 'guest'::participant_role else 'cook'::participant_role end,
+    case when gm.name = 'Vó Nena' then null else 'active'::cook_status end,
+    gm.name = 'Tia Lu'
+  from ev, guests_members gm
+  returning id, event_id
+),
+admin_wallet as (
+  insert into wallets (participant_id, event_id, balance)
+  select admin.id, admin.event_id, 0 from admin
+  returning participant_id
 )
 insert into wallets (participant_id, event_id, balance)
-select admin.id, admin.event_id, 0 from admin;
+select gp.id, gp.event_id, 0 from guests_participants gp;
