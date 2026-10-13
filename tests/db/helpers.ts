@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
 import postgres from "postgres";
 
 /**
@@ -35,6 +38,14 @@ export async function resetDb(): Promise<void> {
   if (tables.length === 0) return;
   const list = tables.map((t) => `public."${t}"`).join(", ");
   await testSql.unsafe(`truncate ${list} restart identity cascade`);
+}
+
+/** Aplica supabase/seed.sql numa base limpa (para testes do seed). */
+export async function applySeed(): Promise<void> {
+  await resetDb();
+  const seedPath = fileURLToPath(new URL("../../supabase/seed.sql", import.meta.url));
+  const seedSql = await readFile(seedPath, "utf8");
+  await testSql.unsafe(seedSql);
 }
 
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ"; // sem O, I, L

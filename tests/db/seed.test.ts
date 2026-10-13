@@ -1,11 +1,16 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { queryTestDb, testSql } from "./helpers";
+import { applySeed, queryTestDb, testSql } from "./helpers";
 
 /**
- * Verifica o seed do evento Natal 2026 (supabase/seed.sql), aplicado pelo
- * db:reset. NÃO roda resetDb() — depende do estado semeado.
+ * Verifica o seed do evento Natal 2026 (supabase/seed.sql). Aplica o seed
+ * numa base limpa no beforeAll, para não depender da ordem dos arquivos de
+ * teste (outros arquivos truncam as tabelas no beforeEach).
  */
+
+beforeAll(async () => {
+  await applySeed();
+});
 
 afterAll(async () => {
   await testSql.end();
