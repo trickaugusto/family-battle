@@ -81,3 +81,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 5: numeração da degustação, opções do palpite e regras do questionário (`tasting.ts`, `questionnaire.ts`).
 - 13/10/2026 — Plano 2, Task 6: liquidação da classificatória com mercados exclusivos (`settlement.ts`).
 - 13/10/2026 — Plano 2, Task 7: duelo, margem, comissão de torcida e divisão do pote (`final.ts`, `pot.ts`).
+- 13/10/2026 — Plano 2, Task 8: tamanho mínimo dos pools, sorteio e re-roll (`draw.ts`).
