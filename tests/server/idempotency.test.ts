@@ -63,4 +63,26 @@ describe("withIdempotency", () => {
     expect(second).toEqual({ balance: 100 });
     expect(await balanceOf(id)).toBe(100);
   });
+
+  it("should apply the effect once under concurrent calls with the same key", async () => {
+    const id = await newWallet(0);
+    const key = "credit-start-concurrent";
+
+    const run = () =>
+      withTx((tx) =>
+        withIdempotency(tx, key, id, async () => {
+          const { balance } = await applyCoins(tx, {
+            participantId: id,
+            amount: 100,
+            reason: "start",
+          });
+          return { balance };
+        }),
+      );
+
+    await Promise.allSettled([run(), run(), run()]);
+
+    // Qualquer que seja a ordem, o crédito entra uma única vez.
+    expect(await balanceOf(id)).toBe(100);
+  });
 });

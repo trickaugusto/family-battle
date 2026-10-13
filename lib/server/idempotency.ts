@@ -6,8 +6,11 @@ import type { Tx } from "./db";
 
 /**
  * Garante que uma ação identificada por `key` produza efeito uma única vez.
- * Na primeira execução roda `fn`, grava o resultado em action_keys e o
- * devolve. Em repetições, devolve o resultado salvo sem efeito novo.
+ *
+ * Reserva a chave com um INSERT ... ON CONFLICT DO NOTHING antes de rodar
+ * `fn`. Só a transação que conseguir inserir a linha executa o efeito e grava
+ * o resultado; chamadas concorrentes com a mesma chave bloqueiam na linha
+ * reservada e, ao liberar, devolvem o resultado salvo sem efeito novo.
  */
 export async function withIdempotency<T>(
   tx: Tx,
@@ -15,20 +18,31 @@ export async function withIdempotency<T>(
   participantId: string,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const existing = await tx.execute<{ result: T }>(sql`
-    select result from action_keys where idempotency_key = ${key}
+  const reserved = await tx.execute<{ idempotency_key: string }>(sql`
+    insert into action_keys (idempotency_key, participant_id)
+    values (${key}, ${participantId})
+    on conflict (idempotency_key) do nothing
+    returning idempotency_key
   `);
-  const prior = existing[0]?.result;
-  if (prior !== undefined && prior !== null) {
+
+  if (reserved.length === 0) {
+    // Chave já existia (ou foi reservada por outra transação, agora commitada).
+    // Trava a linha para esperar o resultado e o devolve.
+    const existing = await tx.execute<{ result: T | null }>(sql`
+      select result from action_keys where idempotency_key = ${key} for update
+    `);
+    const prior = existing[0]?.result;
+    if (prior === undefined || prior === null) {
+      throw new Error(`ação idempotente ${key} sem resultado gravado`);
+    }
     return prior;
   }
 
   const result = await fn();
 
   await tx.execute(sql`
-    insert into action_keys (idempotency_key, participant_id, result)
-    values (${key}, ${participantId}, ${JSON.stringify(result)}::jsonb)
-    on conflict (idempotency_key) do nothing
+    update action_keys set result = ${JSON.stringify(result)}::jsonb
+    where idempotency_key = ${key}
   `);
 
   return result;
