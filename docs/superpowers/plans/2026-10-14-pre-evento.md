@@ -108,8 +108,8 @@
 ### Task 5: Renomear e remover participante ✅
 `lib/server/participants/manage.ts` (`renameParticipant`, `removeParticipant`). Dup de nome checada por SELECT antes do UPDATE (capturar 23505 dentro da transação a abortaria e o commit re-lançaria).
 
-### Task 6: Pools de sobremesa e ingrediente
-`lib/server/pools/pools.ts` (`addDessert`, `addIngredient`, `removeDessert`, `removeIngredient`).
+### Task 6: Pools de sobremesa e ingrediente ✅
+`lib/server/pools/pools.ts` (`addDessert`, `addIngredient`, `removeDessert`, `removeIngredient`). Só em `setup`; remove só item `available`.
 
 ### Task 7: Migration do `draws.seed`, espelho Drizzle e visibilidade
 `supabase/migrations/0007_draw_seed.sql`, espelho em `lib/db/schema/battle.ts`, `tests/rls/pools-hidden.test.ts`.
