@@ -8,13 +8,17 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (13/10/2026)
 
-**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`.
+**Próximo passo: planejar o Plano 4 (Pré-evento + deploy)** com a skill `writing-plans`.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
-- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. A execução roda numa branch `identidade` a partir de `main`.
-- O Plano 3 usa o que já existe: `lib/server/db.ts` (transação), `lib/server/ledger.ts` (`applyCoins`), `lib/server/idempotency.ts`, e de `lib/game` o `lateJoinCredits` (B4: bônus de quem entra no meio do evento) e o `isAtOrAfter`.
+- Plano 3 (Identidade): **feito** na branch `identidade`, PR aberto, aguardando revisão/merge.
+- Nenhum plano está "em andamento". O próximo é **escrever o Plano 4** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. Roda numa branch `pre-evento` a partir de `main`.
+- **Notas pro Plano 4 (deixadas pelo Plano 3):**
+  - `createParticipant` do admin: criar pessoa (membro + participante + carteira) e creditar os bônus coletivos já pagos com `lateJoinCredits` (B4). A tela de Participantes já existe (`/e/[code]/admin/participantes`); falta o card "Adicionar pessoa" e o botão de pagamento (hoje o pagamento é só pílula de leitura).
+  - **Bug do seed a corrigir:** `supabase/seed.sql` grava a config em snake_case (`auction_bonus`, `bet`, `windows.qualif_seconds`, `markets`), mas o `parseGameConfig` espera camelCase (`auctionBonus`, `bets`, `windows.qualifMs`, `enabledMarkets`). O zod descarta as chaves desconhecidas e cai nos padrões sem avisar. Quem primeiro depende disso é o `lateJoinCredits` no Plano 4.
 - Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
+- **Nota pro Plano 7:** a TV é um PC ligado por HDMI, **sem pareamento** (decisão de 13/10). O spec 2.2 descreve um fluxo de pareamento `kind='tv'` que o MVP não usa; o acesso de leitura da TV (como o navegador da TV lê o evento sem device vinculado) ainda precisa ser definido no Plano 7.
 
 ## Como retomar (leia primeiro)
 
@@ -30,7 +34,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | --- | --- | --- | --- |
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
-| 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
+| 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
 | 6 | Leilão e vitrine | pendente | — |
@@ -92,3 +96,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
 - 13/10/2026 — Plano 2, Task 14: teste de pureza do `lib/game`. Revisão da branch inteira (revisor novo): 1 Important (arredondamento de `q4` no meio-ponto pulava o desempate por "gostoso") e a falta de conversão `numeric(8,4)` ↔ pontos-base, ambos corrigidos com teste RED→GREEN; 4 Minors adiados (notas pro Plano 5 no "Estado atual"). 177 testes verdes, lint e typecheck limpos. Plano 2 **feito**; PR aberto. **Próximo: planejar o Plano 3 (Identidade).**
 - 13/10/2026 — PR #2 (Plano 2) mergeado na `main`. `semantic-review/` (relatórios locais do revisor) entrou no `.gitignore`. **Próximo: planejar o Plano 3 (Identidade)** numa conversa nova.
+- 13/10/2026 — Plano 3 (Identidade) escrito em `plans/2026-10-13-identidade.md` e aprovado (execução native). Branch `identidade` criada a partir de `main`.
+- 13/10/2026 — Plano 3 implementado (10 tasks, TDD, native): regras puras de código/PIN/bloqueio (`lib/game/identity.ts`); migration `0006_identity.sql` (coluna `has_pin` gerada, `event_public`/`event_roster` security definer, índice em `devices`); hash de PIN com scrypt e `enterWithPin` (criação, conferência, bloqueio 5×/10min, device por evento, corrida de criação); `switchPerson`, `resetPin` (desvincula todos os aparelhos do alvo) e script `npm run admin:pin`; sessão anônima no servidor + cookie httpOnly de 400 dias + `proxy.ts`; schemas zod e server actions; telas fiéis ao canvas (`/`, `/e/[code]` nome→PIN, início com "Trocar de pessoa", `/e/[code]/admin/participantes`). 239 testes verdes, lint/typecheck/build limpos. Verificação ao vivo contra o Supabase local: sign-in anônimo, criação de PIN, bloqueio e reset. PR aberto. **Próximo: revisão da branch inteira, depois planejar o Plano 4.**
