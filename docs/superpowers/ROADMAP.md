@@ -109,3 +109,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4 (Pré-evento) escrito em `plans/2026-10-14-pre-evento.md` e aprovado (execução native). Deploy e imagens saíram do escopo. Branch `pre-evento` criada a partir de `main`.
 - 14/10/2026 — Plano 4, Task 1: config do seed reescrita em camelCase (fechou o bug do zod descartar chave em snake_case) e schema do `parseGameConfig` com `.strict()`. 247 testes verdes, lint/typecheck limpos.
 - 14/10/2026 — Plano 4, Task 2: Pix BR Code estático (`lib/game/pix.ts`) com CRC16-CCITT-FALSE e link de WhatsApp, TS puro. 256 testes verdes.
+- 14/10/2026 — Plano 4, Task 3: cadastro aberto (`createParticipant`) com member+participant+carteira, bônus tardios (`lateJoinCredits`) e idempotência; regras puras `normalizeName`/`roleFromChoice`. 271 testes verdes.

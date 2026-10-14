@@ -99,8 +99,8 @@
 ### Task 2: Pix BR Code estático (`lib/game/pix.ts`) ✅
 `crc16`, `buildPixPayload`, `whatsappLink`. CRC16-CCITT-FALSE validado contra o vetor canônico "123456789"→0x29B1 (o vetor "ABC"→9DD6 do rascunho estava errado; o certo é F508).
 
-### Task 3: `createParticipant` e regras puras de cadastro
-`lib/game/registration.ts` (`normalizeName`, `roleFromChoice`), `lib/server/participants/create.ts` (`createParticipant` com `withIdempotency` + `lateJoinCredits`).
+### Task 3: `createParticipant` e regras puras de cadastro ✅
+`lib/game/registration.ts` (`normalizeName`, `roleFromChoice`), `lib/server/participants/create.ts` (`createParticipant` com `withIdempotency` + `lateJoinCredits`). `withIdempotency` passou a aceitar `participantId: string | null` (a reserva do cadastro não tem participante ainda). Dup-check do nome fica dentro do fn idempotente, pra o replay devolver o resultado gravado.
 
 ### Task 4: Trocar papel e marcar pago
 `lib/game/role-change.ts` (`canChangeRole`), `lib/server/participants/role.ts` (`changeOwnRole`), `pay.ts` (`setPaid`).

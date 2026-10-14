@@ -15,7 +15,7 @@ import type { Tx } from "./db";
 export async function withIdempotency<T>(
   tx: Tx,
   key: string,
-  participantId: string,
+  participantId: string | null,
   fn: () => Promise<T>,
 ): Promise<T> {
   const reserved = await tx.execute<{ idempotency_key: string }>(sql`
