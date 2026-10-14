@@ -48,13 +48,15 @@ describe("setPaidSchema", () => {
 });
 
 describe("advanceSchema", () => {
-  it("should accept draw_open and draw_closed", () => {
+  it("should accept the day phases the panel can advance to", () => {
     expect(advanceSchema.parse({ to: "draw_open", confirm: true }).to).toBe("draw_open");
-    expect(advanceSchema.parse({ to: "draw_closed", confirm: false }).to).toBe("draw_closed");
+    expect(advanceSchema.parse({ to: "checkin", confirm: false }).to).toBe("checkin");
+    expect(advanceSchema.parse({ to: "grand_reveal", confirm: true }).to).toBe("grand_reveal");
   });
 
-  it("should reject any other phase", () => {
-    expect(() => advanceSchema.parse({ to: "checkin", confirm: true })).toThrow();
+  it("should reject setup and auction, which the panel never advances to directly", () => {
     expect(() => advanceSchema.parse({ to: "setup", confirm: true })).toThrow();
+    expect(() => advanceSchema.parse({ to: "auction", confirm: true })).toThrow();
+    expect(() => advanceSchema.parse({ to: "bogus", confirm: true })).toThrow();
   });
 });

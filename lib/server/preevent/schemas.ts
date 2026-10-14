@@ -38,8 +38,21 @@ export const removeItemSchema = z.object({ id: z.uuid() });
 
 export const drawSchema = z.object({ kind: z.enum(["dessert", "ingredient"]) });
 
-/** Só as transições que o pré-evento sabe fazer (Plano 4). */
+/**
+ * Transições que o organizador avança pelo painel. O `ALLOWED` em
+ * `advance.ts` é o gate real; o schema só valida que `to` é uma fase conhecida.
+ */
 export const advanceSchema = z.object({
-  to: z.enum(["draw_open", "draw_closed"]),
+  to: z.enum([
+    "draw_open",
+    "draw_closed",
+    "checkin",
+    "tasting",
+    "qualif_betting",
+    "qualif_revealed",
+    "final_voting",
+    "final_betting",
+    "grand_reveal",
+  ]),
   confirm: z.boolean(),
 });

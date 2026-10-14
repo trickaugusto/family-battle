@@ -7,6 +7,8 @@ import type { Phase } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { adminEventId } from "../identity/admin";
 import { loadSnapshot } from "./snapshot";
+import { applyCheckin } from "./effects/checkin";
+import { applyTasting } from "./effects/tasting";
 
 export type AdvanceResult =
   | { ok: true; phase: Phase }
@@ -14,8 +16,14 @@ export type AdvanceResult =
   // `blocking` impede sempre; `needs_confirm` são avisos que passam com confirm.
   | { ok: false; reason: "blocked"; kind: "blocking" | "needs_confirm"; messages: string[] };
 
-/** Fases que o pré-evento sabe avançar; as demais são do Plano 5. */
-const ALLOWED: readonly Phase[] = ["draw_open", "draw_closed"];
+/** Fases que o servidor sabe avançar. O Plano 5 para em `grand_reveal`. */
+const ALLOWED: readonly Phase[] = [
+  "draw_open",
+  "draw_closed",
+  "checkin",
+  "tasting",
+  "final_voting",
+];
 
 /** Cozinheiro não pago vira "só come e vota" (D6). */
 async function applyDrawOpen(tx: Tx, eventId: string): Promise<void> {
@@ -54,6 +62,9 @@ async function applyDrawClosed(tx: Tx, eventId: string): Promise<void> {
 async function applyEffects(tx: Tx, eventId: string, to: Phase): Promise<void> {
   if (to === "draw_open") await applyDrawOpen(tx, eventId);
   else if (to === "draw_closed") await applyDrawClosed(tx, eventId);
+  else if (to === "checkin") await applyCheckin(tx, eventId);
+  else if (to === "tasting") await applyTasting(tx, eventId);
+  // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
   await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
 }
 

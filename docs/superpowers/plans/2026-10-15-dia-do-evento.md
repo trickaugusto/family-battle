@@ -80,11 +80,11 @@
 ### Task 3 — Transições sem pote: `checkin`, `tasting`, `final_voting` + `closeWindowNow`
 **Arquivos:** modificar `lib/server/phase/advance.ts` (incluir no `ALLOWED` e no `applyEffects`); criar `lib/server/phase/effects/checkin.ts`, `tasting.ts`, `final-voting.ts`, `lib/server/phase/close-window.ts`; actions e schemas; testes de integração.
 **Interfaces consumidas:** `transitionCredits`, `applyCoins`, `withIdempotency`, `assignTastingNumbers`, `guessOptions`. **Produzidas:** `closeWindowNow({adminAuthUid, nowMs})`.
-- [ ] `checkin`: +100 todos, +50 admin, idempotente por `phase:{eventId}:checkin`.
-- [ ] `tasting`: pratos sem check-in → `absent` e cozinheiro → `withdrawn`; `assignTastingNumbers` (semente em `games.tasting_seed`); copia `dessert_name`; gera `dish_guess_options` via `guessOptions` (erradas entre todos os ingredientes do jogo); +50 por prato confirmado; abre o questionário.
-- [ ] `final_voting`: abre o voto (sem créditos).
-- [ ] `closeWindowNow`: grava `closes_at = now()` na `bet_windows` da fase atual.
-- [ ] GREEN + full. Commit.
+- [x] `checkin`: +100 todos, +50 admin, idempotente por `phase:{eventId}:checkin`.
+- [x] `tasting`: pratos sem check-in → `absent` e cozinheiro → `withdrawn`; `assignTastingNumbers` (semente em `games.tasting_seed`); copia `dessert_name`; gera `dish_guess_options` via `guessOptions` (erradas entre todos os ingredientes do jogo); +50 por prato confirmado; abre o questionário.
+- [x] `final_voting`: abre o voto (sem créditos).
+- [x] `closeWindowNow`: grava `closes_at = now()` na `bet_windows` da fase atual.
+- [x] GREEN + full. Commit.
 **Demo:** do check-in à abertura do voto da final, com créditos e numeração corretos.
 
 ### Task 4 — Check-in dos pratos (ação do admin)
