@@ -120,8 +120,8 @@
 ### Task 9: Sorteio e re-roll no servidor ✅
 `lib/server/draw/seed.ts` (`newSeed`), `lib/server/draw/draw.ts` (`drawItem`, `rerollItem`). FOR UPDATE no pool; re-roll escolhe o novo item antes de descartar o atual (se não há alternativa, nada muda).
 
-### Task 10: Schemas zod e server actions do pré-evento
-`lib/server/preevent/schemas.ts`, `lib/server/actions/{participants,pools,draw,phase}.ts`.
+### Task 10: Schemas zod e server actions do pré-evento ✅
+`lib/server/preevent/schemas.ts`, `lib/server/actions/{participants,pools,draw,phase}.ts`. Actions finas: parse → sessão → core → revalidate/redirect. `removeDessertAction`/`removeIngredientAction` (nomes concretos no lugar do genérico `removeItemAction`).
 
 ### Task 11: Cadastro aberto na entrada e tela do Pix
 `entry-flow.tsx`/`name-step.tsx`/`entry-state.ts` ampliados, `signup-step.tsx`, `pix/page.tsx`, `pix/pix-view.tsx`, `lib/ui/pix-view.ts`.
