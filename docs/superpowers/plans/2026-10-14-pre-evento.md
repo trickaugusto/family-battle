@@ -114,8 +114,8 @@
 ### Task 7: Migration do `draws.seed`, espelho Drizzle e visibilidade ✅
 `supabase/migrations/0007_draw_seed.sql` (coluna `seed bigint`), espelho em `lib/db/schema/battle.ts`, `tests/rls/pools-hidden.test.ts` (pools/draws invisíveis + pool_count + coluna seed).
 
-### Task 8: Avanço de fase do pré-evento
-`lib/server/phase/snapshot.ts` (`loadSnapshot`), `lib/server/phase/advance.ts` (`advancePhase`).
+### Task 8: Avanço de fase do pré-evento ✅
+`lib/server/phase/snapshot.ts` (`loadSnapshot`), `lib/server/phase/advance.ts` (`advancePhase`). Só setup→draw_open→draw_closed; efeitos: não pago vira guest, draw_closed cria dishes+dish_secrets.
 
 ### Task 9: Sorteio e re-roll no servidor
 `lib/server/draw/seed.ts` (`newSeed`), `lib/server/draw/draw.ts` (`drawItem`, `rerollItem`).

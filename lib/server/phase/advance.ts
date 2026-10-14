@@ -1,0 +1,90 @@
+import "server-only";
+
+import { sql } from "drizzle-orm";
+
+import { checkTransition, nextPhase } from "../../game/phases";
+import type { Phase } from "../../game/types";
+import { withTx, type Tx } from "../db";
+import { adminEventId } from "../identity/admin";
+import { loadSnapshot } from "./snapshot";
+
+export type AdvanceResult =
+  | { ok: true; phase: Phase }
+  | { ok: false; reason: "forbidden" | "invalid_transition" }
+  | { ok: false; reason: "blocked"; blocking: string[] };
+
+/** Fases que o pré-evento sabe avançar; as demais são do Plano 5. */
+const ALLOWED: readonly Phase[] = ["draw_open", "draw_closed"];
+
+/** Cozinheiro não pago vira "só come e vota" (D6). */
+async function applyDrawOpen(tx: Tx, eventId: string): Promise<void> {
+  await tx.execute(sql`
+    update participants set role = 'guest', cook_status = null
+    where event_id = ${eventId} and role = 'cook' and paid = false
+  `);
+}
+
+/** Cria um prato + segredo por cozinheiro ativo, a partir do sorteio ativo. */
+async function applyDrawClosed(tx: Tx, eventId: string): Promise<void> {
+  const battle = await tx.execute<{ id: string }>(sql`
+    select id from games where event_id = ${eventId} and type = 'battle'
+  `);
+  const battleId = battle[0]!.id;
+
+  const cooks = await tx.execute<{ cook_id: string; dessert_id: string; ingredient_id: string }>(sql`
+    select p.id as cook_id, dd.dessert_id, di.ingredient_id
+    from participants p
+    join draws dd on dd.participant_id = p.id and dd.kind = 'dessert' and dd.discarded_at is null
+    join draws di on di.participant_id = p.id and di.kind = 'ingredient' and di.discarded_at is null
+    where p.event_id = ${eventId} and p.role = 'cook' and p.cook_status = 'active'
+  `);
+
+  for (const cook of cooks) {
+    const dish = await tx.execute<{ id: string }>(sql`
+      insert into dishes (game_id) values (${battleId}) returning id
+    `);
+    await tx.execute(sql`
+      insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id)
+      values (${dish[0]!.id}, ${cook.cook_id}, ${cook.dessert_id}, ${cook.ingredient_id})
+    `);
+  }
+}
+
+async function applyEffects(tx: Tx, eventId: string, to: Phase): Promise<void> {
+  if (to === "draw_open") await applyDrawOpen(tx, eventId);
+  else if (to === "draw_closed") await applyDrawClosed(tx, eventId);
+  await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
+}
+
+/**
+ * O organizador avança a fase no pré-evento (setup→draw_open→draw_closed),
+ * com as pré-condições de `phases.ts` e os efeitos na mesma transação.
+ * `blocking` impede sempre; `warnings` só passam com `confirm = true`.
+ */
+export function advancePhase(input: {
+  adminAuthUid: string;
+  to: Phase;
+  confirm: boolean;
+  nowMs: number;
+}): Promise<AdvanceResult> {
+  return withTx(async (tx): Promise<AdvanceResult> => {
+    const eventId = await adminEventId(tx, input.adminAuthUid);
+    if (!eventId) return { ok: false, reason: "forbidden" };
+
+    const snapshot = await loadSnapshot(tx, eventId, input.nowMs);
+    if (!ALLOWED.includes(input.to) || nextPhase(snapshot.phase) !== input.to) {
+      return { ok: false, reason: "invalid_transition" };
+    }
+
+    const check = checkTransition(snapshot, input.to);
+    if (check.blocking.length > 0) {
+      return { ok: false, reason: "blocked", blocking: check.blocking };
+    }
+    if (check.warnings.length > 0 && !input.confirm) {
+      return { ok: false, reason: "blocked", blocking: check.warnings };
+    }
+
+    await applyEffects(tx, eventId, input.to);
+    return { ok: true, phase: input.to };
+  });
+}
