@@ -25,3 +25,9 @@ describe("games schema", () => {
     expect(await columnType("games", "tasting_seed")).toBe("bigint");
   });
 });
+
+describe("bet_windows schema", () => {
+  it("should carry a bigint boost_seed column for reproducible boosts", async () => {
+    expect(await columnType("bet_windows", "boost_seed")).toBe("bigint");
+  });
+});

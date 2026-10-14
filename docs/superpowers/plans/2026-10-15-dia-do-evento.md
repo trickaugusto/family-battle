@@ -104,8 +104,8 @@
 ### Task 6 — Abrir janelas: `qualif_betting` e `final_betting` (+ migration `boost_seed`)
 **Arquivos:** `supabase/migrations/0009_boost_seed.sql` (`alter table bet_windows add column boost_seed bigint`); espelho Drizzle; `lib/server/phase/effects/open-window.ts`; incluir no `advancePhase`; teste.
 **Interfaces consumidas:** `marketsToOpen`, `planBoosts`, `createRng`. **Produzidas:** efeito que cria janela, mercados, opções e boosts.
-- [ ] Testes RED: `qualif_betting` fecha o voto, cria janela (`qualifMs`), mercados ligados (controversial off <5 pratos), opções semeadas (`staked_total=10`), boosts (semente em `boost_seed`). `final_betting`: deriva os 2 finalistas de `results`, cria duel+margin e boosts (`finalMs`).
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED: `qualif_betting` fecha o voto, cria janela (`qualifMs`), mercados ligados (controversial off <5 pratos), opções semeadas (`staked_total=10`), boosts (semente em `boost_seed`). `final_betting`: deriva os 2 finalistas de `results`, cria duel+margin e boosts (`finalMs`).
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** abrir as duas janelas cria mercados/opções/turbinadas corretos.
 
 ### Task 7 — `placeBet` (apostar)

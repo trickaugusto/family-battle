@@ -9,6 +9,7 @@ import { adminEventId } from "../identity/admin";
 import { loadSnapshot } from "./snapshot";
 import { applyCheckin } from "./effects/checkin";
 import { applyTasting } from "./effects/tasting";
+import { applyOpenWindow } from "./effects/open-window";
 
 export type AdvanceResult =
   | { ok: true; phase: Phase }
@@ -22,7 +23,9 @@ const ALLOWED: readonly Phase[] = [
   "draw_closed",
   "checkin",
   "tasting",
+  "qualif_betting",
   "final_voting",
+  "final_betting",
 ];
 
 /** Cozinheiro não pago vira "só come e vota" (D6). */
@@ -59,11 +62,13 @@ async function applyDrawClosed(tx: Tx, eventId: string): Promise<void> {
   }
 }
 
-async function applyEffects(tx: Tx, eventId: string, to: Phase): Promise<void> {
+async function applyEffects(tx: Tx, eventId: string, to: Phase, nowMs: number): Promise<void> {
   if (to === "draw_open") await applyDrawOpen(tx, eventId);
   else if (to === "draw_closed") await applyDrawClosed(tx, eventId);
   else if (to === "checkin") await applyCheckin(tx, eventId);
   else if (to === "tasting") await applyTasting(tx, eventId);
+  else if (to === "qualif_betting") await applyOpenWindow(tx, eventId, "qualif", nowMs);
+  else if (to === "final_betting") await applyOpenWindow(tx, eventId, "final", nowMs);
   // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
   await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
 }
@@ -96,7 +101,7 @@ export function advancePhase(input: {
       return { ok: false, reason: "blocked", kind: "needs_confirm", messages: check.warnings };
     }
 
-    await applyEffects(tx, eventId, input.to);
+    await applyEffects(tx, eventId, input.to, input.nowMs);
     return { ok: true, phase: input.to };
   });
 }
