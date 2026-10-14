@@ -35,6 +35,10 @@ describe("isStaleSessionError", () => {
     expect(isStaleSessionError({ code: "bad_jwt" })).toBe(true);
   });
 
+  it("should treat an invalid_jwt from getClaims as a stale session", () => {
+    expect(isStaleSessionError({ code: "invalid_jwt" })).toBe(true);
+  });
+
   it("should not treat other auth errors as stale", () => {
     expect(isStaleSessionError({ code: "over_request_rate_limit" })).toBe(false);
     expect(isStaleSessionError(null)).toBe(false);
