@@ -17,7 +17,8 @@
     "db:status": "supabase status",
     "admin:pin": "tsx --conditions=react-server --env-file=.env.local scripts/admin-pin.ts",
     "event:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-event.ts",
-    "seed:pools": "tsx --conditions=react-server --env-file=.env.local scripts/seed-pools.ts"
+    "seed:pools": "tsx --conditions=react-server --env-file=.env.local scripts/seed-pools.ts",
+    "dev:mock": "bash scripts/dev-mock.sh"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
