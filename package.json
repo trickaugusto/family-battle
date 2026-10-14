@@ -15,7 +15,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
-    "admin:pin": "tsx --conditions=react-server --env-file=.env.local scripts/admin-pin.ts"
+    "admin:pin": "tsx --conditions=react-server --env-file=.env.local scripts/admin-pin.ts",
+    "event:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-event.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

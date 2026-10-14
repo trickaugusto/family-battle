@@ -121,3 +121,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 12: troca de papel e atalho "Pagar inscrição" na home (`roleToggle`). 336 testes verdes.
 - 14/10/2026 — Plano 4, Task 13: painel do organizador — participantes (marcar pago/renomear/remover), cadastros (pools com mínimo) e etapas (liberar/fechar sorteio). 342 testes verdes, build limpo.
 - 14/10/2026 — Plano 4, Task 14: tela do sorteio secreto do cozinheiro (sortear + 1 re-roll) e link na home. 346 testes verdes, build limpo.
+- 14/10/2026 — Plano 4, Task 15: script `event:create` (bootstrap de evento sem seed) + `createEvent`. 350 testes verdes.
