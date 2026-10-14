@@ -1,13 +1,29 @@
 import "server-only";
 
+import { cache } from "react";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createSessionClient } from "./supabase/session-client";
 
-/** auth.uid() da sessão atual, ou null se não houver usuário. */
+/**
+ * Resolve o uid a partir dos claims do JWT, validados localmente por
+ * `getClaims()` (sem round-trip ao Auth). Envolto em `React.cache()` para
+ * deduplicar a resolução por render do servidor: proxy, página e helpers
+ * aninhados chamam `getAuthUid` com o mesmo `SupabaseClient` (criado por
+ * requisição em `createSessionClient`), e o `cache()` — escopo por-render,
+ * sem vazar entre usuários — garante uma única chamada a `getClaims` por
+ * requisição. A chave do cache é o próprio client, então renders de
+ * requisições diferentes nunca compartilham resultado.
+ */
+const resolveAuthUid = cache(async (client: SupabaseClient): Promise<string | null> => {
+  const { data } = await client.auth.getClaims();
+  return data?.claims?.sub ?? null;
+});
+
+/** auth.uid() da sessão atual (lido dos claims do JWT), ou null se não houver usuário. */
 export async function getAuthUid(client: SupabaseClient): Promise<string | null> {
-  const { data } = await client.auth.getUser();
-  return data.user?.id ?? null;
+  return resolveAuthUid(client);
 }
 
 /**
