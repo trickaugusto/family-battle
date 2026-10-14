@@ -38,6 +38,7 @@ Pendências de negócio que **não bloqueiam o código**: preço de cada cota de
 | R9 | Cozinheiro aposta Lanterna no próprio prato e lucra sabendo que deu errado. | Intencional; fica como brincadeira. | Seção 6.2; regras |
 | R10 | Cota Entrada aparece pouco (QR só na chegada). | QR pequeno no canto de todas as cenas da TV, sempre com o selo Entrada. | Revisão §5 |
 | R11 | Fase só avança e não tem volta; toque errado revela/fecha antes da hora. | Confirmação com pendências ("3 pessoas ainda não responderam. Revelar mesmo assim?"). | Seção 4 |
+| R12 | Canal Broadcast do Realtime é público e gravável (quem sabe o código de 4 letras publica avisos → amplificação de recarga; sem vazamento de dado, pois o aviso não carrega dado). | **Aceito no MVP local** (revisão do Plano 5, 15/10). Fechar com canal privado + RLS em `realtime.messages` quando migrar pro Supabase Cloud (Plano 8). Rastreado no ROADMAP → "Dívida técnica mapeada". | Seção 5; `lib/realtime/channel.ts` |
 
 ## Lacunas do spec resolvidas (B)
 

@@ -2,8 +2,12 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { sql } from "drizzle-orm";
+
 import { bpFromNumeric } from "../../game/odds";
-import { resolveEvent } from "./event";
+import { db } from "../db";
+import { battleId, resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
 
 export interface MyBet {
   marketId: string;
@@ -16,24 +20,57 @@ export interface MyBet {
 export interface MeRead {
   bets: MyBet[];
   finalVoteDishId: string | null;
+  /** Cozinheiro de um prato finalista: não vota nem aposta na final. */
+  isFinalist: boolean;
+  /** Admin: não vota, não aposta, não dá nota. */
+  isAdmin: boolean;
 }
 
 type BetRow = { market_id: string; option_id: string; stake: number; locked_odd: string; payout: number | null };
 type VoteRow = { dish_id: string };
 
 /**
+ * Papel e condição de finalista do próprio aparelho, pela conexão de service:
+ * `dish_secrets` fica escondido do cliente até grand_reveal, mas a tela da
+ * final precisa saber se o cozinheiro é finalista pra não oferecer voto/aposta
+ * que o servidor vai recusar. Keyed pelo auth_uid; não revela nada de terceiros.
+ */
+async function eligibility(authUid: string, gameId: string): Promise<{ isFinalist: boolean; isAdmin: boolean }> {
+  const rows = await db.execute<{ is_finalist: boolean; is_admin: boolean }>(sql`
+    select
+      exists (
+        select 1 from results r
+        join dish_secrets ds on ds.dish_id = r.dish_id
+        join devices dev on dev.participant_id = ds.cook_id
+        where r.game_id = ${gameId} and r.stage = 'qualif' and r.rank in (1, 2) and dev.auth_uid = ${authUid}
+      ) as is_finalist,
+      exists (
+        select 1 from devices dev
+        join participants p on p.id = dev.participant_id
+        where dev.auth_uid = ${authUid} and p.role = 'admin'
+      ) as is_admin
+  `);
+  return { isFinalist: rows[0]?.is_finalist ?? false, isAdmin: rows[0]?.is_admin ?? false };
+}
+
+/**
  * O que é só do participante: os bilhetes dele (RLS `bets.read_own`) e o voto
  * da final (RLS `final_votes.read_own`). Usado pela tela de apostas pra marcar
  * o mercado já apostado e pela final pra lembrar o voto.
  */
-export async function readMe(client: SupabaseClient, code: string): Promise<MeRead | null> {
+export async function readMe(client: SupabaseClient, code: string, authUid: string): Promise<MeRead | null> {
   const ev = await resolveEvent(client, code);
   if (!ev) return null;
+  const gameId = await battleId(client, ev.id);
 
-  const bets = (await client.from("bets").select("market_id, option_id, stake, locked_odd, payout")).data as
-    | BetRow[]
-    | null;
-  const vote = (await client.from("final_votes").select("dish_id")).data as VoteRow[] | null;
+  const bets = unwrap<BetRow[]>(
+    await client.from("bets").select("market_id, option_id, stake, locked_odd, payout"),
+    "bets",
+  );
+  const vote = unwrap<VoteRow[]>(await client.from("final_votes").select("dish_id"), "final_votes");
+  const { isFinalist, isAdmin } = gameId
+    ? await eligibility(authUid, gameId)
+    : { isFinalist: false, isAdmin: false };
 
   return {
     bets: (bets ?? []).map((b) => ({
@@ -44,5 +81,7 @@ export async function readMe(client: SupabaseClient, code: string): Promise<MeRe
       payout: b.payout,
     })),
     finalVoteDishId: vote?.[0]?.dish_id ?? null,
+    isFinalist,
+    isAdmin,
   };
 }

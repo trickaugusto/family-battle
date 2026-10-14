@@ -67,6 +67,17 @@ export function FinalView({ code }: { code: string }) {
     );
   }
 
+  if (me.data?.isFinalist) {
+    return (
+      <main className={styles.screen}>
+        <span className={styles.kickerPink}>GRANDE FINAL · VOTO</span>
+        <h1 className={styles.title}>Você está na final!</h1>
+        <p className={styles.note}>Finalistas não votam nem apostam na final. Deixa com a família.</p>
+        <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
+      </main>
+    );
+  }
+
   if (myVote) {
     const num = finalists.find((f) => f.dishId === myVote)?.dishNumber;
     return (

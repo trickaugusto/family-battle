@@ -47,9 +47,31 @@ export function ApostasView({ code }: { code: string }) {
 
   const current = markets.find((m) => m.kind === activeMarket) ?? markets[0] ?? null;
   const myBetMarketIds = new Set((me.data?.bets ?? []).map((b) => b.marketId));
+  const windowClosed = win ? nowMs >= win.closesAtMs : false;
+  const finalBarred = win?.stage === "final" && (me.data?.isFinalist ?? false);
 
   if (odds.isLoading) return <main className={styles.screen}><p className={styles.closed}>Carregando odds…</p></main>;
   if (!current) return <main className={styles.screen}><p className={styles.closed}>Nenhum mercado aberto.</p></main>;
+
+  if (finalBarred) {
+    return (
+      <main className={styles.screen}>
+        <span className={styles.kicker}>GRANDE FINAL · APOSTAS</span>
+        <p className={styles.closed}>Você é finalista: não aposta na final. Boa sorte no duelo!</p>
+        <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
+      </main>
+    );
+  }
+
+  if (windowClosed) {
+    return (
+      <main className={styles.screen}>
+        <span className={styles.kicker}>APOSTAS FECHADAS</span>
+        <p className={styles.closed}>A janela de apostas encerrou. Agora é com a revelação.</p>
+        <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
+      </main>
+    );
+  }
 
   const marketTotal = current.options.reduce((s, o) => s + o.stakedTotal, 0) || OPTION_SEED;
   const alreadyBet = myBetMarketIds.has(current.marketId);

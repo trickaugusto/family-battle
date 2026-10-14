@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { battleId, resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
 
 export interface OddsOption {
   optionId: string;
@@ -50,30 +51,34 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
   // Só os mercados do stage da fase atual: depois que a final abre, os
   // mercados liquidados da classificatória não devem aparecer na tela.
   const stage = ev.phase.startsWith("final") ? "final" : "qualif";
-  const markets = (await client
-    .from("markets")
-    .select("id, kind, stage, slots")
-    .eq("game_id", gameId)
-    .eq("stage", stage)).data as { id: string; kind: string; stage: string; slots: number }[] | null;
+  const markets = unwrap<{ id: string; kind: string; stage: string; slots: number }[]>(
+    await client.from("markets").select("id, kind, stage, slots").eq("game_id", gameId).eq("stage", stage),
+    "markets",
+  );
   const marketIds = (markets ?? []).map((m) => m.id);
 
   const options = marketIds.length
-    ? ((await client
-        .from("market_options")
-        .select("id, market_id, dish_id, key, staked_total, real_staked")
-        .in("market_id", marketIds)).data as OptionRow[] | null)
+    ? unwrap<OptionRow[]>(
+        await client
+          .from("market_options")
+          .select("id, market_id, dish_id, key, staked_total, real_staked")
+          .in("market_id", marketIds),
+        "market_options",
+      )
     : [];
   const dishIds = [...new Set((options ?? []).map((o) => o.dish_id).filter((id): id is string => id !== null))];
   const dishNums = dishIds.length
-    ? ((await client.from("dishes").select("id, tasting_number").in("id", dishIds)).data as
-        | { id: string; tasting_number: number | null }[]
-        | null)
+    ? unwrap<{ id: string; tasting_number: number | null }[]>(
+        await client.from("dishes").select("id, tasting_number").in("id", dishIds),
+        "dishes",
+      )
     : [];
   const numberByDish = new Map((dishNums ?? []).map((d) => [d.id, d.tasting_number]));
   const boosts = marketIds.length
-    ? ((await client.from("boosts").select("option_id, starts_at, ends_at").in("market_id", marketIds)).data as
-        | BoostRow[]
-        | null)
+    ? unwrap<BoostRow[]>(
+        await client.from("boosts").select("option_id, starts_at, ends_at").in("market_id", marketIds),
+        "boosts",
+      )
     : [];
   const nowMs = Date.now();
   const activeOptionIds = new Set(
@@ -100,8 +105,10 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
       })),
   }));
 
-  const windows = (await client.from("bet_windows").select("stage, opens_at, closes_at").eq("game_id", gameId))
-    .data as WindowRow[] | null;
+  const windows = unwrap<WindowRow[]>(
+    await client.from("bet_windows").select("stage, opens_at, closes_at").eq("game_id", gameId),
+    "bet_windows",
+  );
   const win = (windows ?? []).find((w) => w.stage === stage) ?? null;
 
   return {

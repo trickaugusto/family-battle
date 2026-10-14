@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { db } from "../db";
 import { battleId, resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
 
 /**
  * O próprio prato do cozinheiro, resolvido pela conexão de service (não RLS):
@@ -73,23 +74,24 @@ export async function readTasting(
   const gameId = await battleId(client, ev.id);
   if (!gameId) return null;
 
-  const dishes = (await client
-    .from("dishes")
-    .select("id, tasting_number, dessert_name")
-    .eq("game_id", gameId)
-    .eq("checkin", "confirmed")) .data as DishRow[] | null;
+  const dishes = unwrap<DishRow[]>(
+    await client.from("dishes").select("id, tasting_number, dessert_name").eq("game_id", gameId).eq("checkin", "confirmed"),
+    "dishes",
+  );
   const dishIds = (dishes ?? []).map((d) => d.id);
 
   const options = dishIds.length
-    ? ((await client.from("dish_guess_options").select("dish_id, position, ingredient_name").in("dish_id", dishIds))
-        .data as OptionRow[] | null)
+    ? unwrap<OptionRow[]>(
+        await client.from("dish_guess_options").select("dish_id, position, ingredient_name").in("dish_id", dishIds),
+        "dish_guess_options",
+      )
     : [];
   const ownDishId = await ownDishIdFor(authUid, gameId);
 
-  const myRatings = (await client
-    .from("ratings")
-    .select("dish_id, tasty, looks, creative, faithful, ingredient_guess")
-    .eq("game_id", gameId)).data as RatingRow[] | null;
+  const myRatings = unwrap<RatingRow[]>(
+    await client.from("ratings").select("dish_id, tasty, looks, creative, faithful, ingredient_guess").eq("game_id", gameId),
+    "ratings",
+  );
 
   return {
     dishes: (dishes ?? [])

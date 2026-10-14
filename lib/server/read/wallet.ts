@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
 
 export interface LedgerEntry {
   amount: number;
@@ -26,13 +27,13 @@ export async function readWallet(client: SupabaseClient, code: string): Promise<
   const ev = await resolveEvent(client, code);
   if (!ev) return null;
 
-  const wallet = (await client.from("wallets").select("balance")).data as WalletRow[] | null;
+  const wallet = unwrap<WalletRow[]>(await client.from("wallets").select("balance"), "wallets");
   if (!wallet || wallet.length === 0) return null;
 
-  const ledger = (await client
-    .from("coin_ledger")
-    .select("amount, reason, created_at")
-    .order("created_at", { ascending: false })).data as LedgerRow[] | null;
+  const ledger = unwrap<LedgerRow[]>(
+    await client.from("coin_ledger").select("amount, reason, created_at").order("created_at", { ascending: false }),
+    "coin_ledger",
+  );
 
   return {
     balance: wallet[0]!.balance,

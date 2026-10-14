@@ -116,7 +116,7 @@ describe("readMe", () => {
       `insert into bets (market_id, option_id, participant_id, stake, locked_odd)
        values ('${env.marketId}', '${env.optionId}', '${env.participantId}', 50, 1.8900)`,
     );
-    const me = await readMe(client, env.code);
+    const me = await readMe(client, env.code, await authUid(client));
     expect(me!.bets).toHaveLength(1);
     expect(me!.bets[0]!.stake).toBe(50);
   });

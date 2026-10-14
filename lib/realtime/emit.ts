@@ -24,8 +24,11 @@ export async function emitTopic(code: string, topic: RealtimeTopic): Promise<voi
       body: JSON.stringify({
         messages: [{ topic: `event:${code}`, event: "notice", payload: { t: topic } }],
       }),
+      // O commit já aconteceu; o aviso não pode prender a server action. Se o
+      // Supabase demorar, aborta em 2s — o cliente recupera no reconnect/visibility.
+      signal: AbortSignal.timeout(2_000),
     });
   } catch {
-    // Aviso é só um atalho de recarga; perdê-lo não quebra nada.
+    // Aviso é só um atalho de recarga; perdê-lo (timeout ou rede) não quebra nada.
   }
 }

@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { battleId, resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
 
 export interface ResultRow {
   dishId: string;
@@ -17,7 +18,7 @@ export interface RevealRead {
   results: ResultRow[];
 }
 
-type Row = { dish_id: string; stage: string; rank: number | null; tasting_number: number | null };
+type Row = { dish_id: string; stage: string; rank: number | null };
 
 /**
  * Durante uma revelação, o resultado só aparece a partir do 2º sub-passo
@@ -48,17 +49,25 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
     return { phase: ev.phase, revealStep: ev.revealStep, results: [] };
   }
 
-  const results = (await client
-    .from("results")
-    .select("dish_id, stage, rank, dishes(tasting_number)")
-    .eq("game_id", gameId)).data as (Row & { dishes: { tasting_number: number | null } | null })[] | null;
+  const results = unwrap<Row[]>(
+    await client.from("results").select("dish_id, stage, rank").eq("game_id", gameId),
+    "results",
+  );
+  const dishIds = [...new Set((results ?? []).map((r) => r.dish_id))];
+  const dishNums = dishIds.length
+    ? unwrap<{ id: string; tasting_number: number | null }[]>(
+        await client.from("dishes").select("id, tasting_number").in("id", dishIds),
+        "dishes",
+      )
+    : [];
+  const numberByDish = new Map((dishNums ?? []).map((d) => [d.id, d.tasting_number]));
 
   return {
     phase: ev.phase,
     revealStep: ev.revealStep,
     results: (results ?? []).map((r) => ({
       dishId: r.dish_id,
-      dishNumber: r.dishes?.tasting_number ?? null,
+      dishNumber: numberByDish.get(r.dish_id) ?? null,
       stage: r.stage,
       rank: r.rank,
     })),
