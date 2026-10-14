@@ -111,8 +111,8 @@
 ### Task 6: Pools de sobremesa e ingrediente ✅
 `lib/server/pools/pools.ts` (`addDessert`, `addIngredient`, `removeDessert`, `removeIngredient`). Só em `setup`; remove só item `available`.
 
-### Task 7: Migration do `draws.seed`, espelho Drizzle e visibilidade
-`supabase/migrations/0007_draw_seed.sql`, espelho em `lib/db/schema/battle.ts`, `tests/rls/pools-hidden.test.ts`.
+### Task 7: Migration do `draws.seed`, espelho Drizzle e visibilidade ✅
+`supabase/migrations/0007_draw_seed.sql` (coluna `seed bigint`), espelho em `lib/db/schema/battle.ts`, `tests/rls/pools-hidden.test.ts` (pools/draws invisíveis + pool_count + coluna seed).
 
 ### Task 8: Avanço de fase do pré-evento
 `lib/server/phase/snapshot.ts` (`loadSnapshot`), `lib/server/phase/advance.ts` (`advancePhase`).

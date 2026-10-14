@@ -113,3 +113,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 4: troca de papel pela pessoa (`canChangeRole`/`changeOwnRole`, bloqueada se pago) e `setPaid` pelo organizador; checagem de admin extraída pra `identity/admin.ts`. 286 testes verdes.
 - 14/10/2026 — Plano 4, Task 5: renomear e remover participante pelo organizador (`manage.ts`); dup de nome por SELECT prévio. 293 testes verdes.
 - 14/10/2026 — Plano 4, Task 6: pools de sobremesa e ingrediente (`pools.ts`), cadastro/remoção só em setup. 301 testes verdes.
+- 14/10/2026 — Plano 4, Task 7: migration `0007_draw_seed.sql` (coluna `draws.seed`), espelho no Drizzle e teste de RLS confirmando pools/draws invisíveis. 306 testes verdes.

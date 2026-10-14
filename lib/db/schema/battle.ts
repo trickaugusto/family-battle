@@ -38,6 +38,7 @@ export const draws = pgTable("draws", {
   ingredientId: uuid("ingredient_id"),
   isReroll: boolean("is_reroll").notNull().default(false),
   discardedAt: timestamp("discarded_at", { withTimezone: true }),
+  seed: bigint("seed", { mode: "number" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
