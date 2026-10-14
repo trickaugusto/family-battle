@@ -73,8 +73,8 @@
 ### Task 2 — `loadSnapshot` completo
 **Arquivos:** modificar `lib/server/phase/snapshot.ts`; teste `tests/server/phase/snapshot.test.ts`.
 **Interfaces consumidas:** `PhaseSnapshot` (lib/game/phases.ts). **Produzidas:** `loadSnapshot` preenchendo os campos do dia.
-- [ ] Testes RED: pratos confirmados/ausentes; `qualifVoters` (expected = `role<>'admin'`, completed = quem respondeu todos menos o próprio); `finalVoters` (expected exclui os 2 finalistas); `betWindowClosesAtMs` da janela da fase atual.
-- [ ] Implementar a query. GREEN + full. Commit.
+- [x] Testes RED: pratos confirmados/ausentes; `qualifVoters` (expected = `role<>'admin'`, completed = quem respondeu todos menos o próprio); `finalVoters` (expected exclui os 2 finalistas); `betWindowClosesAtMs` da janela da fase atual.
+- [x] Implementar a query. GREEN + full. Commit.
 **Demo:** `checkTransition` bloqueia/avisa com dados reais.
 
 ### Task 3 — Transições sem pote: `checkin`, `tasting`, `final_voting` + `closeWindowNow`
