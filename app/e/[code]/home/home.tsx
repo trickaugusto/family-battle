@@ -1,0 +1,102 @@
+import Link from "next/link";
+
+import type { Phase, Role } from "../../../../lib/game/types";
+import { nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
+import { createSessionClient } from "../../../../lib/server/supabase/session-client";
+import { SwitchPersonButton } from "./switch-person-button";
+import styles from "./home.module.css";
+
+type ParticipantRow = { role: Role; paid: boolean; member_id: string };
+type MemberRow = { name: string };
+type WalletRow = { balance: number };
+
+function paymentNote(role: Role, paid: boolean): string | null {
+  if (role !== "cook") return null;
+  return paid ? "inscrição paga" : "inscrição pendente";
+}
+
+export async function Home({
+  code,
+  phase,
+  participantId,
+}: {
+  code: string;
+  phase: string;
+  participantId: string;
+}) {
+  const client = await createSessionClient();
+
+  const participant = (
+    await client.from("participants").select("role, paid, member_id").eq("id", participantId)
+  ).data?.[0] as ParticipantRow | undefined;
+  const role: Role = participant?.role ?? "guest";
+
+  const member = participant
+    ? ((await client.from("members").select("name").eq("id", participant.member_id)).data?.[0] as
+        | MemberRow
+        | undefined)
+    : undefined;
+  const name = member?.name ?? "você";
+
+  const wallet = (
+    await client.from("wallets").select("balance").eq("participant_id", participantId)
+  ).data?.[0] as WalletRow | undefined;
+  const balance = wallet ? String(wallet.balance) : "—";
+
+  const card = nowCard(phase as Phase);
+  const current = timelineIndex(phase as Phase);
+  const payment = paymentNote(role, participant?.paid ?? false);
+
+  return (
+    <main className={styles.screen}>
+      <header className={styles.header}>
+        <div className={styles.greeting}>
+          <h1 className={styles.hi}>Oi, {name}</h1>
+          <span className={styles.subRow}>
+            {roleLabel(role)}
+            {payment ? ` · ${payment} · ` : " · "}
+            <SwitchPersonButton code={code} />
+          </span>
+        </div>
+        <Link href={`/e/${code}/carteira`} className={styles.coinPill}>
+          <span aria-hidden>◉</span>
+          {balance}
+        </Link>
+      </header>
+
+      <section
+        className={`${styles.nowCard} ${card.tone === "lime" ? styles.nowCardLime : styles.nowCardLight}`}
+      >
+        <span className={styles.nowKicker}>AGORA</span>
+        <h2 className={styles.nowTitle}>{card.title}</h2>
+        <p className={styles.nowSub}>{card.sub}</p>
+      </section>
+
+      <section className={styles.timeline}>
+        <span className={styles.timelineKicker}>O DIA</span>
+        {TIMELINE.map((label, i) => {
+          const dotClass =
+            i === current ? styles.tlDotCurrent : i < current ? styles.tlDotDone : "";
+          const labelClass =
+            i === current
+              ? styles.tlLabelCurrent
+              : i < current
+                ? styles.tlLabelDone
+                : styles.tlLabelFuture;
+          return (
+            <div key={label} className={styles.timelineRow}>
+              <span className={`${styles.tlDot} ${dotClass}`} />
+              <span className={labelClass}>{label}</span>
+            </div>
+          );
+        })}
+      </section>
+
+      {role === "admin" ? (
+        <Link href={`/e/${code}/admin/participantes`} className={styles.adminLink}>
+          Participantes
+        </Link>
+      ) : null}
+    </main>
+  );
+}

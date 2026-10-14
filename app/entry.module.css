@@ -1,0 +1,135 @@
+/* Tela de entrada "/" — passo "Código do evento" (artboard do canvas). */
+.screen {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+}
+
+.bar {
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.barOn {
+  background: var(--accent);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--pink);
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.codeInput {
+  height: 76px;
+  border-radius: 18px;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: 0.5em;
+  padding-left: 0.5em;
+  text-align: center;
+  text-transform: uppercase;
+  width: 100%;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--error);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.primary {
+  min-height: 60px;
+  border: none;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  width: 100%;
+}
+
+.primary:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+}

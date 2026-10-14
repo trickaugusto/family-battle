@@ -6,15 +6,24 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Decisões:** `docs/superpowers/DECISOES.md`
 **Revisão pré-início:** `docs/revisao-geral.md`
 
-## Estado atual (13/10/2026)
+## Estado atual (14/10/2026)
 
-**Próximo passo: planejar o Plano 3 (Identidade)** com a skill `writing-plans`.
+**Próximo passo: planejar o Plano 4 (Pré-evento + deploy)** com a skill `writing-plans`.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
-- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 3** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. A execução roda numa branch `identidade` a partir de `main`.
-- O Plano 3 usa o que já existe: `lib/server/db.ts` (transação), `lib/server/ledger.ts` (`applyCoins`), `lib/server/idempotency.ts`, e de `lib/game` o `lateJoinCredits` (B4: bônus de quem entra no meio do evento) e o `isAtOrAfter`.
+- Plano 3 (Identidade): **feito** e mergeado na `main` (PR #3).
+- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 4** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. Roda numa branch `pre-evento` a partir de `main`.
+- **Antes de planejar o Plano 4, leia D7–D10 em `DECISOES.md`:** o escopo mudou de "admin cadastra as pessoas" pra **cadastro aberto** pelo link, com Pix de R$10 pro cozinheiro e o organizador como juiz. A linha 4 da tabela abaixo já reflete isso.
+- **Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` (ou re-aplicar `supabase/seed.sql`) e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Não rodar `npm run build` com o `npm run dev` no ar (os dois disputam a pasta `.next`).
+- **Notas pro Plano 4 (deixadas pelo Plano 3 + decisões de 14/10):**
+  - **Cadastro aberto (D7–D10), não lista prévia.** O organizador manda o link; cada pessoa se cadastra (nome + PIN + "vou cozinhar" / "só como e voto"). A máquina de identidade do Plano 3 (`enterWithPin`, `bindDevice`, hash, `resetPin`) é reaproveitada; muda só a **origem dos nomes**. A tela de entrada vira "Primeira vez? Cadastre-se" + lista de quem já se cadastrou (pra quem volta).
+  - `createParticipant` disparado **pela própria pessoa** (não só pelo admin): cria membro + participante + carteira com o papel escolhido e credita os bônus coletivos já pagos com `lateJoinCredits` (B4).
+  - **Pagamento Pix (D9):** cozinheiro cai em tela com Pix copia-e-cola (BR Code estático) de R$10 + botão WhatsApp pro comprovante (D10). Entra como "pagamento pendente"; o organizador marca "pago" no painel. Segredos em `.env.local` (chave Pix, nome/cidade do titular, número de WhatsApp) — nunca `NEXT_PUBLIC_`.
+  - Tela de Participantes (`/e/[code]/admin/participantes`) ganha **renomear / remover** (organizador como juiz, D8) e o botão de **marcar pago**. Hoje o pagamento é só pílula de leitura.
+  - **Bug do seed a corrigir:** `supabase/seed.sql` grava a config em snake_case (`auction_bonus`, `bet`, `windows.qualif_seconds`, `markets`), mas o `parseGameConfig` espera camelCase (`auctionBonus`, `bets`, `windows.qualifMs`, `enabledMarkets`). O zod descarta as chaves desconhecidas e cai nos padrões sem avisar. Quem primeiro depende disso é o `lateJoinCredits` no Plano 4.
 - Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
+- **Nota pro Plano 7:** a TV é um PC ligado por HDMI, **sem pareamento** (decisão de 13/10). O spec 2.2 descreve um fluxo de pareamento `kind='tv'` que o MVP não usa; o acesso de leitura da TV (como o navegador da TV lê o evento sem device vinculado) ainda precisa ser definido no Plano 7.
 
 ## Como retomar (leia primeiro)
 
@@ -30,8 +39,8 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | --- | --- | --- | --- |
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
-| 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | pendente | — |
-| 4 | Pré-evento + deploy — cadastro de pessoas e pools, pagamento, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
+| 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
+| 4 | Pré-evento + deploy — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
@@ -92,3 +101,8 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 13/10/2026 — Plano 2, Task 13: regras do leilão e da vitrine de revenda (`auction.ts`, `resale.ts`).
 - 13/10/2026 — Plano 2, Task 14: teste de pureza do `lib/game`. Revisão da branch inteira (revisor novo): 1 Important (arredondamento de `q4` no meio-ponto pulava o desempate por "gostoso") e a falta de conversão `numeric(8,4)` ↔ pontos-base, ambos corrigidos com teste RED→GREEN; 4 Minors adiados (notas pro Plano 5 no "Estado atual"). 177 testes verdes, lint e typecheck limpos. Plano 2 **feito**; PR aberto. **Próximo: planejar o Plano 3 (Identidade).**
 - 13/10/2026 — PR #2 (Plano 2) mergeado na `main`. `semantic-review/` (relatórios locais do revisor) entrou no `.gitignore`. **Próximo: planejar o Plano 3 (Identidade)** numa conversa nova.
+- 13/10/2026 — Plano 3 (Identidade) escrito em `plans/2026-10-13-identidade.md` e aprovado (execução native). Branch `identidade` criada a partir de `main`.
+- 13/10/2026 — Plano 3 implementado (10 tasks, TDD, native): regras puras de código/PIN/bloqueio (`lib/game/identity.ts`); migration `0006_identity.sql` (coluna `has_pin` gerada, `event_public`/`event_roster` security definer, índice em `devices`); hash de PIN com scrypt e `enterWithPin` (criação, conferência, bloqueio 5×/10min, device por evento, corrida de criação); `switchPerson`, `resetPin` (desvincula todos os aparelhos do alvo) e script `npm run admin:pin`; sessão anônima no servidor + cookie httpOnly de 400 dias + `proxy.ts`; schemas zod e server actions; telas fiéis ao canvas (`/`, `/e/[code]` nome→PIN, início com "Trocar de pessoa", `/e/[code]/admin/participantes`). 239 testes verdes, lint/typecheck/build limpos. Verificação ao vivo contra o Supabase local: sign-in anônimo, criação de PIN, bloqueio e reset. PR aberto. **Próximo: revisão da branch inteira, depois planejar o Plano 4.**
+- 14/10/2026 — Revisão da branch inteira (revisor novo): **aprovada**, sem Critical/Important; 2 Minors adiados (scrypt roda com a linha travada em `FOR UPDATE`; lista do admin depende da policy `read_in_event`). Teste visual do usuário achou um flick depois do PIN: a server action grava cookie e o Next redesenha a página na mesma resposta, trocando as boas-vindas pelo início. Corrigido: a action redireciona (`/e/CODE?bem-vindo=1` pra quem criou o PIN, `/e/CODE` pra quem voltou) e as boas-vindas viram tela do servidor com botão, sem timer. 244 testes verdes.
+- 14/10/2026 — Decisões D7–D10 (cadastro aberto pelo link, organizador como juiz, Pix estático de R$10 pro cozinheiro, comprovante por WhatsApp) registradas em `DECISOES.md`; mudam o escopo do Plano 4.
+- 14/10/2026 — PR #3 (Plano 3) mergeado na `main`. **Próximo: planejar o Plano 4 (Pré-evento + deploy)** numa conversa nova.

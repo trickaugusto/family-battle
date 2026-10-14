@@ -14,8 +14,14 @@ Serve pra qualquer sessão nova entender *por que* o modelo e o fluxo estão com
 | D4 | Quem mora junto sabe o prato um do outro. Aceito; não dá pra bloquear. | Aceito | Regras, casos de borda |
 | D5 | A vitrine permite passar moedas disfarçado (vender item barato por preço alto). Aceito; sem teto de preço. | Aceito | Seção 6.9 ("Não há teto de preço... decisão de 13/10") |
 | D6 | Cozinheiro que não pagou até liberar o sorteio vira "só come e vota" (`guest`). | Aceito | Seção 4 (transição pra `draw_open`: `paid = false` → `guest`) |
+| D7 | **Sem lista prévia do organizador. Cadastro aberto:** o organizador manda o link e cada pessoa se cadastra sozinha (nome + PIN + "vou cozinhar" / "só como e voto"). Motivo: não dá pra saber quem vem. | Aceito (14/10) | Plano 4 (muda a origem dos nomes; a máquina de identidade do Plano 3 é reaproveitada) |
+| D8 | **Organizador como juiz, sem etapa de aprovação travando.** A pessoa se cadastra, entra e já participa; o organizador pode renomear/remover/resetar no painel se alguém pegar o nome de outro. O PIN (não o nome) é o que protege a identidade. | Aceito (14/10) | Plano 4 (tela de Participantes ganha renomear/remover) |
+| D9 | **Pagamento do cozinheiro por Pix estático.** Quem escolhe cozinhar cai numa tela com o Pix copia-e-cola (BR Code estático) de R$10. É o mesmo código pra todos (Pix estático não casa por pessoa), então o organizador confere o comprovante e marca "pago" no painel. "Confirmar participação" = **marcar pago** (um estado só, não dois). D6 continua: quem não pagar até o sorteio vira `guest`. | Aceito (14/10) | Plano 4 |
+| D10 | **Comprovante por botão de WhatsApp** pré-preenchido pro número do organizador (a pessoa anexa o print lá). Sem upload/storage de comprovante no app. | Aceito (14/10) | Plano 4 |
 
 Pendências de negócio que **não bloqueiam o código**: preço de cada cota de patrocínio, destino do dinheiro dos patrocínios, data e horário do evento (noite de 24 ou almoço de 25). Ver ROADMAP → "Pendências do usuário".
+
+**Segredos de servidor pro Plano 4** (ficam em `.env.local`, nunca com `NEXT_PUBLIC_`, nunca no git): chave Pix + nome e cidade do titular (exigidos pelo padrão BR Code) e o número de WhatsApp do organizador. O usuário passa na hora de implementar o Plano 4.
 
 ## Riscos tratados (R)
 

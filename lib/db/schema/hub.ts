@@ -51,6 +51,7 @@ export const participants = pgTable("participants", {
   pinHash: text("pin_hash"),
   pinFails: integer("pin_fails").notNull().default(0),
   pinLockedUntil: timestamp("pin_locked_until", { withTimezone: true }),
+  hasPin: boolean("has_pin").generatedAlwaysAs(sql`pin_hash is not null`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
