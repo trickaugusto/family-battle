@@ -96,8 +96,8 @@
 - [x] **Step 5: Ver passar** + `npm run test:run && npm run lint && npm run typecheck`.
 - [x] **Step 6: Commit** `fix(game): config do seed em camelCase e schema strict`
 
-### Task 2: Pix BR Code estático (`lib/game/pix.ts`)
-`crc16`, `buildPixPayload`, `whatsappLink`. Ver o plano aprovado na conversa pro detalhe das interfaces e testes.
+### Task 2: Pix BR Code estático (`lib/game/pix.ts`) ✅
+`crc16`, `buildPixPayload`, `whatsappLink`. CRC16-CCITT-FALSE validado contra o vetor canônico "123456789"→0x29B1 (o vetor "ABC"→9DD6 do rascunho estava errado; o certo é F508).
 
 ### Task 3: `createParticipant` e regras puras de cadastro
 `lib/game/registration.ts` (`normalizeName`, `roleFromChoice`), `lib/server/participants/create.ts` (`createParticipant` com `withIdempotency` + `lateJoinCredits`).
