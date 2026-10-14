@@ -105,8 +105,8 @@
 ### Task 4: Trocar papel e marcar pago ✅
 `lib/game/role-change.ts` (`canChangeRole`), `lib/server/participants/role.ts` (`changeOwnRole`), `pay.ts` (`setPaid`). Checagem de admin extraída de `reset.ts` pra `lib/server/identity/admin.ts` (`adminEventId`), reusada por todas as ações de organizador.
 
-### Task 5: Renomear e remover participante
-`lib/server/participants/manage.ts` (`renameParticipant`, `removeParticipant`).
+### Task 5: Renomear e remover participante ✅
+`lib/server/participants/manage.ts` (`renameParticipant`, `removeParticipant`). Dup de nome checada por SELECT antes do UPDATE (capturar 23505 dentro da transação a abortaria e o commit re-lançaria).
 
 ### Task 6: Pools de sobremesa e ingrediente
 `lib/server/pools/pools.ts` (`addDessert`, `addIngredient`, `removeDessert`, `removeIngredient`).

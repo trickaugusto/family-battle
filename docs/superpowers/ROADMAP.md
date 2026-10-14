@@ -111,3 +111,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 2: Pix BR Code estático (`lib/game/pix.ts`) com CRC16-CCITT-FALSE e link de WhatsApp, TS puro. 256 testes verdes.
 - 14/10/2026 — Plano 4, Task 3: cadastro aberto (`createParticipant`) com member+participant+carteira, bônus tardios (`lateJoinCredits`) e idempotência; regras puras `normalizeName`/`roleFromChoice`. 271 testes verdes.
 - 14/10/2026 — Plano 4, Task 4: troca de papel pela pessoa (`canChangeRole`/`changeOwnRole`, bloqueada se pago) e `setPaid` pelo organizador; checagem de admin extraída pra `identity/admin.ts`. 286 testes verdes.
+- 14/10/2026 — Plano 4, Task 5: renomear e remover participante pelo organizador (`manage.ts`); dup de nome por SELECT prévio. 293 testes verdes.
