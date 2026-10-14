@@ -156,8 +156,8 @@
 
 ### Task 14 — Tela: Apostas (`/e/[code]/apostas`), classificatória e final
 **Arquivos:** criar a rota + CSS Module; componentes client (abas de mercado, grade de odds, banners, slip, bilhete travado).
-- [ ] Classificatória: abas Líder/Vice/Lanterna/Mais polêmico, grade de odds (`#n`, "2,61x", TURBO), banner de bônus de coragem e de turbinada, slip com stepper (10–100), bilhete travado, reconfirmação (R6). Final: duelo + lavada/apertada. Usa `placeBet` e `useOdds` com polling.
-- [ ] full. Commit.
+- [x] Classificatória: abas Líder/Vice/Lanterna/Mais polêmico, grade de odds (`#n`, "2,61x", TURBO), banner de bônus de coragem e de turbinada, slip com stepper (10–100), bilhete travado, reconfirmação (R6). Final: duelo + lavada/apertada. Usa `placeBet` e `useOdds` com polling.
+- [x] full. Commit.
 **Demo:** apostar nas duas fases com odds ao vivo e reconfirmação.
 
 ### Task 15 — Tela: voto da final + Carteira (`/e/[code]/final`, `/e/[code]/carteira`)

@@ -7,6 +7,7 @@ import { battleId, resolveEvent } from "./event";
 export interface OddsOption {
   optionId: string;
   dishId: string | null;
+  dishNumber: number | null;
   key: string | null;
   stakedTotal: number;
   realStaked: number;
@@ -57,6 +58,13 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
         .select("id, market_id, dish_id, key, staked_total, real_staked")
         .in("market_id", marketIds)).data as OptionRow[] | null)
     : [];
+  const dishIds = [...new Set((options ?? []).map((o) => o.dish_id).filter((id): id is string => id !== null))];
+  const dishNums = dishIds.length
+    ? ((await client.from("dishes").select("id, tasting_number").in("id", dishIds)).data as
+        | { id: string; tasting_number: number | null }[]
+        | null)
+    : [];
+  const numberByDish = new Map((dishNums ?? []).map((d) => [d.id, d.tasting_number]));
   const boosts = marketIds.length
     ? ((await client.from("boosts").select("option_id, starts_at, ends_at").in("market_id", marketIds)).data as
         | BoostRow[]
@@ -79,6 +87,7 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
       .map((o) => ({
         optionId: o.id,
         dishId: o.dish_id,
+        dishNumber: o.dish_id ? (numberByDish.get(o.dish_id) ?? null) : null,
         key: o.key,
         stakedTotal: o.staked_total,
         realStaked: o.real_staked,
