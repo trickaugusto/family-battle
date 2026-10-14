@@ -138,8 +138,8 @@
 ### Task 15: Script de bootstrap de evento ✅
 `scripts/create-event.ts`, `lib/server/events/create-event.ts` (config canônica do `DEFAULT_CONFIG`), script `event:create` no package.json. Testado ao vivo contra o Supabase local.
 
-### Task 16: Fechamento do plano — ROADMAP, `.env.example` e PR
-ROADMAP (Plano 4 feito, deploy vira Plano 8), `.env.example` com os segredos do Pix/WhatsApp, PR.
+### Task 16: Fechamento do plano — ROADMAP, `.env.example` e PR ✅
+ROADMAP (Plano 4 feito, deploy vira Plano 8, bug do seed resolvido), `.env.example` com os segredos do Pix/WhatsApp, PR.
 
 ---
 

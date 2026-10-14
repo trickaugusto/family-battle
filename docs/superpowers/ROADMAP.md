@@ -8,12 +8,14 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (14/10/2026)
 
-**Em andamento: Plano 4 (Pré-evento)** na branch `pre-evento`. O deploy foi separado num plano futuro (ver tabela).
+**Próximo passo: revisar a branch `pre-evento` e abrir o PR do Plano 4.** Depois, planejar o Plano 5 (Dia do evento). O deploy virou o Plano 8.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
 - Plano 3 (Identidade): **feito** e mergeado na `main` (PR #3).
-- Plano 4 (Pré-evento): **em andamento**, plano escrito em `plans/2026-10-14-pre-evento.md`, execução native. Deploy saiu do escopo e virou plano próprio (futuro Plano 8).
+- Plano 4 (Pré-evento): **feito** na branch `pre-evento` (16 tasks, execução native, TDD). 350 testes verdes, lint/typecheck/build limpos. PR aberto, aguardando revisão humana.
+- Deploy saiu do escopo do Plano 4 e virou o **Plano 8** (pendente): Vercel `gru1`, Supabase Cloud `sa-east-1`, ping diário. As variáveis do Pix (`PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_AMOUNT_CENTS`, `ORG_WHATSAPP`) e as de Supabase precisam ser configuradas no deploy — o usuário fornece os valores. Imagens de referência (foto da sobremesa) também ficaram pra depois.
+- **Bug do seed resolvido** no Plano 4, Task 1: o `supabase/seed.sql` agora está em camelCase e o `parseGameConfig` usa `.strict()`, então chave desconhecida vira erro em vez de cair no default em silêncio.
 - **Antes de planejar o Plano 4, leia D7–D10 em `DECISOES.md`:** o escopo mudou de "admin cadastra as pessoas" pra **cadastro aberto** pelo link, com Pix de R$10 pro cozinheiro e o organizador como juiz. A linha 4 da tabela abaixo já reflete isso.
 - **Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` (ou re-aplicar `supabase/seed.sql`) e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Não rodar `npm run build` com o `npm run dev` no ar (os dois disputam a pasta `.next`).
 - **Notas pro Plano 4 (deixadas pelo Plano 3 + decisões de 14/10):**
@@ -40,10 +42,11 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
-| 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | em andamento | `plans/2026-10-14-pre-evento.md` |
+| 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
+| 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente | — |
 
 Status possíveis: **pendente** · **em andamento** · **feito**.
 
@@ -51,7 +54,7 @@ Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `m
 
 ## Marco crítico
 
-**Planos 1 a 4 precisam estar em produção antes de liberar o sorteio** (começo de dezembro de 2026). O sorteio acontece ~3 semanas antes do Natal, então o deploy (Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do plano Free) entra no fim do plano 4, não no plano 7.
+**Os Planos 1 a 4 e o 8 (deploy) precisam estar em produção antes de liberar o sorteio** (começo de dezembro de 2026). O sorteio acontece ~3 semanas antes do Natal. O deploy (Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do plano Free) saiu do Plano 4 e virou o **Plano 8**, que deve ser planejado e executado logo após o merge do Plano 4 — antes do sorteio, não no fim do roteiro.
 
 ## Ambientes (Supabase)
 
@@ -122,3 +125,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 13: painel do organizador — participantes (marcar pago/renomear/remover), cadastros (pools com mínimo) e etapas (liberar/fechar sorteio). 342 testes verdes, build limpo.
 - 14/10/2026 — Plano 4, Task 14: tela do sorteio secreto do cozinheiro (sortear + 1 re-roll) e link na home. 346 testes verdes, build limpo.
 - 14/10/2026 — Plano 4, Task 15: script `event:create` (bootstrap de evento sem seed) + `createEvent`. 350 testes verdes.
+- 14/10/2026 — Plano 4, Task 16: `.env.example` com os segredos do Pix/WhatsApp; ROADMAP fechado (Plano 4 feito, deploy virou Plano 8). 350 testes verdes, build limpo. **Próximo: revisão da branch inteira e PR.**
