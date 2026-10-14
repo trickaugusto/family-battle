@@ -7,7 +7,8 @@ import { createSessionClient } from "../supabase/session-client";
 import { setCheckin, type SetCheckinResult } from "../battle/checkin";
 import { saveRating, type SaveRatingResult } from "../battle/rating";
 import { placeBet, type PlaceBetResult } from "../battle/bet";
-import { placeBetSchema, saveRatingSchema, setCheckinSchema } from "../battle/schemas";
+import { saveFinalVote, type SaveFinalVoteResult } from "../battle/final-vote";
+import { finalVoteSchema, placeBetSchema, saveRatingSchema, setCheckinSchema } from "../battle/schemas";
 import { emitTopic } from "../../realtime/emit";
 
 /** Organizador marca o check-in de um prato (confirmed/absent/pending). */
@@ -50,6 +51,20 @@ export async function placeBetAction(code: string, input: unknown): Promise<Plac
     revalidatePath(`/e/${code}/apostas`);
     await emitTopic(code, "bets");
     await emitTopic(code, "wallet");
+  }
+  return result;
+}
+
+/** Participante vota na final (entre os 2 finalistas). */
+export async function saveFinalVoteAction(code: string, input: unknown): Promise<SaveFinalVoteResult> {
+  const parsed = finalVoteSchema.parse(input);
+  const client = await createSessionClient();
+  const authUid = await getAuthUid(client);
+  if (!authUid) return { ok: false, reason: "forbidden" };
+  const result = await saveFinalVote({ authUid, ...parsed });
+  if (result.ok) {
+    revalidatePath(`/e/${code}/final`);
+    await emitTopic(code, "votes");
   }
   return result;
 }

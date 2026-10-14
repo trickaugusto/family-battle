@@ -1,0 +1,100 @@
+.screen {
+  min-height: 100vh;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kickerPink {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--pink);
+}
+
+.kickerLime {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.bigTitle {
+  font-family: var(--font-display);
+  font-size: 36px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.choices {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choice {
+  flex: 1;
+  min-height: 180px;
+  border-radius: 28px;
+  border: 3px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 96px;
+}
+
+.choiceSelected {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.votedNumber {
+  font-family: var(--font-display);
+  font-size: 120px;
+  text-align: center;
+  color: var(--accent);
+}
+
+.cta {
+  min-height: 58px;
+  border-radius: 18px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cta:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+  font-size: 13px;
+  text-align: center;
+}
+
+.back {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}

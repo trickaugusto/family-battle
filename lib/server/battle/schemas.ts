@@ -24,3 +24,5 @@ export const placeBetSchema = z.object({
   expectedOddBp: z.number().int().positive(),
   idempotencyKey: z.uuid(),
 });
+
+export const finalVoteSchema = z.object({ dishId: z.uuid() });

@@ -163,8 +163,8 @@
 ### Task 15 — Tela: voto da final + Carteira (`/e/[code]/final`, `/e/[code]/carteira`)
 **Arquivos:** criar `lib/server/battle/final-vote.ts` (`saveFinalVote`), schema, action; as duas rotas + CSS Modules.
 **Interfaces produzidas:** `saveFinalVote({authUid, dishId})` — fase `final_voting`, voter não-finalista, upsert por `unique(game_id, voter_id)`.
-- [ ] Testes RED do `saveFinalVote`; telas: voto direto entre os 2 finalistas (estados voto/apostas/fim); carteira com saldo, bilhete aberto, filtros (Tudo/Ganhos/Gastos) e extrato (reason→rótulo), textos do canvas.
-- [ ] full. Commit.
+- [x] Testes RED do `saveFinalVote`; telas: voto direto entre os 2 finalistas (estados voto/apostas/fim); carteira com saldo, bilhete aberto, filtros (Tudo/Ganhos/Gastos) e extrato (reason→rótulo), textos do canvas.
+- [x] full. Commit.
 **Demo:** votar na final e ver o extrato atualizar.
 
 ### Task 16 — Painel do dia do admin (`/e/[code]/admin` estendido)
