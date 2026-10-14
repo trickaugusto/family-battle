@@ -138,8 +138,8 @@
 
 ### Task 11 — Route handlers de leitura (`app/api/e/[code]/...`)
 **Arquivos:** criar `app/api/e/[code]/odds/route.ts`, `wallet/route.ts`, `votes/route.ts`, `me/route.ts`, `reveal/route.ts`; helper de resolução de participante por cookie; testes de integração por handler.
-- [ ] Testes RED por handler: `odds` (mercados/opções/janela/boosts ativos + `server_now`), `wallet` (saldo+extrato do dono), `votes` (`vote_progress`), `me` (meu bilhete/voto), `reveal` (fase, reveal_step, resultados liberados). Cada um lê com o cliente de sessão (RLS).
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED por handler: `odds` (mercados/opções/janela/boosts ativos + `server_now`), `wallet` (saldo+extrato do dono), `votes` (`vote_progress`), `me` (meu bilhete/voto), `reveal` (fase, reveal_step, resultados liberados). Cada um lê com o cliente de sessão (RLS).
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** `GET` devolve os dados certos por papel/fase; nada vaza antes da hora.
 
 ### Task 12 — Infra de Realtime: emissão + assinatura + hooks de query
