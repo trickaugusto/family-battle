@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getAuthUid } from "../session";
 import { createSessionClient } from "../supabase/session-client";
 import { setCheckin, type SetCheckinResult } from "../battle/checkin";
-import { setCheckinSchema } from "../battle/schemas";
+import { saveRating, type SaveRatingResult } from "../battle/rating";
+import { saveRatingSchema, setCheckinSchema } from "../battle/schemas";
 
 /** Organizador marca o check-in de um prato (confirmed/absent/pending). */
 export async function setCheckinAction(code: string, input: unknown): Promise<SetCheckinResult> {
@@ -15,5 +16,16 @@ export async function setCheckinAction(code: string, input: unknown): Promise<Se
   if (!authUid) return { ok: false, reason: "forbidden" };
   const result = await setCheckin({ adminAuthUid: authUid, ...parsed });
   if (result.ok) revalidatePath(`/e/${code}/admin`);
+  return result;
+}
+
+/** Participante salva (ou corrige) a nota de um prato na degustação. */
+export async function saveRatingAction(code: string, input: unknown): Promise<SaveRatingResult> {
+  const parsed = saveRatingSchema.parse(input);
+  const client = await createSessionClient();
+  const authUid = await getAuthUid(client);
+  if (!authUid) return { ok: false, reason: "forbidden" };
+  const result = await saveRating({ authUid, ...parsed });
+  if (result.ok) revalidatePath(`/e/${code}/degustacao`);
   return result;
 }

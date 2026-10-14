@@ -97,8 +97,8 @@
 ### Task 5 — Questionário: salvar nota por prato
 **Arquivos:** criar `lib/server/battle/rating.ts` (`saveRating`), schema zod, action; teste.
 **Interfaces consumidas:** `isQuestionnaireComplete`, `dishesToRate`, `applyCoins`, `withIdempotency`. **Produzidas:** `saveRating({authUid, dishId, tasty, looks, creative, faithful, ingredientGuess})`.
-- [ ] Testes RED: salvar; corrigir (upsert por `unique(voter_id,dish_id)`); +20 `vote` uma vez na conclusão (idempotente); recusa o próprio prato; recusa fora de `tasting`; valida 1–5 e guess 1–4.
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED: salvar; corrigir (upsert por `unique(voter_id,dish_id)`); +20 `vote` uma vez na conclusão (idempotente); recusa o próprio prato; recusa fora de `tasting`; valida 1–5 e guess 1–4.
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** participante dá notas prato a prato; +20 cai ao completar.
 
 ### Task 6 — Abrir janelas: `qualif_betting` e `final_betting` (+ migration `boost_seed`)

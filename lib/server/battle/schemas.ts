@@ -6,3 +6,14 @@ export const setCheckinSchema = z.object({
   dishId: z.uuid(),
   status: z.enum(["confirmed", "absent", "pending"]),
 });
+
+const score = z.number().int().min(1).max(5);
+
+export const saveRatingSchema = z.object({
+  dishId: z.uuid(),
+  tasty: score,
+  looks: score,
+  creative: score,
+  faithful: score,
+  ingredientGuess: z.number().int().min(1).max(4),
+});
