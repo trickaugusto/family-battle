@@ -1,9 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-import { afterEnterPath } from "../../ui/entry-routes";
 import { ensureAuthUid, getAuthUid } from "../session";
 import { createSessionClient } from "../supabase/session-client";
 import { createParticipant, type CreateResult } from "../participants/create";
@@ -23,11 +21,15 @@ import {
   setPaidSchema,
 } from "../preevent/schemas";
 
-/** Cadastro aberto: cria a pessoa e, no sucesso, segue pro PIN (boas-vindas). */
+/**
+ * Cadastro aberto: cria member + participant + carteira e vincula o aparelho.
+ * NÃO redireciona — a pessoa recém-criada ainda não tem PIN; o cliente segue
+ * pro passo de criação de PIN (enterAction) com o participantId devolvido.
+ */
 export async function registerAction(input: unknown): Promise<CreateResult> {
   const parsed = registerSchema.parse(input);
   const authUid = await ensureAuthUid();
-  const result = await createParticipant({
+  return createParticipant({
     authUid,
     eventCode: parsed.code,
     name: parsed.name,
@@ -35,8 +37,6 @@ export async function registerAction(input: unknown): Promise<CreateResult> {
     idempotencyKey: parsed.idempotencyKey,
     nowMs: Date.now(),
   });
-  if (result.ok) redirect(afterEnterPath(parsed.code, true));
-  return result;
 }
 
 /** A pessoa troca o próprio papel (cozinhar ↔ só come e vota). */

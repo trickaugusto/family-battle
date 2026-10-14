@@ -1,6 +1,7 @@
 import type { Role } from "../game/types";
 import { pinLength } from "../game/identity";
 import type { EnterResult } from "../server/identity/enter";
+import type { CreateResult } from "../server/participants/create";
 
 export interface EntryPerson {
   participantId: string;
@@ -10,12 +11,16 @@ export interface EntryPerson {
 }
 
 export type PinPhase = "create" | "repeat" | "enter";
+export type SignupChoice = "cook" | "guest";
 
 export interface EntryState {
+  // "signup": cadastro aberto (nome + papel) antes do PIN de criação.
   // "done": PIN aceito; a tela do PIN fica parada enquanto o servidor
   // redireciona (boas-vindas ou início — ver lib/ui/entry-routes.ts).
-  step: "name" | "confirm" | "pin" | "done";
+  step: "name" | "signup" | "confirm" | "pin" | "done";
   person: EntryPerson | null;
+  signupName: string;
+  signupChoice: SignupChoice;
   pinPhase: PinPhase;
   digits: string;
   firstPin: string | null;
@@ -24,6 +29,10 @@ export interface EntryState {
 
 export type EntryAction =
   | { type: "pick"; person: EntryPerson }
+  | { type: "startSignup" }
+  | { type: "signupName"; name: string }
+  | { type: "signupChoice"; choice: SignupChoice }
+  | { type: "registered"; result: CreateResult }
   | { type: "confirm" }
   | { type: "back" }
   | { type: "digit"; d: string }
@@ -31,7 +40,39 @@ export type EntryAction =
   | { type: "serverResult"; result: EnterResult };
 
 export function initialEntryState(): EntryState {
-  return { step: "name", person: null, pinPhase: "enter", digits: "", firstPin: null, error: null };
+  return {
+    step: "name",
+    person: null,
+    signupName: "",
+    signupChoice: "guest",
+    pinPhase: "enter",
+    digits: "",
+    firstPin: null,
+    error: null,
+  };
+}
+
+type CreateErrorReason = Extract<CreateResult, { ok: false }>["reason"];
+
+const CREATE_ERRORS: Record<CreateErrorReason, string> = {
+  name_taken: "Esse nome já foi usado. Escolha outro.",
+  invalid_name: "Nome inválido.",
+  event_not_found: "Não achamos esse evento.",
+  closed: "O cadastro de cozinheiro já fechou. Entre como só come e vota.",
+};
+
+/** Sucesso do cadastro vira o `person` pra criação do PIN. */
+function onRegistered(state: EntryState, result: CreateResult): EntryState {
+  if (result.ok) {
+    const person: EntryPerson = {
+      participantId: result.participantId,
+      name: state.signupName,
+      role: state.signupChoice,
+      hasPin: false,
+    };
+    return { ...state, step: "pin", person, pinPhase: "create", digits: "", firstPin: null, error: null };
+  }
+  return { ...state, error: CREATE_ERRORS[result.reason] };
 }
 
 /** Minutos que faltam até o fim do bloqueio, no mínimo 1. */
@@ -84,6 +125,18 @@ export function entryReducer(state: EntryState, action: EntryAction): EntryState
       return action.person.hasPin
         ? { ...state, step: "pin", person: action.person, pinPhase: "enter", digits: "", firstPin: null, error: null }
         : { ...state, step: "confirm", person: action.person, digits: "", firstPin: null, error: null };
+
+    case "startSignup":
+      return { ...state, step: "signup", signupName: "", signupChoice: "guest", error: null };
+
+    case "signupName":
+      return { ...state, signupName: action.name, error: null };
+
+    case "signupChoice":
+      return { ...state, signupChoice: action.choice, error: null };
+
+    case "registered":
+      return onRegistered(state, action.result);
 
     case "confirm":
       return { ...state, step: "pin", pinPhase: "create", digits: "", firstPin: null, error: null };

@@ -123,8 +123,8 @@
 ### Task 10: Schemas zod e server actions do pré-evento ✅
 `lib/server/preevent/schemas.ts`, `lib/server/actions/{participants,pools,draw,phase}.ts`. Actions finas: parse → sessão → core → revalidate/redirect. `removeDessertAction`/`removeIngredientAction` (nomes concretos no lugar do genérico `removeItemAction`).
 
-### Task 11: Cadastro aberto na entrada e tela do Pix
-`entry-flow.tsx`/`name-step.tsx`/`entry-state.ts` ampliados, `signup-step.tsx`, `pix/page.tsx`, `pix/pix-view.tsx`, `lib/ui/pix-view.ts`.
+### Task 11: Cadastro aberto na entrada e tela do Pix ✅
+`entry-flow.tsx`/`name-step.tsx`/`entry-state.ts` ampliados (passo `signup`), `signup-step.tsx`, `pix/page.tsx`, `pix/pix-view.tsx`, `lib/ui/pix-view.ts`. `registerAction` não redireciona (a pessoa ainda cria o PIN). Build do Next passa.
 
 ### Task 12: Troca de papel e atalho de pagamento na home
 `home.tsx` ampliado, `role-toggle.tsx`, `lib/ui/role-toggle-view.ts`.

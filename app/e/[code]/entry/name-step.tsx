@@ -6,16 +6,25 @@ import styles from "./entry.module.css";
 export function NameStep({
   people,
   onPick,
+  onSignup,
 }: {
   people: RosterPerson[];
   onPick: (person: RosterPerson) => void;
+  onSignup: () => void;
 }) {
   return (
     <>
       <div className={styles.block}>
         <h1 className={styles.title}>Quem é você?</h1>
-        <p className={styles.subtitle}>Toque no seu nome. A lista foi feita pelo organizador.</p>
+        <p className={styles.subtitle}>Primeira vez? Cadastre-se. Já entrou antes? Toque no seu nome.</p>
       </div>
+
+      <button type="button" className={styles.signupLink} onClick={onSignup}>
+        Primeira vez? Cadastre-se
+      </button>
+
+      {people.length > 0 ? <p className={styles.rosterTitle}>Já se cadastrou? Toque no seu nome</p> : null}
+
       <div className={styles.nameGrid}>
         {people.map((p) => (
           <button
@@ -29,7 +38,6 @@ export function NameStep({
           </button>
         ))}
       </div>
-      <p className={styles.footerNote}>Não tá na lista? Pede pro organizador te adicionar.</p>
     </>
   );
 }
