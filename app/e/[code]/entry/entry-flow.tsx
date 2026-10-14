@@ -43,7 +43,7 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
         code,
         name: state.signupName,
         choice: state.signupChoice,
-        idempotencyKey: crypto.randomUUID(),
+        idempotencyKey: state.signupKey ?? crypto.randomUUID(),
       });
       dispatch({ type: "registered", result });
     } finally {
@@ -83,7 +83,7 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
         <NameStep
           people={people}
           onPick={(p) => dispatch({ type: "pick", person: p })}
-          onSignup={() => dispatch({ type: "startSignup" })}
+          onSignup={() => dispatch({ type: "startSignup", key: crypto.randomUUID() })}
         />
       ) : null}
 

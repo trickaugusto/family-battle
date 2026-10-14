@@ -6,6 +6,7 @@ import { normalizeName } from "../../game/registration";
 import type { Role } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { adminEventId } from "../identity/admin";
+import { renameMemberUnique } from "./member";
 
 export type RenameResult =
   | { ok: true }
@@ -41,19 +42,10 @@ export function renameParticipant(input: {
     if (target.event_id !== eventId) return { ok: false, reason: "forbidden" };
     if (name === null) return { ok: false, reason: "invalid_name" };
 
-    // Checa o nome com um SELECT antes do UPDATE: capturar o 23505 dentro da
-    // transação a deixaria em estado abortado, e o commit re-lançaria o erro.
-    const clash = await tx.execute<{ id: string }>(sql`
-      select id from members
-      where family_id = (select family_id from members where id = ${target.member_id})
-        and name = ${name}
-        and id <> ${target.member_id}
-    `);
-    if (clash.length > 0) return { ok: false, reason: "name_taken" };
-
-    await tx.execute(sql`
-      update members set name = ${name} where id = ${target.member_id}
-    `);
+    // Renomeia num savepoint: o 23505 vira name_taken sem abortar a transação,
+    // inclusive sob concorrência (Review Focus #1).
+    const renamed = await renameMemberUnique(tx, target.member_id, name);
+    if (!renamed.ok) return { ok: false, reason: "name_taken" };
     return { ok: true };
   });
 }

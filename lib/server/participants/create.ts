@@ -11,6 +11,7 @@ import { withTx, type Tx } from "../db";
 import { bindDevice } from "../identity/device";
 import { withIdempotency } from "../idempotency";
 import { applyCoins } from "../ledger";
+import { insertMemberUnique } from "./member";
 
 export type CreateResult =
   | { ok: true; participantId: string }
@@ -48,20 +49,15 @@ async function insertParticipant(
   name: string,
   choice: RoleChoice,
 ): Promise<{ ok: true; participantId: string } | { ok: false }> {
-  const dup = await tx.execute<{ id: string }>(sql`
-    select id from members where family_id = ${ev.family_id} and name = ${name}
-  `);
-  if (dup.length > 0) return { ok: false };
-
-  const member = await tx.execute<{ id: string }>(sql`
-    insert into members (family_id, name) values (${ev.family_id}, ${name}) returning id
-  `);
-  const memberId = member[0]!.id;
+  // Insere o membro num savepoint: numa corrida de nome igual, o 23505 vira
+  // name_taken sem abortar a transação (Review Focus #1, inclusive concorrente).
+  const member = await insertMemberUnique(tx, ev.family_id, name);
+  if (!member.ok) return { ok: false };
 
   const { role, cookStatus } = roleFromChoice(choice);
   const participant = await tx.execute<{ id: string }>(sql`
     insert into participants (event_id, member_id, role, cook_status)
-    values (${ev.id}, ${memberId}, ${role}, ${cookStatus})
+    values (${ev.id}, ${member.id}, ${role}, ${cookStatus})
     returning id
   `);
   const participantId = participant[0]!.id;

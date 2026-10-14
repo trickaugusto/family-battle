@@ -21,6 +21,9 @@ export interface EntryState {
   person: EntryPerson | null;
   signupName: string;
   signupChoice: SignupChoice;
+  // Chave de idempotência fixa por tentativa de cadastro: um retry após
+  // resposta perdida reusa a mesma chave e não cria a pessoa duas vezes.
+  signupKey: string | null;
   pinPhase: PinPhase;
   digits: string;
   firstPin: string | null;
@@ -29,7 +32,7 @@ export interface EntryState {
 
 export type EntryAction =
   | { type: "pick"; person: EntryPerson }
-  | { type: "startSignup" }
+  | { type: "startSignup"; key: string }
   | { type: "signupName"; name: string }
   | { type: "signupChoice"; choice: SignupChoice }
   | { type: "registered"; result: CreateResult }
@@ -45,6 +48,7 @@ export function initialEntryState(): EntryState {
     person: null,
     signupName: "",
     signupChoice: "guest",
+    signupKey: null,
     pinPhase: "enter",
     digits: "",
     firstPin: null,
@@ -127,7 +131,14 @@ export function entryReducer(state: EntryState, action: EntryAction): EntryState
         : { ...state, step: "confirm", person: action.person, digits: "", firstPin: null, error: null };
 
     case "startSignup":
-      return { ...state, step: "signup", signupName: "", signupChoice: "guest", error: null };
+      return {
+        ...state,
+        step: "signup",
+        signupName: "",
+        signupChoice: "guest",
+        signupKey: action.key,
+        error: null,
+      };
 
     case "signupName":
       return { ...state, signupName: action.name, error: null };
