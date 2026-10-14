@@ -118,8 +118,8 @@
 ### Task 8 — `qualif_revealed` (liquidação da classificatória)
 **Arquivos:** `lib/server/phase/effects/qualif-reveal.ts`; incluir no `advancePhase`; teste.
 **Interfaces consumidas:** `scoreQualif`, `qualifWinners`, `settleBets`, `ingredientHitCredits`, `bpFromNumeric`, `payout`, `applyCoins`.
-- [ ] Testes RED: semente gravada em `results.tiebreak_seed` reproduz o ranking; grava `results` (score, rank, tasty_avg); mapeia vencedor→`option_id` e `settleBets` por mercado (bet_win, payout, `settled_at`); `ingredientHitCredits` numa linha só por votante; filtra ratings só dos pratos confirmados antes de pontuar.
-- [ ] Implementar (ordem fixa `scoreQualif`→`qualifWinners`). GREEN + full. Commit.
+- [x] Testes RED: semente gravada em `results.tiebreak_seed` reproduz o ranking; grava `results` (score, rank, tasty_avg); mapeia vencedor→`option_id` e `settleBets` por mercado (bet_win, payout, `settled_at`); `ingredientHitCredits` numa linha só por votante; filtra ratings só dos pratos confirmados antes de pontuar.
+- [x] Implementar (ordem fixa `scoreQualif`→`qualifWinners`). GREEN + full. Commit.
 **Demo:** revelar paga as apostas e credita os acertos do ingrediente.
 
 ### Task 9 — `grand_reveal` (final, pódio, pote, autores)

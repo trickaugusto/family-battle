@@ -10,6 +10,7 @@ import { loadSnapshot } from "./snapshot";
 import { applyCheckin } from "./effects/checkin";
 import { applyTasting } from "./effects/tasting";
 import { applyOpenWindow } from "./effects/open-window";
+import { applyQualifReveal } from "./effects/qualif-reveal";
 
 export type AdvanceResult =
   | { ok: true; phase: Phase }
@@ -24,6 +25,7 @@ const ALLOWED: readonly Phase[] = [
   "checkin",
   "tasting",
   "qualif_betting",
+  "qualif_revealed",
   "final_voting",
   "final_betting",
 ];
@@ -68,6 +70,7 @@ async function applyEffects(tx: Tx, eventId: string, to: Phase, nowMs: number): 
   else if (to === "checkin") await applyCheckin(tx, eventId);
   else if (to === "tasting") await applyTasting(tx, eventId);
   else if (to === "qualif_betting") await applyOpenWindow(tx, eventId, "qualif", nowMs);
+  else if (to === "qualif_revealed") await applyQualifReveal(tx, eventId);
   else if (to === "final_betting") await applyOpenWindow(tx, eventId, "final", nowMs);
   // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
   await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
