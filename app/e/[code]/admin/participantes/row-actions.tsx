@@ -3,11 +3,8 @@
 import { useState, useTransition } from "react";
 
 import type { Role } from "../../../../../lib/game/types";
-import {
-  removeAction,
-  renameAction,
-  setPaidAction,
-} from "../../../../../lib/server/actions/participants";
+import { removeAction, setPaidAction } from "../../../../../lib/server/actions/participants";
+import { RenameModal } from "./rename-modal";
 import styles from "./participants.module.css";
 
 export function RowActions({
@@ -25,18 +22,11 @@ export function RowActions({
 }) {
   const [pending, startTransition] = useTransition();
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   function markPaid(next: boolean): void {
     startTransition(async () => {
       await setPaidAction(code, { participantId, paid: next });
-    });
-  }
-
-  function rename(): void {
-    const next = window.prompt(`Novo nome de ${name}:`, name);
-    if (!next) return;
-    startTransition(async () => {
-      await renameAction(code, { participantId, name: next });
     });
   }
 
@@ -51,23 +41,39 @@ export function RowActions({
   }
 
   return (
-    <div className={styles.actions}>
-      {role === "cook" ? (
+    <>
+      <div className={styles.actions}>
+        {role === "cook" ? (
+          <button
+            type="button"
+            className={`${styles.pill} ${paid ? styles.pillPaid : styles.pillUnpaid}`}
+            disabled={pending}
+            onClick={() => markPaid(!paid)}
+          >
+            {paid ? "Pago" : "Marcar pago"}
+          </button>
+        ) : null}
         <button
           type="button"
-          className={`${styles.pill} ${paid ? styles.pillPaid : styles.pillUnpaid}`}
+          className={styles.resetButton}
           disabled={pending}
-          onClick={() => markPaid(!paid)}
+          onClick={() => setRenaming(true)}
         >
-          {paid ? "Pago" : "Marcar pago"}
+          Renomear
         </button>
+        <button type="button" className={styles.resetButton} disabled={pending} onClick={remove}>
+          {confirmRemove ? "Confirmar" : "Remover"}
+        </button>
+      </div>
+
+      {renaming ? (
+        <RenameModal
+          code={code}
+          participantId={participantId}
+          currentName={name}
+          onClose={() => setRenaming(false)}
+        />
       ) : null}
-      <button type="button" className={styles.resetButton} disabled={pending} onClick={rename}>
-        Renomear
-      </button>
-      <button type="button" className={styles.resetButton} disabled={pending} onClick={remove}>
-        {confirmRemove ? "Confirmar" : "Remover"}
-      </button>
-    </div>
+    </>
   );
 }

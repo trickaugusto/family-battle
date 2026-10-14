@@ -7,6 +7,7 @@ import { nextStep } from "../../../../lib/ui/panel-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../../lib/server/session";
 import { AdvanceButton } from "./advance-button";
+import { SwitchPersonLink } from "./switch-person-link";
 import styles from "./admin.module.css";
 
 type EventRow = { id: string; code: string; phase: Phase };
@@ -48,6 +49,7 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
       <header className={styles.header}>
         <span className={styles.kicker}>ORGANIZADOR</span>
         <h1 className={styles.title}>Painel</h1>
+        <SwitchPersonLink code={ev.code} />
       </header>
 
       <nav className={styles.nav}>

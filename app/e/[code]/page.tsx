@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { normalizeEventCode } from "../../../lib/game/identity";
@@ -25,6 +26,13 @@ async function boundParticipant(client: SupabaseClient, eventId: string): Promis
     .data as DeviceRow[] | null;
   const bound = devices?.[0];
   return bound && bound.event_id === eventId ? bound.participant_id : null;
+}
+
+async function participantRole(client: SupabaseClient, participantId: string): Promise<Role | null> {
+  const p = (await client.from("participants").select("role").eq("id", participantId)).data?.[0] as
+    | { role: Role }
+    | undefined;
+  return p?.role ?? null;
 }
 
 async function memberName(client: SupabaseClient, participantId: string): Promise<string> {
@@ -62,6 +70,11 @@ export default async function EventPage({
 
   const participantId = await boundParticipant(client, ev.id);
   if (participantId) {
+    // O organizador tem a superfície dele (D3): vai pro painel, não pra home
+    // de participante (ele não cozinha, vota nem aposta).
+    if ((await participantRole(client, participantId)) === "admin") {
+      redirect(`/e/${ev.code}/admin`);
+    }
     // PIN recém-criado: boas-vindas renderizadas pelo servidor, até o toque no botão.
     if (isWelcome(await searchParams)) {
       return (
