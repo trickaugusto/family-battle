@@ -146,6 +146,10 @@
   color: var(--text);
   font-weight: 700;
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .tabOn {
@@ -208,6 +212,9 @@
   color: var(--bg);
   font-weight: 800;
   font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .itemList {
@@ -240,4 +247,7 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
