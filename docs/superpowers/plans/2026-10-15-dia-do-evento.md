@@ -186,3 +186,30 @@
 - `@tanstack/react-query` é a única dependência nova, em versão exata.
 - Não cachear saldo/odds por nenhum caminho que não seja route handler + Realtime (proibição herdada dos planos anteriores).
 - Ao terminar, abrir PR da branch `dia-do-evento` e pedir revisão da branch inteira por um revisor novo antes do merge.
+
+---
+
+## Correções pós-revisão (NEEDS_CHANGES → fix pass)
+
+A revisão multi-modelo apontou que algumas checkboxes acima foram marcadas cedo demais. Correção honesta do estado real:
+
+**Corrigido no fix pass (com teste RED→GREEN):**
+- Check-in agora tem UI no painel do dia (`DayPanel` → `CheckinList`, lê por `readCheckinDishes` via service, grava por `setCheckinAction`). Antes o dia travava em `checkin`.
+- `games.tasting_seed` e `bet_windows.boost_seed` saíram do grant público (migration `0010_hide_seeds.sql`): `anon`/`authenticated` não leem mais as sementes (teste `tests/rls/seeds-hidden.test.ts`).
+- `saveRating` e `saveFinalVote` recusam `admin` (`admin_cannot_rate`/`admin_cannot_vote`).
+- `placeBet` trava a linha do **mercado** (`for update of m`), não só a opção; regressão com apostas concorrentes em opções diferentes.
+- `readReveal` filtra o payload por `reveal_step` (ranking/autores não vazam no instante da virada de fase).
+- `readOdds` filtra mercados pelo stage da fase (classificatória some na tela da final).
+- `readVotes` é fase-aware (deriva de `loadSnapshot`: "completou" na degustação; finalistas fora na final).
+- `applyQualifReveal`/`applyGrandReveal` são idempotentes por fase (duplo-toque não re-credita).
+- Pódio credita 1º/2º sempre, 3º só quando existe.
+- Query `tasting` e `checkin` entraram no mapa de tópicos do Realtime; `phase` dispara `router.refresh()`.
+- Tela "Notas enviadas" (done-state) na degustação; card de `checkin` na home; campeão aparece na tela da final em `grand_reveal`.
+- `resetDb` dos testes ficou determinístico (lock_timeout + retry): suíte roda 3× seguidas sem deadlock.
+
+**Adiado como Minor (precisa do teu aval):**
+- `splitPot` (divisão do pote em dinheiro) ainda não é exibido em nenhuma tela — é só exibição, derivável de `paidCooks` na hora. Entra numa tela de encerramento (Plano 7, com a TV) ou num cartão do painel.
+- Reatividade fina: estados "encerrado" no slip de aposta e no questionário quando a janela/fecha a fase (hoje o servidor recusa e o cliente mostra erro genérico); elegibilidade de finalista exibida antes do submit; home assinar o canal pra `router.refresh()` próprio.
+- `lib/server/read/*` descarta `error` do Supabase (vazio vs falha de infra).
+- Canal Broadcast público e gravável (amplificação, sem vazamento) — decisão de MVP a registrar.
+- `emitTopic` sem timeout; `withIdempotency` do `placeBet` guarda também as falhas.

@@ -90,6 +90,22 @@ afterAll(async () => {
 });
 
 describe("saveFinalVote", () => {
+  it("should refuse the admin", async () => {
+    const env = await seedEvent("final_voting");
+    const [m] = await queryTestDb<{ id: string }>(
+      `insert into members (family_id, name) values ('${env.familyId}', 'Admin') returning id`,
+    );
+    const [p] = await queryTestDb<{ id: string }>(
+      `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${m!.id}', 'admin') returning id`,
+    );
+    const authUid = randomUUID();
+    await queryTestDb(
+      `insert into devices (auth_uid, event_id, participant_id, kind) values ('${authUid}', '${env.eventId}', '${p!.id}', 'participant')`,
+    );
+    const result = await saveFinalVote({ authUid, dishId: env.dish1 });
+    expect(result).toEqual({ ok: false, reason: "admin_cannot_vote" });
+  });
+
   it("should store a vote during final_voting", async () => {
     const env = await seedEvent("final_voting");
     const voter = await addVoter(env, "Lu");

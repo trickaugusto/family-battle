@@ -15,12 +15,16 @@ describe("queryKeysForTopic", () => {
     expect(queryKeysForTopic("wallet")).toEqual(["wallet"]);
   });
 
-  it("should invalidate only the vote progress on a votes event", () => {
-    expect(queryKeysForTopic("votes")).toEqual(["votes"]);
+  it("should refresh the vote progress and the tasting screen on a votes event", () => {
+    expect(queryKeysForTopic("votes").sort()).toEqual(["tasting", "votes"]);
+  });
+
+  it("should refresh the check-in list on a people event", () => {
+    expect(queryKeysForTopic("people")).toEqual(["checkin"]);
   });
 
   it("should ignore topics with no day query to refresh", () => {
-    const idle: RealtimeTopic[] = ["auction", "sponsors", "people"];
+    const idle: RealtimeTopic[] = ["auction", "sponsors"];
     for (const t of idle) expect(queryKeysForTopic(t)).toEqual([]);
   });
 });

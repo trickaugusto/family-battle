@@ -9,6 +9,7 @@ import { createRng } from "../../../game/rng";
 import { scoreQualif, type GuessPosition, type QualifDish, type RankedDish, type RatingInput } from "../../../game/scoring";
 import { qualifWinners, settleBets, type BetInput } from "../../../game/settlement";
 import { applyCoins } from "../../ledger";
+import { withIdempotency } from "../../idempotency";
 import type { Tx } from "../../db";
 import { loadEventContext } from "./context";
 
@@ -125,6 +126,13 @@ function winnerFor(kind: string, winners: ReturnType<typeof qualifWinners>): str
  * do ingrediente (uma linha por votante) e grava `results`.
  */
 export async function applyQualifReveal(tx: Tx, eventId: string): Promise<void> {
+  await withIdempotency(tx, `phase:${eventId}:qualif_revealed`, null, async () => {
+    await qualifRevealEffect(tx, eventId);
+    return { done: true };
+  });
+}
+
+async function qualifRevealEffect(tx: Tx, eventId: string): Promise<void> {
   const { battleId, config } = await loadEventContext(tx, eventId);
   const dishes = await loadQualifDishes(tx, battleId);
   const ratings = await loadRatings(tx, battleId);

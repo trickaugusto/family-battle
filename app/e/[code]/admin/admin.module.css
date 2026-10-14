@@ -304,3 +304,58 @@
 .secondary:disabled {
   opacity: 0.5;
 }
+
+.checkinList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.checkinRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkinName {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+}
+
+.checkinName small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.checkinActions {
+  display: flex;
+  gap: 6px;
+}
+
+.checkinActions button {
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.checkinOn {
+  background: var(--accent) !important;
+  color: var(--bg) !important;
+  border-color: var(--accent) !important;
+}
+
+.checkinAbsentOn {
+  background: var(--pink) !important;
+  color: var(--bg) !important;
+  border-color: var(--pink) !important;
+}
+
+.checkinOff {
+  opacity: 0.9;
+}

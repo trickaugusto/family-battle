@@ -79,6 +79,20 @@ afterAll(async () => {
 });
 
 describe("saveRating", () => {
+  it("should refuse the admin, writing no rating and no credit", async () => {
+    const env = await seedEvent("tasting");
+    const admin = await addPerson(env, "Patrick", "admin");
+    const cook = await addPerson(env, "Bia", "cook", true);
+    const dish = await addDish(env, cook.participantId);
+    const result = await saveRating({ authUid: admin.authUid, dishId: dish, ...RATING });
+    expect(result).toEqual({ ok: false, reason: "admin_cannot_rate" });
+    const rows = await queryTestDb<{ n: string }>(
+      `select count(*)::text as n from ratings where voter_id = '${admin.participantId}'`,
+    );
+    expect(Number(rows[0]!.n)).toBe(0);
+    expect(await balanceOf(admin.participantId)).toBe(0);
+  });
+
   it("should store a rating for a dish during tasting", async () => {
     const env = await seedEvent("tasting");
     const guest = await addPerson(env, "Lu", "guest");

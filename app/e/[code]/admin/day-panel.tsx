@@ -10,8 +10,9 @@ import {
   advanceRevealAction,
   closeWindowNowAction,
 } from "../../../../lib/server/actions/phase";
+import { setCheckinAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
-import { useOdds, useReveal, useVotes } from "../../../../lib/realtime/hooks";
+import { useCheckinDishes, useOdds, useReveal, useVotes } from "../../../../lib/realtime/hooks";
 import styles from "./admin.module.css";
 
 /** Status/métrica da fase atual, lido ao vivo. */
@@ -80,6 +81,8 @@ export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
     <section className={styles.stepCard}>
       <span className={styles.chip}>{step?.chip ?? "GRANDE REVELAÇÃO"}</span>
 
+      {phase === "checkin" ? <CheckinList code={code} /> : null}
+
       {status ? (
         <div className={styles.statusRow}>
           <span className={styles.statusLabel}>{status.label}</span>
@@ -127,5 +130,59 @@ export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
         </button>
       ) : null}
     </section>
+  );
+}
+
+/** Lista de pratos do check-in: o organizador confirma ou marca ausente. */
+function CheckinList({ code }: { code: string }) {
+  const checkin = useCheckinDishes(code);
+  const [pending, startTransition] = useTransition();
+  const dishes = checkin.data?.dishes ?? [];
+
+  const set = (dishId: string, status: "confirmed" | "absent" | "pending"): void => {
+    startTransition(async () => {
+      await setCheckinAction(code, { dishId, status });
+      void checkin.refetch();
+    });
+  };
+
+  if (dishes.length === 0) {
+    return <p className={styles.statusLabel}>Nenhum prato cadastrado ainda.</p>;
+  }
+
+  const confirmed = dishes.filter((d) => d.checkin === "confirmed").length;
+
+  return (
+    <div className={styles.checkinList}>
+      <p className={styles.statusLabel}>
+        {confirmed} de {dishes.length} confirmados
+      </p>
+      {dishes.map((d) => (
+        <div key={d.dishId} className={styles.checkinRow}>
+          <span className={styles.checkinName}>
+            {d.cookName}
+            <small>{d.dessertName}</small>
+          </span>
+          <span className={styles.checkinActions}>
+            <button
+              type="button"
+              disabled={pending}
+              className={d.checkin === "confirmed" ? styles.checkinOn : styles.checkinOff}
+              onClick={() => set(d.dishId, d.checkin === "confirmed" ? "pending" : "confirmed")}
+            >
+              {d.checkin === "confirmed" ? "Chegou ✓" : "Confirmar"}
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              className={d.checkin === "absent" ? styles.checkinAbsentOn : styles.checkinOff}
+              onClick={() => set(d.dishId, d.checkin === "absent" ? "pending" : "absent")}
+            >
+              Ausente
+            </button>
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

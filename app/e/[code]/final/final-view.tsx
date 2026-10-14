@@ -38,11 +38,21 @@ export function FinalView({ code }: { code: string }) {
   }
 
   if (phase === "grand_reveal" || phase === "auction" || phase === "closed") {
+    const champion = (reveal.data?.results ?? []).find((r) => r.stage === "final" && r.rank === 1);
     return (
       <main className={styles.screen}>
-        <span className={styles.kickerLime}>APOSTAS FECHADAS</span>
-        <h1 className={styles.bigTitle}>Agora é com a revelação</h1>
-        <p className={styles.note}>Vencedor, pagamento das apostas e quem fez cada prato.</p>
+        <span className={styles.kickerLime}>GRANDE REVELAÇÃO</span>
+        {champion ? (
+          <>
+            <h1 className={styles.bigTitle}>O campeão é o #{champion.dishNumber ?? "?"}!</h1>
+            <p className={styles.note}>Veja o pódio, os pagamentos e quem fez cada prato com o organizador.</p>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.bigTitle}>E o campeão é…</h1>
+            <p className={styles.note}>Aguarde o organizador revelar.</p>
+          </>
+        )}
         <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
       </main>
     );

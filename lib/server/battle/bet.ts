@@ -54,7 +54,12 @@ async function resolve(tx: Tx, authUid: string): Promise<Bound | null> {
   return rows[0] ?? null;
 }
 
-/** Mercado, janela e slots da opção; trava as opções do mercado (FOR UPDATE). */
+/**
+ * Mercado, janela e slots da opção. Trava a linha do MERCADO (`for update of m`),
+ * não a da opção: assim todas as apostas do mesmo mercado se serializam, e o
+ * total do mercado lido logo depois nunca sai de um snapshot velho — mesmo que
+ * duas pessoas apostem em opções diferentes ao mesmo tempo.
+ */
 async function lockOption(tx: Tx, optionId: string, battleId: string): Promise<OptionCtx | null> {
   const rows = await tx.execute<{
     market_id: string;
@@ -70,7 +75,7 @@ async function lockOption(tx: Tx, optionId: string, battleId: string): Promise<O
     join markets m on m.id = mo.market_id
     join bet_windows w on w.game_id = m.game_id and w.stage = m.stage
     where mo.id = ${optionId} and m.game_id = ${battleId}
-    for update of mo
+    for update of m
   `);
   const r = rows[0];
   if (!r) return null;

@@ -29,6 +29,13 @@ export function nowCard(phase: Phase): NowCard {
       tone: "lime",
     };
   }
+  if (phase === "draw_closed" || phase === "checkin") {
+    return {
+      title: "Check-in dos pratos",
+      sub: "O organizador está confirmando quem chegou. A degustação começa já já.",
+      tone: "light",
+    };
+  }
   if (phase === "tasting") {
     return {
       title: "Prove e dê notas",

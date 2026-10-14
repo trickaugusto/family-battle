@@ -232,6 +232,48 @@ describe("placeBet", () => {
     );
     expect(Number(betCount[0]!.n)).toBe(20);
   });
+
+  it("should serialize concurrent bets on different options so odds use a fresh market total", async () => {
+    const { env } = await seedQualifMarket();
+    const a = await addPerson(env, "A", "guest", 100);
+    const b = await addPerson(env, "B", "guest", 100);
+    // Apostas simultâneas em OPÇÕES DIFERENTES do mesmo mercado.
+    await Promise.all([
+      placeBet({
+        authUid: a.authUid,
+        optionId: env.options[0]!,
+        stake: 100,
+        expectedOddBp: 11_000,
+        idempotencyKey: randomUUID(),
+        nowMs: NOW,
+      }),
+      placeBet({
+        authUid: b.authUid,
+        optionId: env.options[1]!,
+        stake: 100,
+        expectedOddBp: 11_000,
+        idempotencyKey: randomUUID(),
+        nowMs: NOW,
+      }),
+    ]);
+    // Mercado começa com 3×10 de semente = 30; +100 +100 = 230.
+    const [sum] = await queryTestDb<{ total: string }>(
+      `select coalesce(sum(staked_total),0)::text as total from market_options
+       where market_id = '${env.marketId}'`,
+    );
+    expect(Number(sum!.total)).toBe(230);
+    // A que travou por último viu o total já com a stake da outra: a soma das
+    // duas odds travadas tem que bater com uma execução serial (as duas opções
+    // são simétricas, então a ordem não muda o par de odds).
+    const odds = await queryTestDb<{ locked_odd: string }>(
+      `select locked_odd from bets where market_id = '${env.marketId}' order by locked_odd`,
+    );
+    expect(odds).toHaveLength(2);
+    // Serial: 1ª aposta vê mercado 130/op 110 → ~1,18x (com bônus +30%); 2ª vê
+    // 230/op 110 → maior. Sem o lock de mercado as duas sairiam do total 30 e
+    // dariam odds iguais e muito maiores. Aqui exigimos que sejam diferentes.
+    expect(odds[0]!.locked_odd).not.toBe(odds[1]!.locked_odd);
+  });
 });
 
 describe("placeBet on the final", () => {

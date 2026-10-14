@@ -58,6 +58,24 @@ export function DegustacaoView({ code }: { code: string }) {
   );
   const allDone = dishes.every((d) => completedIds.has(d.dishId));
   const isLast = index === dishes.length - 1;
+  // Todas as notas já GRAVADAS (não só rascunho) = questionário enviado.
+  const allSaved = dishes.length > 0 && dishes.every((d) => isDishComplete(saved[d.dishId] ?? EMPTY));
+
+  if (allSaved) {
+    return (
+      <main className={styles.screen}>
+        <div className={styles.doneCircle}>+20</div>
+        <h1 className={styles.doneTitle}>Notas enviadas</h1>
+        <p className={styles.doneSub}>
+          Você ganhou 20 moedas por responder. Quando todo mundo terminar, abrem as apostas da
+          classificatória. Os acertos do ingrediente (+10 cada) caem juntos na revelação dos finalistas.
+        </p>
+        <Link href={`/e/${code}`} className={styles.back}>
+          Voltar ao início
+        </Link>
+      </main>
+    );
+  }
 
   const setScore = (field: keyof Scores, value: number): void => {
     setDrafts((prev) => ({ ...prev, [dish.dishId]: { ...scores, [field]: value } }));

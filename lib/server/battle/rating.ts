@@ -10,7 +10,7 @@ import { loadEventContext } from "../phase/effects/context";
 
 export type SaveRatingResult =
   | { ok: true; complete: boolean }
-  | { ok: false; reason: "forbidden" | "wrong_phase" | "own_dish" | "not_found" };
+  | { ok: false; reason: "forbidden" | "wrong_phase" | "own_dish" | "not_found" | "admin_cannot_rate" };
 
 export interface SaveRatingInput {
   authUid: string;
@@ -22,11 +22,11 @@ export interface SaveRatingInput {
   ingredientGuess: number;
 }
 
-type Bound = { participant_id: string; phase: string; event_id: string };
+type Bound = { participant_id: string; role: string; phase: string; event_id: string };
 
 async function resolve(tx: Tx, authUid: string): Promise<Bound | null> {
   const rows = await tx.execute<Bound>(sql`
-    select p.id as participant_id, e.phase, e.id as event_id
+    select p.id as participant_id, p.role, e.phase, e.id as event_id
     from devices d
     join participants p on p.id = d.participant_id
     join events e on e.id = p.event_id
@@ -74,6 +74,7 @@ export function saveRating(input: SaveRatingInput): Promise<SaveRatingResult> {
   return withTx(async (tx): Promise<SaveRatingResult> => {
     const bound = await resolve(tx, input.authUid);
     if (!bound) return { ok: false, reason: "forbidden" };
+    if (bound.role === "admin") return { ok: false, reason: "admin_cannot_rate" };
     if (bound.phase !== "tasting") return { ok: false, reason: "wrong_phase" };
 
     const { battleId, config } = await loadEventContext(tx, bound.event_id);

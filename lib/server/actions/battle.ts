@@ -20,7 +20,7 @@ export async function setCheckinAction(code: string, input: unknown): Promise<Se
   const result = await setCheckin({ adminAuthUid: authUid, ...parsed });
   if (result.ok) {
     revalidatePath(`/e/${code}/admin`);
-    await emitTopic(code, "votes");
+    await emitTopic(code, "people");
   }
   return result;
 }

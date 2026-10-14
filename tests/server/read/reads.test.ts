@@ -130,4 +130,22 @@ describe("readReveal", () => {
     expect(reveal!.phase).toBe("qualif_revealed");
     expect(reveal!.revealStep).toBe(0);
   });
+
+  it("should hide the ranking at the suspense sub-step and reveal it after", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "qualif_revealed");
+    // Resultados já gravados no banco, mas reveal_step ainda em 0 (suspense).
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 2) returning id`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank) values ('${env.battleId}', '${dish!.id}', 'qualif', 1)`,
+    );
+    const atSuspense = await readReveal(client, env.code);
+    expect(atSuspense!.results).toHaveLength(0);
+
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const atFinalists = await readReveal(client, env.code);
+    expect(atFinalists!.results.length).toBeGreaterThan(0);
+  });
 });

@@ -4,9 +4,9 @@ import { sql } from "drizzle-orm";
 
 import { duelCommissions, resolveFinal, type Finalist } from "../../../game/final";
 import { bpFromNumeric } from "../../../game/odds";
-import { podiumCredits } from "../../../game/bonuses";
 import { settleBets, type BetInput } from "../../../game/settlement";
 import { applyCoins } from "../../ledger";
+import { withIdempotency } from "../../idempotency";
 import type { Tx } from "../../db";
 import { loadEventContext } from "./context";
 
@@ -101,6 +101,13 @@ async function duelRealStaked(tx: Tx, marketId: string, dishId: string): Promise
  * legível por RLS a partir desta fase.
  */
 export async function applyGrandReveal(tx: Tx, eventId: string): Promise<void> {
+  await withIdempotency(tx, `phase:${eventId}:grand_reveal`, null, async () => {
+    await grandRevealEffect(tx, eventId);
+    return { done: true };
+  });
+}
+
+async function grandRevealEffect(tx: Tx, eventId: string): Promise<void> {
   const { battleId, config } = await loadEventContext(tx, eventId);
   const finalists = await loadFinalists(tx, battleId);
   if (finalists.length !== 2) throw new Error(`grand_reveal sem 2 finalistas: ${finalists.length}`);
@@ -137,14 +144,16 @@ export async function applyGrandReveal(tx: Tx, eventId: string): Promise<void> {
     }
   }
 
-  // Pódio: 1º/2º da final, 3º da classificatória.
+  // Pódio: 1º/2º da final, 3º da classificatória. O 1º e o 2º recebem sempre;
+  // o 3º só quando existe (o prêmio do campeão não pode depender do 3º lugar).
   const winnerCook = finalists.find((f) => f.dishId === final.winnerDishId)!.cookId;
   const loserCook = finalists.find((f) => f.dishId === final.loserDishId)!.cookId;
   const third = await thirdPlaceCook(tx, battleId);
+  const [firstCoins, secondCoins, thirdCoins] = config.coins.podium;
+  await applyCoins(tx, { participantId: winnerCook, amount: firstCoins, reason: "podium" });
+  await applyCoins(tx, { participantId: loserCook, amount: secondCoins, reason: "podium" });
   if (third) {
-    for (const c of podiumCredits({ first: winnerCook, second: loserCook, third }, config)) {
-      await applyCoins(tx, { participantId: c.participantId, amount: c.amount, reason: c.reason });
-    }
+    await applyCoins(tx, { participantId: third, amount: thirdCoins, reason: "podium" });
   }
 
   // results da final: rank 1 = vencedor, rank 2 = perdedor.

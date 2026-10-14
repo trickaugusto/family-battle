@@ -173,4 +173,41 @@ describe("advancePhase to grand_reveal", () => {
     const phase = await queryTestDb<{ phase: string }>(`select phase from events where id = '${env.eventId}'`);
     expect(phase[0]!.phase).toBe("grand_reveal");
   });
+
+  it("should pay the champion and runner-up even without a third place", async () => {
+    const env = await seedEvent();
+    const cook1 = await addCook(env, "Lu");
+    const cook2 = await addCook(env, "Bia");
+    const dish1 = await addRankedDish(env, cook1, 1);
+    const dish2 = await addRankedDish(env, cook2, 2);
+    const [duel] = await queryTestDb<{ id: string }>(
+      `insert into markets (game_id, stage, kind) values ('${env.battleId}', 'final', 'duel') returning id`,
+    );
+    await queryTestDb(
+      `insert into market_options (market_id, dish_id, staked_total) values ('${duel!.id}', '${dish1}', 10), ('${duel!.id}', '${dish2}', 10)`,
+    );
+    const voter = await addCook(env, "Fan", false);
+    await queryTestDb(
+      `insert into final_votes (game_id, voter_id, dish_id) values ('${env.battleId}', '${voter}', '${dish1}')`,
+    );
+    await advancePhase({ adminAuthUid: env.adminAuthUid, to: "grand_reveal", confirm: true, nowMs: NOW });
+    const podium = await queryTestDb<{ amount: number }>(
+      `select amount from coin_ledger where reason = 'podium' order by amount desc`,
+    );
+    expect(podium.map((p) => p.amount)).toEqual([500, 300]);
+    expect(await balanceOf(cook1)).toBe(500);
+    expect(await balanceOf(cook2)).toBe(300);
+  });
+
+  it("should not double-credit on a replayed grand_reveal effect", async () => {
+    const env = await seedEvent();
+    const { cook1 } = await setupFinal(env);
+    await advancePhase({ adminAuthUid: env.adminAuthUid, to: "grand_reveal", confirm: true, nowMs: NOW });
+    const before = await balanceOf(cook1);
+    // Reaplica o efeito direto (simula um replay): idempotência não credita de novo.
+    const { withTx } = await import("../../../lib/server/db");
+    const { applyGrandReveal } = await import("../../../lib/server/phase/effects/grand-reveal");
+    await withTx((tx) => applyGrandReveal(tx, env.eventId));
+    expect(await balanceOf(cook1)).toBe(before);
+  });
 });

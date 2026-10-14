@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@supabase/supabase-js";
 
@@ -14,6 +15,7 @@ import { QUERY_KEYS, queryKeysForTopic, type RealtimeTopic } from "./topics";
  */
 export function useEventChannel(code: string): void {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -38,6 +40,9 @@ export function useEventChannel(code: string): void {
         for (const key of queryKeysForTopic(topic)) {
           void queryClient.invalidateQueries({ queryKey: [key, code] });
         }
+        // A fase muda o que telas renderizadas no servidor (home, painel)
+        // mostram; o refresh recarrega essas partes sem o usuário dar F5.
+        if (topic === "phase") router.refresh();
       })
       .subscribe((status) => {
         // Reconexão: perde avisos enquanto esteve fora, então refaz tudo.

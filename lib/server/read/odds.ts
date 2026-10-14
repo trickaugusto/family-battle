@@ -47,9 +47,14 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
   const gameId = await battleId(client, ev.id);
   if (!gameId) return null;
 
-  const markets = (await client.from("markets").select("id, kind, stage, slots").eq("game_id", gameId)).data as
-    | { id: string; kind: string; stage: string; slots: number }[]
-    | null;
+  // Só os mercados do stage da fase atual: depois que a final abre, os
+  // mercados liquidados da classificatória não devem aparecer na tela.
+  const stage = ev.phase.startsWith("final") ? "final" : "qualif";
+  const markets = (await client
+    .from("markets")
+    .select("id, kind, stage, slots")
+    .eq("game_id", gameId)
+    .eq("stage", stage)).data as { id: string; kind: string; stage: string; slots: number }[] | null;
   const marketIds = (markets ?? []).map((m) => m.id);
 
   const options = marketIds.length
@@ -97,7 +102,6 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
 
   const windows = (await client.from("bet_windows").select("stage, opens_at, closes_at").eq("game_id", gameId))
     .data as WindowRow[] | null;
-  const stage = ev.phase.startsWith("final") ? "final" : "qualif";
   const win = (windows ?? []).find((w) => w.stage === stage) ?? null;
 
   return {

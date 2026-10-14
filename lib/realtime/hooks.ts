@@ -8,6 +8,7 @@ import type { VotesRead } from "../server/read/votes";
 import type { MeRead } from "../server/read/me";
 import type { RevealRead } from "../server/read/reveal";
 import type { TastingRead } from "../server/read/tasting";
+import type { CheckinDish } from "../server/read/checkin";
 
 /** Turbinada aparece com ≤3s de atraso enquanto a janela de apostas está aberta. */
 const BOOST_POLL_MS = 3_000;
@@ -50,4 +51,11 @@ export function useReveal(code: string): UseQueryResult<RevealRead> {
 
 export function useTasting(code: string): UseQueryResult<TastingRead> {
   return useQuery({ queryKey: ["tasting", code], queryFn: () => fetchJson<TastingRead>(`/api/e/${code}/tasting`) });
+}
+
+export function useCheckinDishes(code: string): UseQueryResult<{ dishes: CheckinDish[] }> {
+  return useQuery({
+    queryKey: ["checkin", code],
+    queryFn: () => fetchJson<{ dishes: CheckinDish[] }>(`/api/e/${code}/checkin`),
+  });
 }

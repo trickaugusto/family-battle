@@ -5,7 +5,7 @@
  */
 
 /** Queries do dia do evento mantidas pelo TanStack Query (uma por route handler). */
-export const QUERY_KEYS = ["odds", "wallet", "votes", "me", "reveal"] as const;
+export const QUERY_KEYS = ["odds", "wallet", "votes", "me", "reveal", "tasting", "checkin"] as const;
 
 export type QueryKey = (typeof QUERY_KEYS)[number];
 
@@ -27,10 +27,10 @@ const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
   bets: ["odds", "me"],
   // Lançamento no ledger: só a carteira.
   wallet: ["wallet"],
-  // Questionário/voto enviado: o contador.
-  votes: ["votes"],
-  // Entrou/trocou de pessoa: lista do admin/TV (fora das 5 queries do dia).
-  people: [],
+  // Questionário/voto enviado: o contador e a tela de degustação.
+  votes: ["votes", "tasting"],
+  // Check-in de prato mexe na lista do painel.
+  people: ["checkin"],
   // Leilão e patrocínio são de planos posteriores.
   auction: [],
   sponsors: [],
