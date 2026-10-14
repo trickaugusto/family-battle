@@ -150,8 +150,8 @@
 
 ### Task 13 — Tela: Degustação e notas (`/e/[code]/degustacao`)
 **Arquivos:** criar a rota + CSS Module; componentes client; reusar tokens do canvas.
-- [ ] Navegador de pratos (exclui o próprio), 4 perguntas com pesos (40/15/15/20), palpite do ingrediente (peso 10%), nota ao vivo (`Σ(v·w)/0.9`), "Próximo prato"/"Enviar notas · +20 moedas"/"Faltam pratos sem nota", tela "Notas enviadas". Usa `saveRating` e `useVotes`/`useMe`. Textos verbatim do canvas.
-- [ ] full. Commit.
+- [x] Navegador de pratos (exclui o próprio), 4 perguntas com pesos (40/15/15/20), palpite do ingrediente (peso 10%), nota ao vivo (`Σ(v·w)/0.9`), "Próximo prato"/"Enviar notas · +20 moedas"/"Faltam pratos sem nota", tela "Notas enviadas". Usa `saveRating` e `useVotes`/`useMe`. Textos verbatim do canvas.
+- [x] full. Commit.
 **Demo:** participante responde o questionário inteiro.
 
 ### Task 14 — Tela: Apostas (`/e/[code]/apostas`), classificatória e final
