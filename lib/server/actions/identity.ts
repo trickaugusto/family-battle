@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
+import { afterEnterPath } from "../../ui/entry-routes";
 import { createSessionClient } from "../supabase/session-client";
 import { ensureAuthUid, getAuthUid } from "../session";
 import { enterWithPin, type EnterResult } from "../identity/enter";
@@ -32,7 +33,13 @@ export async function findEventAction(
   redirect(`/e/${parsed.data.code}`);
 }
 
-/** Cria/confere o PIN, garantindo a sessão anônima no servidor antes. */
+/**
+ * Cria/confere o PIN, garantindo a sessão anônima no servidor antes. No
+ * sucesso, redireciona: PIN recém-criado vai pras boas-vindas, quem só entrou
+ * de novo vai direto pro início. A action grava cookie, então o Next já
+ * re-renderiza a página na resposta; o redirect faz essa troca ser a certa.
+ * Só devolve resultado em caso de erro.
+ */
 export async function enterAction(input: unknown): Promise<EnterResult> {
   const parsed = enterSchema.parse(input);
   const authUid = await ensureAuthUid();
@@ -44,7 +51,7 @@ export async function enterAction(input: unknown): Promise<EnterResult> {
     confirmPin: parsed.confirmPin,
     nowMs: Date.now(),
   });
-  if (result.ok) revalidatePath(`/e/${parsed.code}`);
+  if (result.ok) redirect(afterEnterPath(parsed.code, result.created));
   return result;
 }
 

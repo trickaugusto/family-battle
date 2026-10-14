@@ -69,20 +69,37 @@ describe("entryReducer", () => {
     expect(r.error).toContain("PIN errado");
   });
 
-  it("should go to ok on success", () => {
+  it("should keep the PIN screen while the server redirects after a success", () => {
     const s: EntryState = {
       step: "pin",
+      person: noPin,
+      pinPhase: "repeat",
+      digits: "1234",
+      firstPin: "1234",
+      error: null,
+    };
+    const created = entryReducer(s, {
+      type: "serverResult",
+      result: { ok: true, participantId: "p2", created: true },
+    });
+    const returning = entryReducer(s, {
+      type: "serverResult",
+      result: { ok: true, participantId: "p2", created: false },
+    });
+    expect(created.step).toBe("done");
+    expect(returning.step).toBe("done");
+  });
+
+  it("should ignore digits once the entry is done", () => {
+    const s: EntryState = {
+      step: "done",
       person: withPin,
       pinPhase: "enter",
       digits: "1234",
       firstPin: null,
       error: null,
     };
-    const r = entryReducer(s, {
-      type: "serverResult",
-      result: { ok: true, participantId: "p1", created: false },
-    });
-    expect(r.step).toBe("ok");
+    expect(entryReducer(s, { type: "digit", d: "5" }).digits).toBe("1234");
   });
 
   it("should cap digits at the role PIN length", () => {

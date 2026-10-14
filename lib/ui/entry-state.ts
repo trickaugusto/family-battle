@@ -12,7 +12,9 @@ export interface EntryPerson {
 export type PinPhase = "create" | "repeat" | "enter";
 
 export interface EntryState {
-  step: "name" | "confirm" | "pin" | "ok";
+  // "done": PIN aceito; a tela do PIN fica parada enquanto o servidor
+  // redireciona (boas-vindas ou início — ver lib/ui/entry-routes.ts).
+  step: "name" | "confirm" | "pin" | "done";
   person: EntryPerson | null;
   pinPhase: PinPhase;
   digits: string;
@@ -44,7 +46,7 @@ function pinLenFor(state: EntryState): number {
 
 function onServerResult(state: EntryState, result: EnterResult): EntryState {
   if (result.ok) {
-    return { ...state, step: "ok", error: null };
+    return { ...state, step: "done", error: null };
   }
   switch (result.reason) {
     case "mismatch":
