@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import type { Phase, Role } from "../../../../lib/game/types";
 import { nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
+import { roleToggle } from "../../../../lib/ui/role-toggle-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
+import { RoleToggleButton } from "./role-toggle";
 import { SwitchPersonButton } from "./switch-person-button";
 import styles from "./home.module.css";
 
@@ -45,7 +47,11 @@ export async function Home({
 
   const card = nowCard(phase as Phase);
   const current = timelineIndex(phase as Phase);
-  const payment = paymentNote(role, participant?.paid ?? false);
+  const paid = participant?.paid ?? false;
+  const payment = paymentNote(role, paid);
+  const toggle = roleToggle({ phase: phase as Phase, role, paid });
+  const needsPayment = role === "cook" && !paid;
+  const canDraw = role === "cook" && phase === "draw_open";
 
   return (
     <main className={styles.screen}>
@@ -71,6 +77,29 @@ export async function Home({
         <h2 className={styles.nowTitle}>{card.title}</h2>
         <p className={styles.nowSub}>{card.sub}</p>
       </section>
+
+      {canDraw ? (
+        <section className={styles.actionCard}>
+          <p className={styles.actionTitle}>Sorteio</p>
+          <Link href={`/e/${code}/sorteio`} className={styles.payLink}>
+            Sortear sobremesa e ingrediente
+          </Link>
+        </section>
+      ) : null}
+
+      {needsPayment || toggle.show || toggle.blockedNote ? (
+        <section className={styles.actionCard}>
+          {needsPayment ? (
+            <>
+              <p className={styles.actionTitle}>Inscrição</p>
+              <Link href={`/e/${code}/pix`} className={styles.payLink}>
+                Pagar inscrição
+              </Link>
+            </>
+          ) : null}
+          <RoleToggleButton code={code} toggle={toggle} />
+        </section>
+      ) : null}
 
       <section className={styles.timeline}>
         <span className={styles.timelineKicker}>O DIA</span>

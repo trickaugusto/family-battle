@@ -7,6 +7,7 @@ import { createSessionClient } from "../../../../../lib/server/supabase/session-
 import { getAuthUid } from "../../../../../lib/server/session";
 import { type AdminRow, rowSubline, summarize } from "../../../../../lib/ui/participants-view";
 import { ResetPinButton } from "./reset-pin-button";
+import { RowActions } from "./row-actions";
 import styles from "./participants.module.css";
 
 type EventRow = { id: string; code: string };
@@ -102,10 +103,14 @@ export default async function ParticipantsPage({
               </span>
             </div>
             <div className={styles.actions}>
-              {row.role === "cook" ? (
-                <span className={`${styles.pill} ${row.paid ? styles.pillPaid : styles.pillUnpaid}`}>
-                  {row.paid ? "Pago" : "Não pagou"}
-                </span>
+              {row.role !== "admin" ? (
+                <RowActions
+                  code={ev.code}
+                  participantId={row.participantId}
+                  name={row.name}
+                  role={row.role}
+                  paid={row.paid}
+                />
               ) : null}
               {row.hasPin && row.role !== "admin" ? (
                 <ResetPinButton participantId={row.participantId} />

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { parseGameConfig } from "../../lib/game/config";
 import { applySeed, queryTestDb, testSql } from "./helpers";
 
 /**
@@ -55,5 +56,19 @@ describe("Natal 2026 seed", () => {
     );
     const config = rows[0]!.config;
     expect(config).toMatchObject({ coins: { start: 100, vote: 20 } });
+  });
+
+  it("should store a config that parseGameConfig accepts without falling back to defaults", async () => {
+    const rows = await queryTestDb<{ config: unknown }>(
+      "select config from events where name = 'Natal 2026'",
+    );
+    const c = parseGameConfig(rows[0]!.config);
+    expect(c.coins.ingredientHit).toBe(10);
+    expect(c.coins.auctionBonus).toBe(100);
+    expect(c.bets.minStake).toBe(10);
+    expect(c.bets.maxStake).toBe(100);
+    expect(c.windows.qualifMs).toBe(600_000);
+    expect(c.windows.finalMs).toBe(300_000);
+    expect(c.enabledMarkets).toHaveLength(6);
   });
 });

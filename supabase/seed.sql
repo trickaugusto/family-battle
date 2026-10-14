@@ -23,20 +23,16 @@ ev as (
         'organize', 50,
         'cook', 50,
         'vote', 20,
-        'ingredient_hit', 10,
+        'ingredientHit', 10,
         'podium', jsonb_build_array(500, 300, 150),
-        'auction_bonus', 100
+        'auctionBonus', 100
       ),
-      'bet', jsonb_build_object(
-        'min_stake', 10,
-        'max_stake', 100,
-        'min_odd', 1.1,
-        'max_odd', 10,
-        'boosted_max_odd', 15,
-        'seed', 10
+      'bets', jsonb_build_object(
+        'minStake', 10,
+        'maxStake', 100
       ),
-      'windows', jsonb_build_object('qualif_seconds', 600, 'final_seconds', 300),
-      'markets', jsonb_build_array('leader', 'runner_up', 'lantern', 'controversial', 'duel', 'margin')
+      'windows', jsonb_build_object('qualifMs', 600000, 'finalMs', 300000),
+      'enabledMarkets', jsonb_build_array('leader', 'runner_up', 'lantern', 'controversial', 'duel', 'margin')
     )
   from fam
   returning id

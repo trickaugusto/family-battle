@@ -1,0 +1,26 @@
+export type DrawKind = "dessert" | "ingredient";
+
+export interface DrawStatus {
+  canDraw: DrawKind[];
+  canReroll: boolean;
+  done: boolean;
+}
+
+/**
+ * Estado da tela de sorteio do cozinheiro. O re-roll só aparece depois de os
+ * dois tipos saírem (a pessoa vê sobremesa e ingrediente antes de decidir qual
+ * trocar), e some depois de usado.
+ */
+export function drawStatus(input: {
+  hasDessert: boolean;
+  hasIngredient: boolean;
+  rerollUsed: boolean;
+}): DrawStatus {
+  const canDraw: DrawKind[] = [];
+  if (!input.hasDessert) canDraw.push("dessert");
+  if (!input.hasIngredient) canDraw.push("ingredient");
+
+  const bothDrawn = input.hasDessert && input.hasIngredient;
+  const canReroll = bothDrawn && !input.rerollUsed;
+  return { canDraw, canReroll, done: bothDrawn && input.rerollUsed };
+}

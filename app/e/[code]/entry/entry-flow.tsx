@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
 import { pinLength } from "../../../../lib/game/identity";
 import type { Role } from "../../../../lib/game/types";
 import { enterAction } from "../../../../lib/server/actions/identity";
+import { registerAction } from "../../../../lib/server/actions/participants";
 import { entryReducer, initialEntryState } from "../../../../lib/ui/entry-state";
 import { ConfirmStep } from "./confirm-step";
 import { EntryHeader } from "./entry-header";
 import { NameStep } from "./name-step";
 import { PinStep } from "./pin-step";
+import { SignupStep } from "./signup-step";
 import styles from "./entry.module.css";
 
 export interface RosterPerson {
@@ -19,7 +21,7 @@ export interface RosterPerson {
   hasPin: boolean;
 }
 
-const PROGRESS: Record<string, number> = { name: 1, confirm: 1, pin: 2, done: 2 };
+const PROGRESS: Record<string, number> = { name: 1, signup: 1, confirm: 1, pin: 2, done: 2 };
 
 /**
  * Nome → confirmação → PIN. No PIN certo, o servidor redireciona (boas-vindas
@@ -29,8 +31,25 @@ const PROGRESS: Record<string, number> = { name: 1, confirm: 1, pin: 2, done: 2 
 export function EntryFlow({ code, people }: { code: string; people: RosterPerson[] }) {
   const [state, dispatch] = useReducer(entryReducer, undefined, initialEntryState);
   const submitting = useRef(false);
+  const [registering, setRegistering] = useState(false);
 
   const { step, person, pinPhase, digits, firstPin } = state;
+
+  async function submitSignup(): Promise<void> {
+    if (registering) return;
+    setRegistering(true);
+    try {
+      const result = await registerAction({
+        code,
+        name: state.signupName,
+        choice: state.signupChoice,
+        idempotencyKey: state.signupKey ?? crypto.randomUUID(),
+      });
+      dispatch({ type: "registered", result });
+    } finally {
+      setRegistering(false);
+    }
+  }
 
   // Envia quando o PIN completa (no create, só no repeat).
   useEffect(() => {
@@ -61,7 +80,24 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
       <EntryHeader litBars={PROGRESS[step] ?? 1} />
 
       {step === "name" ? (
-        <NameStep people={people} onPick={(p) => dispatch({ type: "pick", person: p })} />
+        <NameStep
+          people={people}
+          onPick={(p) => dispatch({ type: "pick", person: p })}
+          onSignup={() => dispatch({ type: "startSignup", key: crypto.randomUUID() })}
+        />
+      ) : null}
+
+      {step === "signup" ? (
+        <SignupStep
+          name={state.signupName}
+          choice={state.signupChoice}
+          error={state.error}
+          pending={registering}
+          onName={(name) => dispatch({ type: "signupName", name })}
+          onChoice={(choice) => dispatch({ type: "signupChoice", choice })}
+          onSubmit={() => void submitSignup()}
+          onBack={() => dispatch({ type: "back" })}
+        />
       ) : null}
 
       {step === "confirm" && person ? (

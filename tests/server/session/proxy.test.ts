@@ -2,7 +2,7 @@ import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { config, proxy } from "../../../proxy";
+import { config, isStaleSessionError, proxy } from "../../../proxy";
 
 describe("proxy matcher", () => {
   it("should match /e/NTAU and skip _next/static", () => {
@@ -23,5 +23,24 @@ describe("proxy", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("isStaleSessionError", () => {
+  it("should treat a missing refresh token as a stale session", () => {
+    expect(isStaleSessionError({ code: "refresh_token_not_found" })).toBe(true);
+  });
+
+  it("should treat a bad JWT as a stale session", () => {
+    expect(isStaleSessionError({ code: "bad_jwt" })).toBe(true);
+  });
+
+  it("should treat an invalid_jwt from getClaims as a stale session", () => {
+    expect(isStaleSessionError({ code: "invalid_jwt" })).toBe(true);
+  });
+
+  it("should not treat other auth errors as stale", () => {
+    expect(isStaleSessionError({ code: "over_request_rate_limit" })).toBe(false);
+    expect(isStaleSessionError(null)).toBe(false);
   });
 });
