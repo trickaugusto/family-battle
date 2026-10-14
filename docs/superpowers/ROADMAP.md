@@ -8,23 +8,26 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (14/10/2026)
 
-**Próximo passo: revisar a branch `pre-evento` e abrir o PR do Plano 4.** Depois, planejar o Plano 5 (Dia do evento). O deploy virou o Plano 8.
+**Próximo passo: planejar o Plano 5 (Dia do evento)** com a skill `writing-plans`, numa sessão nova. Nenhum plano está "em andamento".
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
 - Plano 3 (Identidade): **feito** e mergeado na `main` (PR #3).
-- Plano 4 (Pré-evento): **feito** na branch `pre-evento` (16 tasks, execução native, TDD). 350 testes verdes, lint/typecheck/build limpos. PR aberto, aguardando revisão humana.
-- Deploy saiu do escopo do Plano 4 e virou o **Plano 8** (pendente): Vercel `gru1`, Supabase Cloud `sa-east-1`, ping diário. As variáveis do Pix (`PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_AMOUNT_CENTS`, `ORG_WHATSAPP`) e as de Supabase precisam ser configuradas no deploy — o usuário fornece os valores. Imagens de referência (foto da sobremesa) também ficaram pra depois.
-- **Bug do seed resolvido** no Plano 4, Task 1: o `supabase/seed.sql` agora está em camelCase e o `parseGameConfig` usa `.strict()`, então chave desconhecida vira erro em vez de cair no default em silêncio.
-- **Antes de planejar o Plano 4, leia D7–D10 em `DECISOES.md`:** o escopo mudou de "admin cadastra as pessoas" pra **cadastro aberto** pelo link, com Pix de R$10 pro cozinheiro e o organizador como juiz. A linha 4 da tabela abaixo já reflete isso.
-- **Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` (ou re-aplicar `supabase/seed.sql`) e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Não rodar `npm run build` com o `npm run dev` no ar (os dois disputam a pasta `.next`).
-- **Notas pro Plano 4 (deixadas pelo Plano 3 + decisões de 14/10):**
-  - **Cadastro aberto (D7–D10), não lista prévia.** O organizador manda o link; cada pessoa se cadastra (nome + PIN + "vou cozinhar" / "só como e voto"). A máquina de identidade do Plano 3 (`enterWithPin`, `bindDevice`, hash, `resetPin`) é reaproveitada; muda só a **origem dos nomes**. A tela de entrada vira "Primeira vez? Cadastre-se" + lista de quem já se cadastrou (pra quem volta).
-  - `createParticipant` disparado **pela própria pessoa** (não só pelo admin): cria membro + participante + carteira com o papel escolhido e credita os bônus coletivos já pagos com `lateJoinCredits` (B4).
-  - **Pagamento Pix (D9):** cozinheiro cai em tela com Pix copia-e-cola (BR Code estático) de R$10 + botão WhatsApp pro comprovante (D10). Entra como "pagamento pendente"; o organizador marca "pago" no painel. Segredos em `.env.local` (chave Pix, nome/cidade do titular, número de WhatsApp) — nunca `NEXT_PUBLIC_`.
-  - Tela de Participantes (`/e/[code]/admin/participantes`) ganha **renomear / remover** (organizador como juiz, D8) e o botão de **marcar pago**. Hoje o pagamento é só pílula de leitura.
-  - **Bug do seed a corrigir:** `supabase/seed.sql` grava a config em snake_case (`auction_bonus`, `bet`, `windows.qualif_seconds`, `markets`), mas o `parseGameConfig` espera camelCase (`auctionBonus`, `bets`, `windows.qualifMs`, `enabledMarkets`). O zod descarta as chaves desconhecidas e cai nos padrões sem avisar. Quem primeiro depende disso é o `lateJoinCredits` no Plano 4.
-- Notas pro Plano 5 (deixadas pela revisão do Plano 2): definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`).
+- Plano 4 (Pré-evento): **feito** e mergeado na `main` (PR #4). 362 testes verdes, lint/typecheck/build limpos.
+- **Prazo:** sem pressa. O deploy (Vercel + Supabase Cloud) acontece **quando migrarmos pro Supabase Cloud** — fazemos os dois juntos nessa hora. Até lá, segue tudo no Supabase local. O Plano 8 (deploy) continua pendente, sem data fixada.
+- **Imagens de referência** (foto da sobremesa, foto do presente do leilão) ficaram fora do Plano 4, a decidir onde entram.
+
+**O que o Plano 4 entregou (contexto pro Plano 5):**
+- Cadastro aberto pelo link (nome + papel + PIN), Pix copia-e-cola do cozinheiro, troca de papel pela pessoa (bloqueada se pago).
+- Painel do organizador em `/e/[code]/admin`: participantes (marcar pago / renomear / remover), cadastros de pools (sobremesas e ingredientes), e o controle de etapas **só até `draw_closed`**.
+- Sorteio secreto + 1 re-roll no servidor (semente em `draws.seed`), pools invisíveis ao cliente (só `pool_count`).
+- `advancePhase` (`lib/server/phase/advance.ts`) só implementa `setup→draw_open→draw_closed`. **O Plano 5 continua daqui:** os efeitos das transições `checkin`, `tasting`, `qualif_betting`, `qualif_revealed`, `final_voting`, `final_betting`, `grand_reveal`, `auction`, `closed` ainda não existem — o `panel-view.ts` (`nextStep`) devolve `null` dessas fases em diante e precisa ganhar as etapas do dia.
+- Admin ao abrir `/e/[code]` é redirecionado pro painel (não vê a home de participante). A home de participante (cook/guest) mostra card "AGORA", linha do tempo, atalho de Pix e sorteio.
+- Infra reutilizável pro Plano 5: `applyCoins` (ledger), `withIdempotency`, `createParticipant`/`lateJoinCredits` (bônus coletivos), `loadSnapshot`/`checkTransition` (pré-condições de fase), `createSessionClient` (leitura RLS) e a conexão de service (`lib/server/db.ts`) pras tabelas sem policy. Auth validado localmente com `getClaims` (sem round-trip).
+
+**Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Alternativa sem seed: `npm run event:create -- --family "..." --event "..." --code NTAU --admin Patrick`. Não rodar `npm run build` com o `npm run dev` no ar (disputam a pasta `.next`). Medir performance só em `npm run build && npm run start` com extensões off (o volume de requests do `next dev` é inflado por HMR/Bitwarden).
+
+**Notas pro Plano 5 (deixadas pela revisão do Plano 2):** definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`). O Realtime ("aviso + recarga", spec seção 5) e as leituras via route handler + TanStack Query também são do Plano 5 — **não** cachear saldo/odds por outro caminho.
 - **Nota pro Plano 7:** a TV é um PC ligado por HDMI, **sem pareamento** (decisão de 13/10). O spec 2.2 descreve um fluxo de pareamento `kind='tv'` que o MVP não usa; o acesso de leitura da TV (como o navegador da TV lê o evento sem device vinculado) ainda precisa ser definido no Plano 7.
 
 ## Como retomar (leia primeiro)
@@ -46,15 +49,15 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
-| 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente | — |
+| 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
 
-Status possíveis: **pendente** · **em andamento** · **feito**.
+Status possíveis: **pendente** · **em andamento** · **feito**. (Plano 4 mergeado no PR #4.)
 
 Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `main`, e termina num **PR** para revisão humana antes do merge. Ver `AGENTS.md`.
 
 ## Marco crítico
 
-**Os Planos 1 a 4 e o 8 (deploy) precisam estar em produção antes de liberar o sorteio** (começo de dezembro de 2026). O sorteio acontece ~3 semanas antes do Natal. O deploy (Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do plano Free) saiu do Plano 4 e virou o **Plano 8**, que deve ser planejado e executado logo após o merge do Plano 4 — antes do sorteio, não no fim do roteiro.
+**Sem pressão de prazo no momento** (decisão de 14/10): seguimos construindo no Supabase local o que precisar, e o **deploy acontece quando migrarmos pro Supabase Cloud** — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário feitos juntos nessa hora (Plano 8). A única amarra de calendário real continua sendo liberar o sorteio em produção **antes** do evento (sorteio ~3 semanas antes do Natal); como o prazo está folgado, não há urgência de antecipar o deploy.
 
 ## Ambientes (Supabase)
 
@@ -126,4 +129,7 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 14: tela do sorteio secreto do cozinheiro (sortear + 1 re-roll) e link na home. 346 testes verdes, build limpo.
 - 14/10/2026 — Plano 4, Task 15: script `event:create` (bootstrap de evento sem seed) + `createEvent`. 350 testes verdes.
 - 14/10/2026 — Plano 4, Task 16: `.env.example` com os segredos do Pix/WhatsApp; ROADMAP fechado (Plano 4 feito, deploy virou Plano 8). 350 testes verdes, build limpo.
-- 14/10/2026 — Plano 4, revisão da branch inteira (revisor novo): **aprovada**. 2 Important corrigidos com TDD — (1) chave de idempotência do cadastro agora é fixa por tentativa (reusada no retry, fecha a duplicação após resposta perdida); (2) nome duplicado concorrente vira `name_taken` via savepoint (`insertMemberUnique`/`renameMemberUnique`), sem 500 nem transação abortada. 1 Minor adiado (título "R$10" fixo vs `PIX_AMOUNT_CENTS`). 354 testes verdes, lint/typecheck/build limpos. **Próximo: PR do Plano 4.**
+- 14/10/2026 — Plano 4, revisão da branch inteira (revisor novo): **aprovada**. 2 Important corrigidos com TDD — (1) chave de idempotência do cadastro agora é fixa por tentativa (reusada no retry, fecha a duplicação após resposta perdida); (2) nome duplicado concorrente vira `name_taken` via savepoint (`insertMemberUnique`/`renameMemberUnique`), sem 500 nem transação abortada. 1 Minor adiado (título "R$10" fixo vs `PIX_AMOUNT_CENTS`).
+- 14/10/2026 — Polimentos pré-evento no teste do usuário (mesmo PR): `proxy.ts` limpa cookie de sessão morta sem poluir o log; modal custom de renomear (fim do `window.prompt`); admin ao abrir `/e/[code]` vai pro painel (D3); "trocar de pessoa" no painel; inputs/abas/botões do cadastro centralizados.
+- 14/10/2026 — Otimização de latência de auth (investigação read-only → coder+reviewer, aprovada): `getUser()` → `getClaims()` no `proxy.ts` e no `getAuthUid` (valida o JWT localmente, ES256, sem round-trip ao Auth), com paridade de sessão morta (`invalid_jwt` + fallback de cookie órfão) e dedupe por request com `React.cache()`. Segurança intacta, nenhum cache de dados. Cache de dinheiro/odds segue proibido (Plano 5 via Realtime).
+- 14/10/2026 — **PR #4 (Plano 4) mergeado na `main`.** 362 testes verdes, lint/typecheck/build limpos. Branch `pre-evento` apagada. **Próximo: planejar o Plano 5 (Dia do evento)** numa conversa nova. Sem pressa de prazo; deploy fica pra quando migrarmos pro Supabase Cloud.
