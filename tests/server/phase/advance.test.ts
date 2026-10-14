@@ -127,7 +127,8 @@ describe("advancePhase", () => {
     });
     expect(result.ok).toBe(false);
     if (result.ok || result.reason !== "blocked") throw new Error("expected blocked");
-    expect(result.blocking.some((b) => b.includes("mínimo 3"))).toBe(true);
+    expect(result.kind).toBe("blocking");
+    expect(result.messages.some((b) => b.includes("mínimo 3"))).toBe(true);
     expect(await phaseOf(env.eventId)).toBe("setup");
   });
 
@@ -169,7 +170,8 @@ describe("advancePhase", () => {
     });
     expect(result.ok).toBe(false);
     if (result.ok || result.reason !== "blocked") throw new Error("expected blocked");
-    expect(result.blocking.some((b) => b.includes("só come e vota"))).toBe(true);
+    expect(result.kind).toBe("needs_confirm");
+    expect(result.messages.some((b) => b.includes("só come e vota"))).toBe(true);
     expect(await phaseOf(env.eventId)).toBe("setup");
   });
 

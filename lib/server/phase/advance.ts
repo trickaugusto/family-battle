@@ -11,7 +11,8 @@ import { loadSnapshot } from "./snapshot";
 export type AdvanceResult =
   | { ok: true; phase: Phase }
   | { ok: false; reason: "forbidden" | "invalid_transition" }
-  | { ok: false; reason: "blocked"; blocking: string[] };
+  // `blocking` impede sempre; `needs_confirm` são avisos que passam com confirm.
+  | { ok: false; reason: "blocked"; kind: "blocking" | "needs_confirm"; messages: string[] };
 
 /** Fases que o pré-evento sabe avançar; as demais são do Plano 5. */
 const ALLOWED: readonly Phase[] = ["draw_open", "draw_closed"];
@@ -78,10 +79,10 @@ export function advancePhase(input: {
 
     const check = checkTransition(snapshot, input.to);
     if (check.blocking.length > 0) {
-      return { ok: false, reason: "blocked", blocking: check.blocking };
+      return { ok: false, reason: "blocked", kind: "blocking", messages: check.blocking };
     }
     if (check.warnings.length > 0 && !input.confirm) {
-      return { ok: false, reason: "blocked", blocking: check.warnings };
+      return { ok: false, reason: "blocked", kind: "needs_confirm", messages: check.warnings };
     }
 
     await applyEffects(tx, eventId, input.to);
