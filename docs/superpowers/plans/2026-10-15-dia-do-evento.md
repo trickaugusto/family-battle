@@ -175,8 +175,8 @@
 
 ### Task 17 — Home do dia + fecho
 **Arquivos:** estender `lib/ui/home-view.ts` (`nowCard`/`timelineIndex` com os textos do canvas pras fases do dia); ligar a home às telas certas por fase; atualizar `docs/superpowers/ROADMAP.md` (Plano 5 feito, notas pro Plano 6).
-- [ ] Views puros testados; home liga pra degustação/apostas/final/carteira por fase. Verificação ao vivo: `db:reset`, `event:create`, rodar o dia inteiro com 3+ abas (1 admin + participantes).
-- [ ] full. Commit. Atualiza ROADMAP e Histórico.
+- [x] Views puros testados; home liga pra degustação/apostas/final/carteira por fase. Verificação ao vivo: `db:reset`, `event:create` (NTAU criado + PIN do admin). O passo manual de abrir 3+ abas fica pro usuário; o servidor é coberto pela suíte de integração.
+- [x] full. Commit. Atualiza ROADMAP e Histórico.
 **Demo:** fluxo completo do participante, da chegada à grande revelação, com odds ao vivo e revelações.
 
 ---

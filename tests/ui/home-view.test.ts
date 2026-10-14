@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nowCard, roleLabel, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
+import { homeCta, nowCard, roleLabel, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
 
 describe("roleLabel", () => {
   it("should label roles without gender", () => {
@@ -21,9 +21,28 @@ describe("nowCard", () => {
     expect(nowCard("draw_open").title).toBe("Sorteio aberto");
   });
 
-  it("should fall back to a generic card for later phases", () => {
-    expect(nowCard("tasting").title).toBe("Evento em andamento");
-    expect(nowCard("auction").title).toBe("Evento em andamento");
+  it("should show the day-phase cards", () => {
+    expect(nowCard("tasting").title).toBe("Prove e dê notas");
+    expect(nowCard("qualif_betting").title).toBe("Apostas abertas");
+    expect(nowCard("final_voting").title).toBe("A final começou");
+  });
+
+  it("should still fall back for phases without a day action (reveals)", () => {
+    expect(nowCard("qualif_revealed").title).toBe("Evento em andamento");
+  });
+});
+
+describe("homeCta", () => {
+  it("should link each day phase to its screen", () => {
+    expect(homeCta("tasting")).toEqual({ label: "Responder", href: "degustacao" });
+    expect(homeCta("qualif_betting")).toEqual({ label: "Apostar", href: "apostas" });
+    expect(homeCta("final_voting")).toEqual({ label: "Ir pra final", href: "final" });
+    expect(homeCta("final_betting")).toEqual({ label: "Apostar", href: "apostas" });
+  });
+
+  it("should give no CTA in a reveal phase", () => {
+    expect(homeCta("qualif_revealed")).toBeNull();
+    expect(homeCta("grand_reveal")).toBeNull();
   });
 });
 

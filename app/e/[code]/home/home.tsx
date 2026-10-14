@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Phase, Role } from "../../../../lib/game/types";
-import { nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
+import { homeCta, nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
 import { roleToggle } from "../../../../lib/ui/role-toggle-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { RoleToggleButton } from "./role-toggle";
@@ -52,6 +52,8 @@ export async function Home({
   const toggle = roleToggle({ phase: phase as Phase, role, paid });
   const needsPayment = role === "cook" && !paid;
   const canDraw = role === "cook" && phase === "draw_open";
+  // Admin acompanha pelo painel; participante tem a ação do dia.
+  const cta = role === "admin" ? null : homeCta(phase as Phase);
 
   return (
     <main className={styles.screen}>
@@ -76,6 +78,11 @@ export async function Home({
         <span className={styles.nowKicker}>AGORA</span>
         <h2 className={styles.nowTitle}>{card.title}</h2>
         <p className={styles.nowSub}>{card.sub}</p>
+        {cta ? (
+          <Link href={`/e/${code}/${cta.href}`} className={styles.nowCta}>
+            {cta.label}
+          </Link>
+        ) : null}
       </section>
 
       {canDraw ? (

@@ -8,7 +8,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (15/10/2026)
 
-**Plano 5 (Dia do evento) em andamento** na branch `dia-do-evento` (`plans/2026-10-15-dia-do-evento.md`, execução native). Retomar da primeira checkbox `- [ ]` aberta no arquivo do plano.
+**Plano 5 (Dia do evento) implementado** na branch `dia-do-evento` (`plans/2026-10-15-dia-do-evento.md`, execução native). 461 testes verdes, lint/typecheck/build limpos. Falta a revisão da branch inteira por um revisor novo e o teste manual com várias abas antes do PR/merge. **Próximo: revisão + PR do Plano 5; depois o Plano 6 (leilão).**
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
@@ -46,7 +46,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
-| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | em andamento | `plans/2026-10-15-dia-do-evento.md` |
+| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | implementado (revisão pendente) | `plans/2026-10-15-dia-do-evento.md` |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
@@ -150,3 +150,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 15/10/2026 — Plano 5, Task 14: tela de apostas (`/e/[code]/apostas`, classificatória e final) — abas de mercado, grade de odds (odd ao vivo via `quoteOdd` no cliente, TURBO), banner de bônus de coragem, slip com stepper, bilhete travado, reconfirmação de odd (R6). `lib/ui/odds-view.ts` (puro, testado); `readOdds` ganhou o número da degustação por opção. 439 testes verdes, build limpo.
 - 15/10/2026 — Plano 5, Task 15: `saveFinalVote` (fase `final_voting`, finalista não vota, upsert) + telas `/final` (voto entre os 2 finalistas, estados voto/apostas/fim) e `/carteira` (saldo, filtros, extrato com `ledger-view` puro). `readReveal` ganhou o número da degustação por resultado. 448 testes verdes, build limpo.
 - 15/10/2026 — Plano 5, Task 16: painel do dia do admin — `dayStep`/`isRevealPhase` puros (todas as transições draw_closed→grand_reveal), `DayPanel` client com status ao vivo (votos/relógio da janela), chips dos sub-passos de revelação, "fechar apostas agora" e avanço com confirmação (R11). 458 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 17: home do dia (`nowCard`/`homeCta` cobrem as fases do dia com os textos do canvas, link pra degustação/apostas/final por fase) e fecho do plano. Evento `NTAU` + PIN do admin criados pra o teste manual. 461 testes verdes, build limpo. **Plano 5 implementado; falta revisão da branch e teste com várias abas antes do PR.**

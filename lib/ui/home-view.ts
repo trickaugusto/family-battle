@@ -29,7 +29,48 @@ export function nowCard(phase: Phase): NowCard {
       tone: "lime",
     };
   }
-  return { title: "Evento em andamento", sub: "Fique de olho na TV.", tone: "light" };
+  if (phase === "tasting") {
+    return {
+      title: "Prove e dê notas",
+      sub: "4 notas por prato e o palpite do ingrediente. +20 moedas, +10 por acerto.",
+      tone: "light",
+    };
+  }
+  if (phase === "qualif_betting") {
+    return {
+      title: "Apostas abertas",
+      sub: "Notas fechadas. Aposte cedo e ganhe o bônus de coragem.",
+      tone: "lime",
+    };
+  }
+  if (phase === "final_voting") {
+    return { title: "A final começou", sub: "Vote no seu preferido; depois abrem as apostas.", tone: "lime" };
+  }
+  if (phase === "final_betting") {
+    return { title: "Apostas da final", sub: "Duelo e Lavada ou apertada. A janela fecha logo.", tone: "lime" };
+  }
+  return { title: "Evento em andamento", sub: "Fique de olho na revelação.", tone: "light" };
+}
+
+export interface HomeCta {
+  label: string;
+  /** Segmento da rota sob /e/[code]/. */
+  href: string;
+}
+
+/** Ação principal da home por fase do dia (null nas revelações: olha a TV). */
+export function homeCta(phase: Phase): HomeCta | null {
+  switch (phase) {
+    case "tasting":
+      return { label: "Responder", href: "degustacao" };
+    case "qualif_betting":
+    case "final_betting":
+      return { label: "Apostar", href: "apostas" };
+    case "final_voting":
+      return { label: "Ir pra final", href: "final" };
+    default:
+      return null;
+  }
 }
 
 /** Os 8 passos "O DIA" do canvas. */

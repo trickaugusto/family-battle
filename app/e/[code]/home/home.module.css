@@ -102,6 +102,26 @@
   margin: 0;
 }
 
+.nowCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: #0e0c16;
+  color: #f5f3ff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.nowCta:hover {
+  color: #f5f3ff;
+  opacity: 0.9;
+}
+
 .timeline {
   display: flex;
   flex-direction: column;
