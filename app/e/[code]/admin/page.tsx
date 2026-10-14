@@ -7,8 +7,12 @@ import { nextStep } from "../../../../lib/ui/panel-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../../lib/server/session";
 import { AdvanceButton } from "./advance-button";
+import { DayPanel } from "./day-panel";
 import { SwitchPersonLink } from "./switch-person-link";
 import styles from "./admin.module.css";
+
+/** O pré-evento vai até draw_open; de draw_closed em diante é o dia do evento. */
+const PREEVENT: Phase[] = ["setup", "draw_open"];
 
 type EventRow = { id: string; code: string; phase: Phase };
 
@@ -42,7 +46,8 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
   const code = normalizeEventCode((await params).code);
   if (!code) notFound();
   const ev = await requireAdmin(code);
-  const step = nextStep(ev.phase);
+  const preeventStep = PREEVENT.includes(ev.phase) ? nextStep(ev.phase) : null;
+  const isPreevent = PREEVENT.includes(ev.phase);
 
   return (
     <main className={styles.screen}>
@@ -61,17 +66,19 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
         </Link>
       </nav>
 
-      <section className={styles.stepCard}>
-        {step ? (
-          <>
-            <span className={styles.chip}>{step.chip}</span>
-            <p className={styles.stepTitle}>Próxima etapa</p>
-            <AdvanceButton code={ev.code} to={step.to} cta={step.cta} />
-          </>
-        ) : (
-          <p className={styles.done}>O pré-evento terminou. O resto do painel chega no dia do evento.</p>
-        )}
-      </section>
+      {isPreevent ? (
+        <section className={styles.stepCard}>
+          {preeventStep ? (
+            <>
+              <span className={styles.chip}>{preeventStep.chip}</span>
+              <p className={styles.stepTitle}>Próxima etapa</p>
+              <AdvanceButton code={ev.code} to={preeventStep.to} cta={preeventStep.cta} />
+            </>
+          ) : null}
+        </section>
+      ) : (
+        <DayPanel code={ev.code} phase={ev.phase} />
+      )}
     </main>
   );
 }

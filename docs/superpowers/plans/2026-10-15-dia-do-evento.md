@@ -169,8 +169,8 @@
 
 ### Task 16 — Painel do dia do admin (`/e/[code]/admin` estendido)
 **Arquivos:** estender `lib/ui/panel-view.ts` (ou criar `day-step.ts`) pra cobrir todas as fases; estender `app/e/[code]/admin/page.tsx` e componentes client; check-in e numeração como passo.
-- [ ] Card "AGORA" com status/métrica/pendências; sub-passos de revelação (chips); botão "fechar agora" nas fases de aposta; painel de confirmação de avanço (R11). Reusa `advancePhaseAction`, `closeWindowNow`, `advanceReveal`, `setCheckin`. Views puros testados.
-- [ ] full. Commit.
+- [x] Card "AGORA" com status/métrica/pendências; sub-passos de revelação (chips); botão "fechar agora" nas fases de aposta; painel de confirmação de avanço (R11). Reusa `advancePhaseAction`, `closeWindowNow`, `advanceReveal`, `setCheckin`. Views puros testados.
+- [x] full. Commit.
 **Demo:** conduzir o dia inteiro do check-in à grande revelação por uma aba admin.
 
 ### Task 17 — Home do dia + fecho

@@ -1,0 +1,131 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+import type { Phase } from "../../../../lib/game/types";
+import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
+import { revealView } from "../../../../lib/ui/reveal-view";
+import {
+  advancePhaseAction,
+  advanceRevealAction,
+  closeWindowNowAction,
+} from "../../../../lib/server/actions/phase";
+import { useEventChannel } from "../../../../lib/realtime/channel";
+import { useOdds, useReveal, useVotes } from "../../../../lib/realtime/hooks";
+import styles from "./admin.module.css";
+
+/** Status/métrica da fase atual, lido ao vivo. */
+function useStatus(code: string, phase: Phase): { label: string; metric: string } | null {
+  const votes = useVotes(code);
+  const odds = useOdds(code);
+  if (phase === "tasting") {
+    return { label: "Responderam o questionário", metric: `${votes.data?.voted ?? 0} de ${votes.data?.total ?? 0}` };
+  }
+  if (phase === "final_voting") {
+    return { label: "Votaram (finalistas não votam)", metric: `${votes.data?.voted ?? 0} de ${votes.data?.total ?? 0}` };
+  }
+  if (phase === "qualif_betting" || phase === "final_betting") {
+    const closesAtMs = odds.data?.window?.closesAtMs ?? null;
+    const remaining = closesAtMs ? Math.max(0, Math.ceil((closesAtMs - Date.now()) / 1000)) : 0;
+    const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const ss = String(remaining % 60).padStart(2, "0");
+    return { label: "Janela de apostas aberta", metric: `${mm}:${ss}` };
+  }
+  return null;
+}
+
+export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
+  useEventChannel(code);
+  const reveal = useReveal(code);
+  const status = useStatus(code, phase);
+  const [pending, startTransition] = useTransition();
+  const [blocking, setBlocking] = useState<string[]>([]);
+  const [confirmable, setConfirmable] = useState(false);
+
+  const step = dayStep(phase);
+  const showReveals = isRevealPhase(phase);
+  const revStep = reveal.data?.revealStep ?? 0;
+  const rv = revealView(phase, revStep);
+
+  const advance = (confirm: boolean): void => {
+    if (!step) return;
+    startTransition(async () => {
+      const result = await advancePhaseAction(code, { to: step.to, confirm });
+      if (result.ok) {
+        setBlocking([]);
+        setConfirmable(false);
+        return;
+      }
+      if (result.reason === "blocked") {
+        setBlocking(result.messages);
+        setConfirmable(result.kind === "needs_confirm");
+      }
+    });
+  };
+
+  const closeNow = (): void => {
+    startTransition(async () => {
+      await closeWindowNowAction(code);
+    });
+  };
+
+  const nextReveal = (): void => {
+    startTransition(async () => {
+      await advanceRevealAction(code);
+      void reveal.refetch();
+    });
+  };
+
+  return (
+    <section className={styles.stepCard}>
+      <span className={styles.chip}>{step?.chip ?? "GRANDE REVELAÇÃO"}</span>
+
+      {status ? (
+        <div className={styles.statusRow}>
+          <span className={styles.statusLabel}>{status.label}</span>
+          <span className={styles.statusMetric}>{status.metric}</span>
+        </div>
+      ) : null}
+
+      {showReveals && rv ? (
+        <div className={styles.revealChips}>
+          {rv.steps.map((label, i) => (
+            <span key={label} className={`${styles.revealChip} ${i <= revStep ? styles.revealChipDone : ""}`}>
+              {label}
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {blocking.length > 0 ? (
+        <ul className={styles.warnList}>
+          {blocking.map((b) => (
+            <li key={b} className={styles.warn}>
+              {b}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {showReveals && rv && !rv.isLast ? (
+        <button type="button" className={styles.cta} disabled={pending} onClick={nextReveal}>
+          Mostrar: {rv.steps[revStep + 1]}
+        </button>
+      ) : null}
+
+      {step ? (
+        <button type="button" className={styles.cta} disabled={pending} onClick={() => advance(confirmable)}>
+          {confirmable ? "Avançar mesmo assim" : step.cta}
+        </button>
+      ) : (
+        <p className={styles.done}>A grande revelação é o fim do dia por aqui. O leilão chega depois.</p>
+      )}
+
+      {step?.closeable ? (
+        <button type="button" className={styles.secondary} disabled={pending} onClick={closeNow}>
+          Fechar apostas agora
+        </button>
+      ) : null}
+    </section>
+  );
+}

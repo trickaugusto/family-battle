@@ -251,3 +251,56 @@
   align-items: center;
   justify-content: center;
 }
+
+.statusRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 8px 0;
+}
+
+.statusLabel {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.statusMetric {
+  font-family: var(--font-display);
+  font-size: 32px;
+}
+
+.revealChips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.revealChip {
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.revealChipDone {
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.secondary {
+  margin-top: 8px;
+  min-height: 48px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.secondary:disabled {
+  opacity: 0.5;
+}
