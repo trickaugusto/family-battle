@@ -102,8 +102,8 @@
 ### Task 3: `createParticipant` e regras puras de cadastro ✅
 `lib/game/registration.ts` (`normalizeName`, `roleFromChoice`), `lib/server/participants/create.ts` (`createParticipant` com `withIdempotency` + `lateJoinCredits`). `withIdempotency` passou a aceitar `participantId: string | null` (a reserva do cadastro não tem participante ainda). Dup-check do nome fica dentro do fn idempotente, pra o replay devolver o resultado gravado.
 
-### Task 4: Trocar papel e marcar pago
-`lib/game/role-change.ts` (`canChangeRole`), `lib/server/participants/role.ts` (`changeOwnRole`), `pay.ts` (`setPaid`).
+### Task 4: Trocar papel e marcar pago ✅
+`lib/game/role-change.ts` (`canChangeRole`), `lib/server/participants/role.ts` (`changeOwnRole`), `pay.ts` (`setPaid`). Checagem de admin extraída de `reset.ts` pra `lib/server/identity/admin.ts` (`adminEventId`), reusada por todas as ações de organizador.
 
 ### Task 5: Renomear e remover participante
 `lib/server/participants/manage.ts` (`renameParticipant`, `removeParticipant`).
