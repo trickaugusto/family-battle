@@ -7,6 +7,8 @@ node_modules/
 .vercel/
 supabase/.temp/
 .superpowers/
+.worktrees/
+.agents/
 semantic-review/
 coverage/
 .vitest/
