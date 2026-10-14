@@ -76,7 +76,8 @@ async function applyEffects(tx: Tx, eventId: string, to: Phase, nowMs: number): 
   else if (to === "final_betting") await applyOpenWindow(tx, eventId, "final", nowMs);
   else if (to === "grand_reveal") await applyGrandReveal(tx, eventId);
   // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
-  await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
+  // Zera o sub-passo de suspense: cada revelação começa do 0.
+  await tx.execute(sql`update events set phase = ${to}, reveal_step = 0 where id = ${eventId}`);
 }
 
 /**

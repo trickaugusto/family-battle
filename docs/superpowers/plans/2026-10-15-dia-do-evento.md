@@ -132,8 +132,8 @@
 ### Task 10 — `reveal_step` (sub-passos de suspense)
 **Arquivos:** criar `lib/server/phase/reveal.ts` (`advanceReveal`), action, schema; `lib/ui/reveal-view.ts` (`revealView`); testes do view (puro) e da ação.
 **Interfaces produzidas:** `advanceReveal({adminAuthUid})` incrementa `events.reveal_step` com teto por fase; `revealView(phase, step)` → sub-passos do canvas.
-- [ ] Testes RED: incrementa dentro de `qualif_revealed` (Suspense→Finalistas→Apostas pagas) e `grand_reveal` (Suspense→Campeão→Quem fez); teto; recusa fora dessas fases/não-admin; `revealView` mapeia certo.
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED: incrementa dentro de `qualif_revealed` (Suspense→Finalistas→Apostas pagas) e `grand_reveal` (Suspense→Campeão→Quem fez); teto; recusa fora dessas fases/não-admin; `revealView` mapeia certo.
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** admin avança o suspense; o estado reflete no view.
 
 ### Task 11 — Route handlers de leitura (`app/api/e/[code]/...`)
