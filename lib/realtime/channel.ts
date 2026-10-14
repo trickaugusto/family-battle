@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@supabase/supabase-js";
+
+import { QUERY_KEYS, queryKeysForTopic, type RealtimeTopic } from "./topics";
+
+/**
+ * Assina o canal Broadcast `event:{code}` (anon key, única ligação do navegador
+ * com o Supabase) e invalida as queries do tópico avisado. Ao reconectar o
+ * socket ou a aba voltar a ficar visível, refaz todas as queries do dia — o
+ * aviso só adianta a recarga (spec §5). Nenhum dado passa pelo canal.
+ */
+export function useEventChannel(code: string): void {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return;
+
+    const supabase = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const invalidateAll = (): void => {
+      for (const key of QUERY_KEYS) {
+        void queryClient.invalidateQueries({ queryKey: [key, code] });
+      }
+    };
+
+    const channel = supabase
+      .channel(`event:${code}`)
+      .on("broadcast", { event: "notice" }, (message) => {
+        const topic = (message.payload as { t?: RealtimeTopic } | undefined)?.t;
+        if (!topic) return;
+        for (const key of queryKeysForTopic(topic)) {
+          void queryClient.invalidateQueries({ queryKey: [key, code] });
+        }
+      })
+      .subscribe((status) => {
+        // Reconexão: perde avisos enquanto esteve fora, então refaz tudo.
+        if (status === "SUBSCRIBED") invalidateAll();
+      });
+
+    const onVisible = (): void => {
+      if (document.visibilityState === "visible") invalidateAll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [code, queryClient]);
+}

@@ -8,6 +8,7 @@ import { advancePhase, type AdvanceResult } from "../phase/advance";
 import { closeWindowNow, type CloseWindowResult } from "../phase/close-window";
 import { advanceReveal, type AdvanceRevealResult } from "../phase/reveal";
 import { advanceSchema } from "../preevent/schemas";
+import { emitTopic } from "../../realtime/emit";
 
 /** Organizador avança a fase. O `ALLOWED` do servidor decide quais transições valem. */
 export async function advancePhaseAction(code: string, input: unknown): Promise<AdvanceResult> {
@@ -21,7 +22,11 @@ export async function advancePhaseAction(code: string, input: unknown): Promise<
     confirm: parsed.confirm,
     nowMs: Date.now(),
   });
-  if (result.ok) revalidatePath(`/e/${code}/admin`);
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "phase");
+    await emitTopic(code, "wallet");
+  }
   return result;
 }
 
@@ -31,7 +36,10 @@ export async function closeWindowNowAction(code: string): Promise<CloseWindowRes
   const authUid = await getAuthUid(client);
   if (!authUid) return { ok: false, reason: "forbidden" };
   const result = await closeWindowNow({ adminAuthUid: authUid, nowMs: Date.now() });
-  if (result.ok) revalidatePath(`/e/${code}/admin`);
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "phase");
+  }
   return result;
 }
 
@@ -41,6 +49,9 @@ export async function advanceRevealAction(code: string): Promise<AdvanceRevealRe
   const authUid = await getAuthUid(client);
   if (!authUid) return { ok: false, reason: "forbidden" };
   const result = await advanceReveal({ adminAuthUid: authUid });
-  if (result.ok) revalidatePath(`/e/${code}/admin`);
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "phase");
+  }
   return result;
 }

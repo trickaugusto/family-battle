@@ -144,8 +144,8 @@
 
 ### Task 12 — Infra de Realtime: emissão + assinatura + hooks de query
 **Arquivos:** criar `lib/realtime/emit.ts` (emissão pós-commit via API HTTP de Broadcast, tópicos `phase|bets|wallet|votes|people|auction|sponsors`), `lib/realtime/channel.ts` (assina `event:{code}` no cliente, anon key), `lib/realtime/topics.ts` (mapa tópico→queries, puro), hooks de query (`useOdds`, `useWallet`, etc.) com polling de 3s das turbinadas enquanto a janela está aberta; chamar `emit` ao fim de cada ação do dia; teste do mapa (puro).
-- [ ] Teste RED do mapa tópico→queries invalidadas; refetch em reconnect e `visibilitychange`.
-- [ ] Implementar emissão + assinatura + hooks. GREEN + full. Commit.
+- [x] Teste RED do mapa tópico→queries invalidadas; refetch em reconnect e `visibilitychange`.
+- [x] Implementar emissão + assinatura + hooks. GREEN + full. Commit.
 **Demo:** uma aposta numa aba atualiza a odd na outra sem recarregar; turbinada aparece em ≤3s.
 
 ### Task 13 — Tela: Degustação e notas (`/e/[code]/degustacao`)
