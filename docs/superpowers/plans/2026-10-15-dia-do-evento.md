@@ -111,8 +111,8 @@
 ### Task 7 — `placeBet` (apostar)
 **Arquivos:** criar `lib/server/battle/bet.ts` (`placeBet`), schema, action; teste de integração incl. concorrência.
 **Interfaces consumidas:** `validateBet`, `quoteOdd`, `activeBoostOn`, `needsReconfirm`, `bpToNumeric`, `applyCoins`, `withIdempotency`. **Produzidas:** `placeBet({authUid, optionId, stake, expectedOddBp, idempotencyKey})`.
-- [ ] Testes RED: travar bilhete (debita `bet_stake`, atualiza totais); reconfirmação quando a odd caiu (nada gravado); `already_bet`; saldo insuficiente; finalista barrado na final; 20 apostas simultâneas → `staked_total` exato e saldo nunca negativo; replay da mesma `idempotency_key` → um efeito só.
-- [ ] Implementar com `FOR UPDATE` no mercado e na carteira. GREEN + full. Commit.
+- [x] Testes RED: travar bilhete (debita `bet_stake`, atualiza totais); reconfirmação quando a odd caiu (nada gravado); `already_bet`; saldo insuficiente; finalista barrado na final; 20 apostas simultâneas → `staked_total` exato e saldo nunca negativo; replay da mesma `idempotency_key` → um efeito só.
+- [x] Implementar com `FOR UPDATE` no mercado e na carteira. GREEN + full. Commit.
 **Demo:** duas abas apostando movem a odd; bilhete trava; reconfirmação funciona.
 
 ### Task 8 — `qualif_revealed` (liquidação da classificatória)

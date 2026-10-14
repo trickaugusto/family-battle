@@ -17,3 +17,10 @@ export const saveRatingSchema = z.object({
   faithful: score,
   ingredientGuess: z.number().int().min(1).max(4),
 });
+
+export const placeBetSchema = z.object({
+  optionId: z.uuid(),
+  stake: z.number().int().min(10).max(100),
+  expectedOddBp: z.number().int().positive(),
+  idempotencyKey: z.uuid(),
+});

@@ -6,7 +6,8 @@ import { getAuthUid } from "../session";
 import { createSessionClient } from "../supabase/session-client";
 import { setCheckin, type SetCheckinResult } from "../battle/checkin";
 import { saveRating, type SaveRatingResult } from "../battle/rating";
-import { saveRatingSchema, setCheckinSchema } from "../battle/schemas";
+import { placeBet, type PlaceBetResult } from "../battle/bet";
+import { placeBetSchema, saveRatingSchema, setCheckinSchema } from "../battle/schemas";
 
 /** Organizador marca o check-in de um prato (confirmed/absent/pending). */
 export async function setCheckinAction(code: string, input: unknown): Promise<SetCheckinResult> {
@@ -27,5 +28,16 @@ export async function saveRatingAction(code: string, input: unknown): Promise<Sa
   if (!authUid) return { ok: false, reason: "forbidden" };
   const result = await saveRating({ authUid, ...parsed });
   if (result.ok) revalidatePath(`/e/${code}/degustacao`);
+  return result;
+}
+
+/** Participante trava uma aposta. Reusa a reconfirmação de odd do servidor (R6). */
+export async function placeBetAction(code: string, input: unknown): Promise<PlaceBetResult> {
+  const parsed = placeBetSchema.parse(input);
+  const client = await createSessionClient();
+  const authUid = await getAuthUid(client);
+  if (!authUid) return { ok: false, reason: "forbidden" };
+  const result = await placeBet({ authUid, ...parsed, nowMs: Date.now() });
+  if (result.ok) revalidatePath(`/e/${code}/apostas`);
   return result;
 }
