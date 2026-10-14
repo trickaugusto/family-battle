@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import {
   cookStatus,
@@ -39,6 +39,7 @@ export const games = pgTable("games", {
   type: gameType("type").notNull(),
   status: text("status").notNull().default("pending"),
   config: jsonb("config").notNull().default({}),
+  tastingSeed: bigint("tasting_seed", { mode: "number" }),
 });
 
 export const participants = pgTable("participants", {

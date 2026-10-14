@@ -6,9 +6,9 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Decisões:** `docs/superpowers/DECISOES.md`
 **Revisão pré-início:** `docs/revisao-geral.md`
 
-## Estado atual (14/10/2026)
+## Estado atual (15/10/2026)
 
-**Próximo passo: planejar o Plano 5 (Dia do evento)** com a skill `writing-plans`, numa sessão nova. Nenhum plano está "em andamento".
+**Plano 5 (Dia do evento) em andamento** na branch `dia-do-evento` (`plans/2026-10-15-dia-do-evento.md`, execução native). Retomar da primeira checkbox `- [ ]` aberta no arquivo do plano.
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
@@ -46,7 +46,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
-| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
+| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | em andamento | `plans/2026-10-15-dia-do-evento.md` |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
@@ -133,3 +133,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Polimentos pré-evento no teste do usuário (mesmo PR): `proxy.ts` limpa cookie de sessão morta sem poluir o log; modal custom de renomear (fim do `window.prompt`); admin ao abrir `/e/[code]` vai pro painel (D3); "trocar de pessoa" no painel; inputs/abas/botões do cadastro centralizados.
 - 14/10/2026 — Otimização de latência de auth (investigação read-only → coder+reviewer, aprovada): `getUser()` → `getClaims()` no `proxy.ts` e no `getAuthUid` (valida o JWT localmente, ES256, sem round-trip ao Auth), com paridade de sessão morta (`invalid_jwt` + fallback de cookie órfão) e dedupe por request com `React.cache()`. Segurança intacta, nenhum cache de dados. Cache de dinheiro/odds segue proibido (Plano 5 via Realtime).
 - 14/10/2026 — **PR #4 (Plano 4) mergeado na `main`.** 362 testes verdes, lint/typecheck/build limpos. Branch `pre-evento` apagada. **Próximo: planejar o Plano 5 (Dia do evento)** numa conversa nova. Sem pressa de prazo; deploy fica pra quando migrarmos pro Supabase Cloud.
+- 15/10/2026 — Plano 5 (Dia do evento) escrito em `plans/2026-10-15-dia-do-evento.md` e aprovado (execução native). Branch `dia-do-evento` criada a partir de `main`. Decisões de escopo: um plano só até `grand_reveal` (auction/closed ficam pros Planos 6/7); tempo real completo (Broadcast + TanStack Query); turbinadas completas; `reveal_step` pelo celular do admin (TV é do Plano 7).
+- 15/10/2026 — Plano 5, Task 1: migration `0008_tasting_seed.sql` (coluna `games.tasting_seed`), espelho no Drizzle, `@tanstack/react-query` em versão exata e `QueryClientProvider` no layout. 363 testes verdes, lint/typecheck limpos.

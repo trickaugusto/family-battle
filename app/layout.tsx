@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 
+import { Providers } from "./providers";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -23,7 +24,9 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
