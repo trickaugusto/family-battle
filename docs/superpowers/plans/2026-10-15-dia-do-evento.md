@@ -90,8 +90,8 @@
 ### Task 4 — Check-in dos pratos (ação do admin)
 **Arquivos:** criar `lib/server/battle/checkin.ts` (`setCheckin`), schema, action; teste.
 **Interfaces produzidas:** `setCheckin({adminAuthUid, dishId, status: "confirmed"|"absent"|"pending"})` — só na fase `checkin`.
-- [ ] Testes RED: confirmar/ausente/pendente; recusa não-admin; recusa fora de `checkin`.
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED: confirmar/ausente/pendente; recusa não-admin; recusa fora de `checkin`.
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** admin confirma/desconfirma pratos; o contador do snapshot reflete.
 
 ### Task 5 — Questionário: salvar nota por prato
