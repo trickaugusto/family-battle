@@ -132,8 +132,8 @@
 ### Task 13: Painel do organizador — participantes, cadastros e etapas ✅
 `participantes/page.tsx` + `row-actions.tsx`, `admin/page.tsx` + `advance-button.tsx` + `lib/ui/panel-view.ts`, `admin/cadastros/page.tsx` + `pool-form.tsx` + `lib/ui/pools-view.ts` + `lib/server/pools/read.ts`. `AdvanceResult` ganhou `kind: "blocking" | "needs_confirm"` pra UI distinguir bloqueio de confirmação.
 
-### Task 14: Tela do sorteio do cozinheiro
-`sorteio/page.tsx` + `draw-view.tsx` + `lib/ui/draw-view.ts` + `lib/server/draw/read.ts`; link na home.
+### Task 14: Tela do sorteio do cozinheiro ✅
+`sorteio/page.tsx` + `draw-view.tsx` + `lib/ui/draw-view.ts` + `lib/server/draw/read.ts`; link "Sortear" na home. Re-roll só aparece com os dois tipos sorteados.
 
 ### Task 15: Script de bootstrap de evento
 `scripts/create-event.ts`, `lib/server/events/create-event.ts`, script `event:create` no package.json.

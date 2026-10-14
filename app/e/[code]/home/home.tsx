@@ -51,6 +51,7 @@ export async function Home({
   const payment = paymentNote(role, paid);
   const toggle = roleToggle({ phase: phase as Phase, role, paid });
   const needsPayment = role === "cook" && !paid;
+  const canDraw = role === "cook" && phase === "draw_open";
 
   return (
     <main className={styles.screen}>
@@ -76,6 +77,15 @@ export async function Home({
         <h2 className={styles.nowTitle}>{card.title}</h2>
         <p className={styles.nowSub}>{card.sub}</p>
       </section>
+
+      {canDraw ? (
+        <section className={styles.actionCard}>
+          <p className={styles.actionTitle}>Sorteio</p>
+          <Link href={`/e/${code}/sorteio`} className={styles.payLink}>
+            Sortear sobremesa e ingrediente
+          </Link>
+        </section>
+      ) : null}
 
       {needsPayment || toggle.show || toggle.blockedNote ? (
         <section className={styles.actionCard}>
