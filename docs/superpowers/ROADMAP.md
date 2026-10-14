@@ -118,3 +118,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 9: sorteio e re-roll no servidor (`newSeed`/`drawItem`/`rerollItem`) com pool travado e semente gravada. 322 testes verdes.
 - 14/10/2026 — Plano 4, Task 10: schemas zod e server actions do pré-evento (participantes, pools, sorteio, fase). 328 testes verdes.
 - 14/10/2026 — Plano 4, Task 11: cadastro aberto na entrada (passo "Cadastre-se" → nome+papel → PIN) e tela do Pix copia-e-cola + WhatsApp. 331 testes verdes, build limpo.
+- 14/10/2026 — Plano 4, Task 12: troca de papel e atalho "Pagar inscrição" na home (`roleToggle`). 336 testes verdes.

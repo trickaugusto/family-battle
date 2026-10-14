@@ -126,8 +126,8 @@
 ### Task 11: Cadastro aberto na entrada e tela do Pix ✅
 `entry-flow.tsx`/`name-step.tsx`/`entry-state.ts` ampliados (passo `signup`), `signup-step.tsx`, `pix/page.tsx`, `pix/pix-view.tsx`, `lib/ui/pix-view.ts`. `registerAction` não redireciona (a pessoa ainda cria o PIN). Build do Next passa.
 
-### Task 12: Troca de papel e atalho de pagamento na home
-`home.tsx` ampliado, `role-toggle.tsx`, `lib/ui/role-toggle-view.ts`.
+### Task 12: Troca de papel e atalho de pagamento na home ✅
+`home.tsx` ampliado (action card), `role-toggle.tsx`, `lib/ui/role-toggle-view.ts`. Cozinheiro pendente vê "Pagar inscrição" → /pix; troca de papel em setup com nota de bloqueio se pago.
 
 ### Task 13: Painel do organizador — participantes, cadastros e etapas
 `participantes/page.tsx` + `row-actions.tsx`, `admin/cadastros/page.tsx` + `pool-form.tsx` + `lib/ui/pools-view.ts`, `admin/page.tsx` + `advance-button.tsx` + `lib/ui/panel-view.ts`.
