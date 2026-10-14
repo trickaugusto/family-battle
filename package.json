@@ -14,7 +14,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:status": "supabase status"
+    "db:status": "supabase status",
+    "admin:pin": "tsx --conditions=react-server --env-file=.env.local scripts/admin-pin.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -38,6 +39,7 @@
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.9.10",
     "supabase": "2.120.0",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2",
     "vitest": "5.0.4"

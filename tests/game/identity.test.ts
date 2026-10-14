@@ -49,8 +49,7 @@ describe("pinLength and isValidPin", () => {
 describe("PIN lockout", () => {
   it("should lock on the 5th failure for 10 minutes and reset the counter", () => {
     const now = 1_000_000;
-    let fails = 0;
-    let last = registerPinFailure(fails, now);
+    let last = registerPinFailure(0, now);
     for (let i = 1; i < PIN_MAX_FAILS; i++) {
       expect(last.lockedUntilMs).toBeNull();
       expect(last.fails).toBe(i);

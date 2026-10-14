@@ -23,13 +23,13 @@ export type EnterResult =
   | { ok: false; reason: "not_found" | "invalid_pin" | "mismatch" | "wrong_pin" | "admin_needs_script" }
   | { ok: false; reason: "locked"; lockedUntil: string };
 
-interface LockedRow {
+type LockedRow = {
   event_id: string;
   role: Role;
   pin_hash: string | null;
   pin_fails: number;
   pin_locked_until: string | null;
-}
+};
 
 /** Trava a linha do participante casada com o código do evento. */
 async function lockRow(tx: Tx, participantId: string, eventCode: string): Promise<LockedRow | null> {
