@@ -125,8 +125,8 @@
 ### Task 9 — `grand_reveal` (final, pódio, pote, autores)
 **Arquivos:** `lib/server/phase/effects/grand-reveal.ts`; incluir no `advancePhase`; teste.
 **Interfaces consumidas:** `resolveFinal`, `settleBets`, `duelCommissions`, `podiumCredits`, `splitPot`, `applyCoins`, `bpFromNumeric`.
-- [ ] Testes RED: `resolveFinal` resolve o duelo; `settleBets` de duel e margin; `duelCommissions` (10% do `real_staked`); pódio derivado (1º/2º da final, 3º do rank 3 da classificatória) com `podiumCredits`; grava `results` da final; `splitPot` exibido; `dish_secrets` fica legível (RLS).
-- [ ] Implementar. GREEN + full. Commit.
+- [x] Testes RED: `resolveFinal` resolve o duelo; `settleBets` de duel e margin; `duelCommissions` (10% do `real_staked`); pódio derivado (1º/2º da final, 3º do rank 3 da classificatória) com `podiumCredits`; grava `results` da final; `splitPot` exibido; `dish_secrets` fica legível (RLS).
+- [x] Implementar. GREEN + full. Commit.
 **Demo:** revelar paga a final, dá o pódio e libera os autores.
 
 ### Task 10 — `reveal_step` (sub-passos de suspense)
