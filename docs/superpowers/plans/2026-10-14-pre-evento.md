@@ -117,8 +117,8 @@
 ### Task 8: Avanço de fase do pré-evento ✅
 `lib/server/phase/snapshot.ts` (`loadSnapshot`), `lib/server/phase/advance.ts` (`advancePhase`). Só setup→draw_open→draw_closed; efeitos: não pago vira guest, draw_closed cria dishes+dish_secrets.
 
-### Task 9: Sorteio e re-roll no servidor
-`lib/server/draw/seed.ts` (`newSeed`), `lib/server/draw/draw.ts` (`drawItem`, `rerollItem`).
+### Task 9: Sorteio e re-roll no servidor ✅
+`lib/server/draw/seed.ts` (`newSeed`), `lib/server/draw/draw.ts` (`drawItem`, `rerollItem`). FOR UPDATE no pool; re-roll escolhe o novo item antes de descartar o atual (se não há alternativa, nada muda).
 
 ### Task 10: Schemas zod e server actions do pré-evento
 `lib/server/preevent/schemas.ts`, `lib/server/actions/{participants,pools,draw,phase}.ts`.

@@ -115,3 +115,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Plano 4, Task 6: pools de sobremesa e ingrediente (`pools.ts`), cadastro/remoção só em setup. 301 testes verdes.
 - 14/10/2026 — Plano 4, Task 7: migration `0007_draw_seed.sql` (coluna `draws.seed`), espelho no Drizzle e teste de RLS confirmando pools/draws invisíveis. 306 testes verdes.
 - 14/10/2026 — Plano 4, Task 8: avanço de fase do pré-evento (`loadSnapshot`/`advancePhase`) com pré-condições do `phases.ts` e efeitos de draw_open (não pago→guest) e draw_closed (cria pratos+segredos). 313 testes verdes.
+- 14/10/2026 — Plano 4, Task 9: sorteio e re-roll no servidor (`newSeed`/`drawItem`/`rerollItem`) com pool travado e semente gravada. 322 testes verdes.
