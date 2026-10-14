@@ -8,12 +8,12 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (14/10/2026)
 
-**Próximo passo: planejar o Plano 4 (Pré-evento + deploy)** com a skill `writing-plans`.
+**Em andamento: Plano 4 (Pré-evento)** na branch `pre-evento`. O deploy foi separado num plano futuro (ver tabela).
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
 - Plano 3 (Identidade): **feito** e mergeado na `main` (PR #3).
-- Nenhum plano está "em andamento". Quando o usuário disser "bora planejar o próximo passo", o próximo passo é **escrever o Plano 4** (o primeiro "pendente"), salvando em `docs/superpowers/plans/`. Roda numa branch `pre-evento` a partir de `main`.
+- Plano 4 (Pré-evento): **em andamento**, plano escrito em `plans/2026-10-14-pre-evento.md`, execução native. Deploy saiu do escopo e virou plano próprio (futuro Plano 8).
 - **Antes de planejar o Plano 4, leia D7–D10 em `DECISOES.md`:** o escopo mudou de "admin cadastra as pessoas" pra **cadastro aberto** pelo link, com Pix de R$10 pro cozinheiro e o organizador como juiz. A linha 4 da tabela abaixo já reflete isso.
 - **Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` (ou re-aplicar `supabase/seed.sql`) e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Não rodar `npm run build` com o `npm run dev` no ar (os dois disputam a pasta `.next`).
 - **Notas pro Plano 4 (deixadas pelo Plano 3 + decisões de 14/10):**
@@ -40,7 +40,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 1 | Fundação — projeto, Supabase local, migrations, RLS, Drizzle, ledger, idempotência, seed | feito | `plans/2026-10-13-fundacao.md` |
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
-| 4 | Pré-evento + deploy — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll; Vercel + nuvem + ping diário | pendente | — |
+| 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | em andamento | `plans/2026-10-14-pre-evento.md` |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
@@ -106,3 +106,5 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Revisão da branch inteira (revisor novo): **aprovada**, sem Critical/Important; 2 Minors adiados (scrypt roda com a linha travada em `FOR UPDATE`; lista do admin depende da policy `read_in_event`). Teste visual do usuário achou um flick depois do PIN: a server action grava cookie e o Next redesenha a página na mesma resposta, trocando as boas-vindas pelo início. Corrigido: a action redireciona (`/e/CODE?bem-vindo=1` pra quem criou o PIN, `/e/CODE` pra quem voltou) e as boas-vindas viram tela do servidor com botão, sem timer. 244 testes verdes.
 - 14/10/2026 — Decisões D7–D10 (cadastro aberto pelo link, organizador como juiz, Pix estático de R$10 pro cozinheiro, comprovante por WhatsApp) registradas em `DECISOES.md`; mudam o escopo do Plano 4.
 - 14/10/2026 — PR #3 (Plano 3) mergeado na `main`. **Próximo: planejar o Plano 4 (Pré-evento + deploy)** numa conversa nova.
+- 14/10/2026 — Plano 4 (Pré-evento) escrito em `plans/2026-10-14-pre-evento.md` e aprovado (execução native). Deploy e imagens saíram do escopo. Branch `pre-evento` criada a partir de `main`.
+- 14/10/2026 — Plano 4, Task 1: config do seed reescrita em camelCase (fechou o bug do zod descartar chave em snake_case) e schema do `parseGameConfig` com `.strict()`. 247 testes verdes, lint/typecheck limpos.

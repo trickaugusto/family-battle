@@ -37,4 +37,13 @@ describe("parseGameConfig", () => {
   it("should reject a min stake above the max stake", () => {
     expect(() => parseGameConfig({ bets: { minStake: 200, maxStake: 100 } })).toThrow();
   });
+
+  it("should reject an unknown key in coins", () => {
+    expect(() => parseGameConfig({ coins: { bogus: 1 } })).toThrow();
+  });
+
+  it("should reject an unknown top-level key", () => {
+    // Nome antigo em snake_case que o seed usava; agora não é mais aceito.
+    expect(() => parseGameConfig({ markets: [] })).toThrow();
+  });
 });
