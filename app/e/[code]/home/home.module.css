@@ -1,0 +1,163 @@
+.screen {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hi {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  margin: 0;
+}
+
+.subRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.switchLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.coinPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--pill-gold-bg);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.nowCard {
+  border-radius: 28px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--bg);
+}
+
+.nowCardLime {
+  background: var(--accent);
+}
+
+.nowCardLight {
+  background: var(--text);
+}
+
+.nowKicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.nowTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  margin: 0;
+}
+
+.nowSub {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.timelineKicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.timelineRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.tlDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.tlDotCurrent {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tlDotDone {
+  background: var(--border-strong);
+  border-color: var(--border-strong);
+}
+
+.tlLabelCurrent {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.tlLabelDone {
+  color: var(--dim);
+}
+
+.tlLabelFuture {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.adminLink {
+  margin-top: 4px;
+  align-self: flex-start;
+  font-weight: 700;
+  font-size: 14px;
+}
