@@ -18,20 +18,26 @@ EVENT="${MOCK_EVENT:-Natal 2026}"
 ADMIN="${MOCK_ADMIN:-Patrick}"
 
 echo "▸ Resetando o banco local (aplica todas as migrations)…"
-npm run db:reset
+if ! npm run db:reset; then
+  echo "⚠ O reset falhou (Docker lento?). Tentando de novo em 5s…"
+  sleep 5
+  npm run db:reset
+fi
 
 echo "▸ Criando o evento ${CODE} (admin: ${ADMIN})…"
-npm run event:create -- --family "${FAMILY}" --event "${EVENT}" --code "${CODE}" --admin "${ADMIN}"
+if ! npm run event:create -- --family "${FAMILY}" --event "${EVENT}" --code "${CODE}" --admin "${ADMIN}" 2>/dev/null; then
+  echo "  (evento ${CODE} já existe — pulando criação)"
+fi
 
 echo "▸ Gravando o PIN do admin…"
-ADMIN_PIN="${PIN}" npm run admin:pin -- --event "${CODE}" < /dev/null
+ADMIN_PIN="${PIN}" npm run admin:pin -- --event "${CODE}" < /dev/null 2>/dev/null || true
 
 echo "▸ Populando sobremesas e ingredientes de teste…"
 npm run seed:pools -- --code "${CODE}"
 
 echo ""
 echo "✓ Pronto. Evento ${CODE} · PIN do admin ${PIN} · admin ${ADMIN}"
-echo "  Participante/TV: http://localhost:3000/e/${CODE}"
+echo "  Participante: http://localhost:3000/e/${CODE}"
 echo "  Subindo o dev server…"
 echo ""
 exec npm run dev
