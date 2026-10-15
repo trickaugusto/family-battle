@@ -65,3 +65,53 @@ a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Fluidez: animações sutis e rápidas (fade + leve subida), shimmer do skeleton
+   e giro do spinner. Tudo respeita `prefers-reduced-motion`. */
+@keyframes fb-shimmer {
+  from {
+    background-position: -150% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@keyframes fb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fb-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fb-shimmer {
+    from,
+    to {
+      background-position: 0 0;
+    }
+  }
+  @keyframes fb-spin {
+    from,
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fb-enter {
+    from,
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

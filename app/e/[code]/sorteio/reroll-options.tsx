@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
+import { buttonState } from "../../../../lib/ui/button-state";
 import { rerollAction } from "../../../../lib/server/actions/draw";
 import type { DrawKind } from "../../../../lib/ui/draw-view";
 import styles from "./sorteio.module.css";
@@ -13,7 +15,7 @@ export function RerollOptions({ code, busy, spin }: {
     return (
       <button
         type="button"
-        className={styles.rerollTrigger}
+        className={`${styles.rerollTrigger} ${actionButtonClass}`}
         disabled={busy}
         onClick={() => setShowOptions(true)}
       >
@@ -21,24 +23,30 @@ export function RerollOptions({ code, busy, spin }: {
       </button>
     );
   }
+  const dessert = buttonState({ pending: busy, idleLabel: "Trocar sobremesa" });
+  const ingredient = buttonState({ pending: busy, idleLabel: "Trocar ingrediente" });
   return (
     <>
       <div className={styles.rerollRow}>
         <button
           type="button"
-          className={styles.reroll}
-          disabled={busy}
+          className={`${styles.reroll} ${actionButtonClass}`}
+          disabled={dessert.disabled}
+          aria-busy={dessert.busy}
           onClick={() => spin("dessert", () => rerollAction(code, { kind: "dessert" }))}
         >
-          Trocar sobremesa
+          {dessert.label}
+          {dessert.busy ? <ButtonSpinner /> : null}
         </button>
         <button
           type="button"
-          className={styles.reroll}
-          disabled={busy}
+          className={`${styles.reroll} ${actionButtonClass}`}
+          disabled={ingredient.disabled}
+          aria-busy={ingredient.busy}
           onClick={() => spin("ingredient", () => rerollAction(code, { kind: "ingredient" }))}
         >
-          Trocar ingrediente
+          {ingredient.label}
+          {ingredient.busy ? <ButtonSpinner /> : null}
         </button>
       </div>
       <p className={styles.note}>

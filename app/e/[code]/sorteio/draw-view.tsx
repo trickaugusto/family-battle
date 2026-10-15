@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
+import { buttonState } from "../../../../lib/ui/button-state";
 import { drawStatus, type DrawKind } from "../../../../lib/ui/draw-view";
 import { drawAction } from "../../../../lib/server/actions/draw";
 import type { MyDraw, PoolNames } from "../../../../lib/server/draw/read";
@@ -56,6 +58,7 @@ export function DrawView({ code, draw, pool }: { code: string; draw: MyDraw; poo
   const drawLabel = status.needsBothDraw
     ? "Sortear sobremesa e ingrediente"
     : "Sortear o que falta";
+  const drawButton = buttonState({ pending: busy, idleLabel: drawLabel });
   const recipe = draw.dessert?.recipeUrl ?? draw.dessert?.recipeText ?? null;
   return (
     <>
@@ -80,8 +83,15 @@ export function DrawView({ code, draw, pool }: { code: string; draw: MyDraw; poo
       ) : null}
       <div className={styles.stack}>
         {status.canDraw.length > 0 ? (
-          <button type="button" className={styles.primary} disabled={busy} onClick={drawAll}>
-            {drawLabel}
+          <button
+            type="button"
+            className={`${styles.primary} ${actionButtonClass}`}
+            disabled={drawButton.disabled}
+            aria-busy={drawButton.busy}
+            onClick={drawAll}
+          >
+            {drawButton.label}
+            {drawButton.busy ? <ButtonSpinner /> : null}
           </button>
         ) : null}
         {status.canReroll ? <RerollOptions code={code} busy={busy} spin={spin} /> : null}

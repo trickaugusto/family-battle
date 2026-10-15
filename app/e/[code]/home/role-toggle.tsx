@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
+import { buttonState } from "../../../../lib/ui/button-state";
 import { changeRoleAction } from "../../../../lib/server/actions/participants";
 import type { RoleToggle } from "../../../../lib/ui/role-toggle-view";
 import styles from "./home.module.css";
@@ -14,6 +16,8 @@ export function RoleToggleButton({ code, toggle }: { code: string; toggle: RoleT
     return toggle.blockedNote ? <p className={styles.roleNote}>{toggle.blockedNote}</p> : null;
   }
 
+  const state = buttonState({ pending, idleLabel: toggle.label });
+
   function change(): void {
     setError(null);
     startTransition(async () => {
@@ -24,8 +28,15 @@ export function RoleToggleButton({ code, toggle }: { code: string; toggle: RoleT
 
   return (
     <div className={styles.roleBlock}>
-      <button type="button" className={styles.roleButton} disabled={pending} onClick={change}>
-        {toggle.label}
+      <button
+        type="button"
+        className={`${styles.roleButton} ${actionButtonClass}`}
+        disabled={state.disabled}
+        aria-busy={state.busy}
+        onClick={change}
+      >
+        {state.label}
+        {state.busy ? <ButtonSpinner /> : null}
       </button>
       {error ? <p className={styles.roleNote}>{error}</p> : null}
     </div>
