@@ -91,6 +91,36 @@ export function homeCta(phase: Phase): HomeCta | null {
   }
 }
 
+export interface DishRatingScores {
+  tasty: number;
+  looks: number;
+  creative: number;
+  faithful: number;
+  ingredientGuess: number;
+}
+
+/** Uma nota completa exige as 4 perguntas e o palpite preenchidos (>0). */
+export function isDishRatingComplete(r: DishRatingScores): boolean {
+  return r.tasty > 0 && r.looks > 0 && r.creative > 0 && r.faithful > 0 && r.ingredientGuess > 0;
+}
+
+/**
+ * Questionário da degustação enviado: há pratos pra avaliar e todos têm uma
+ * nota gravada e completa. Espelha a regra `allSaved` da degustacao-view, agora
+ * pura e reutilizável pela home.
+ */
+export function tastingDone(
+  dishes: { dishId: string }[],
+  ratings: (DishRatingScores & { dishId: string })[],
+): boolean {
+  if (dishes.length === 0) return false;
+  const byDish = new Map(ratings.map((r) => [r.dishId, r]));
+  return dishes.every((d) => {
+    const r = byDish.get(d.dishId);
+    return r !== undefined && isDishRatingComplete(r);
+  });
+}
+
 /** Os 8 passos "O DIA" do canvas. */
 export const TIMELINE = [
   "Sorteio da sobremesa e do ingrediente",

@@ -18,6 +18,15 @@ export function displayOdd(input: DisplayOddInput): number {
   return quoteOdd({ ...input, stake: 0 }).oddBp;
 }
 
+/**
+ * Feedback preventivo no cliente: só deixa travar a aposta se o saldo é
+ * conhecido e cobre o stake. O servidor segue sendo a autoridade (a server
+ * action revalida saldo/odds); isto só evita a tentativa que falharia.
+ */
+export function canPlaceBet({ stake, balance }: { stake: number; balance: number | null }): boolean {
+  return balance !== null && stake <= balance;
+}
+
 export interface CourageBanner {
   pct: 10 | 20 | 30;
   dropsInMs: number;

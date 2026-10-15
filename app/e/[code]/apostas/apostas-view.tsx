@@ -4,28 +4,14 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { quoteOdd } from "../../../../lib/game/odds";
-import { courageBanner, displayOdd, formatOdd } from "../../../../lib/ui/odds-view";
+import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../../../lib/ui/odds-view";
+import { MARKET_LABEL, optionLabel } from "../../../../lib/ui/bet-ticket-view";
 import { placeBetAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useOdds, useWallet } from "../../../../lib/realtime/hooks";
-import type { OddsOption } from "../../../../lib/server/read/odds";
 import styles from "./apostas.module.css";
 
-const MARKET_LABEL: Record<string, { tab: string; desc: string }> = {
-  leader: { tab: "Líder", desc: "1º lugar nas notas" },
-  runner_up: { tab: "Vice", desc: "2º lugar nas notas" },
-  lantern: { tab: "Lanterna", desc: "Último lugar nas notas" },
-  controversial: { tab: "Mais polêmico", desc: "Notas mais divididas, do 3º ao penúltimo" },
-  duel: { tab: "Duelo", desc: "Quem vence a final" },
-  margin: { tab: "Lavada ou apertada", desc: "Apertada = até 2 votos" },
-};
-
 const OPTION_SEED = 10;
-
-function optionLabel(o: OddsOption): string {
-  if (o.key) return o.key === "tight" ? "Apertada" : "Lavada";
-  return o.dishNumber !== null ? `#${o.dishNumber}` : "?";
-}
 
 export function ApostasView({ code }: { code: string }) {
   useEventChannel(code);
@@ -87,6 +73,7 @@ export function ApostasView({ code }: { code: string }) {
       }).oddBp
     : null;
   const maxStake = Math.min(100, wallet.data?.balance ?? 100);
+  const insufficient = !canPlaceBet({ stake, balance: wallet.data?.balance ?? null });
 
   const submit = (): void => {
     if (!selectedOption || slipOddBp === null) return;
@@ -195,10 +182,19 @@ export function ApostasView({ code }: { code: string }) {
               +
             </button>
           </div>
-          <button type="button" className={styles.cta} disabled={pending || !selectedOption} onClick={submit}>
-            {selectedOption && slipOddBp !== null
-              ? `Travar aposta · paga ${Math.floor((stake * slipOddBp) / 10_000)}`
-              : "Toque numa opção"}
+          <button
+            type="button"
+            className={styles.cta}
+            disabled={pending || !selectedOption || insufficient}
+            onClick={submit}
+          >
+            {!selectedOption
+              ? "Toque numa opção"
+              : insufficient
+                ? "Saldo insuficiente"
+                : slipOddBp !== null
+                  ? `Travar aposta · paga ${Math.floor((stake * slipOddBp) / 10_000)}`
+                  : "Toque numa opção"}
           </button>
         </div>
       )}

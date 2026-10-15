@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { homeCta, nowCard, roleLabel, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
+import { homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
 
 describe("roleLabel", () => {
   it("should label roles without gender", () => {
@@ -50,6 +50,35 @@ describe("homeCta", () => {
   it("should give no CTA in a reveal phase", () => {
     expect(homeCta("qualif_revealed")).toBeNull();
     expect(homeCta("grand_reveal")).toBeNull();
+  });
+});
+
+describe("tastingDone", () => {
+  const complete = { tasty: 4, looks: 3, creative: 5, faithful: 2, ingredientGuess: 1 };
+
+  it("should be false when there are no dishes to rate", () => {
+    expect(tastingDone([], [])).toBe(false);
+  });
+
+  it("should be false when some dish has no saved rating", () => {
+    const dishes = [{ dishId: "a" }, { dishId: "b" }];
+    const ratings = [{ dishId: "a", ...complete }];
+    expect(tastingDone(dishes, ratings)).toBe(false);
+  });
+
+  it("should be false when a saved rating has a zero score", () => {
+    const dishes = [{ dishId: "a" }];
+    const ratings = [{ dishId: "a", ...complete, guess: undefined, ingredientGuess: 0 }];
+    expect(tastingDone(dishes, ratings)).toBe(false);
+  });
+
+  it("should be true when every dish has a complete saved rating", () => {
+    const dishes = [{ dishId: "a" }, { dishId: "b" }];
+    const ratings = [
+      { dishId: "a", ...complete },
+      { dishId: "b", ...complete },
+    ];
+    expect(tastingDone(dishes, ratings)).toBe(true);
   });
 });
 
