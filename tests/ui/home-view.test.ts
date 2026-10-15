@@ -19,6 +19,13 @@ describe("nowCard", () => {
 
   it("should show the draw card at draw_open", () => {
     expect(nowCard("draw_open").title).toBe("Sorteio aberto");
+    expect(nowCard("draw_open").sub).toContain("re-roll");
+  });
+
+  it("should drop the 'sorteie' call once the cook already drew both", () => {
+    const card = nowCard("draw_open", true);
+    expect(card.title).toBe("Sorteio feito");
+    expect(card.sub).not.toContain("re-roll");
   });
 
   it("should show the day-phase cards", () => {

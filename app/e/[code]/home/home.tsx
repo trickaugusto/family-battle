@@ -4,6 +4,9 @@ import type { Phase, Role } from "../../../../lib/game/types";
 import { homeCta, nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
 import { roleToggle } from "../../../../lib/ui/role-toggle-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
+import { getAuthUid } from "../../../../lib/server/session";
+import { loadMyDraw } from "../../../../lib/server/draw/read";
+import { DrawReveal } from "./draw-reveal";
 import { RoleToggleButton } from "./role-toggle";
 import { SwitchPersonButton } from "./switch-person-button";
 import styles from "./home.module.css";
@@ -45,15 +48,22 @@ export async function Home({
   ).data?.[0] as WalletRow | undefined;
   const balance = wallet ? String(wallet.balance) : "—";
 
-  const card = nowCard(phase as Phase);
   const current = timelineIndex(phase as Phase);
   const paid = participant?.paid ?? false;
   const payment = paymentNote(role, paid);
   const toggle = roleToggle({ phase: phase as Phase, role, paid });
   const needsPayment = role === "cook" && !paid;
-  const canDraw = role === "cook" && phase === "draw_open";
   // Admin acompanha pelo painel; participante tem a ação do dia.
   const cta = role === "admin" ? null : homeCta(phase as Phase);
+
+  // Estado do sorteio do cozinheiro, resolvido antes do card "AGORA" pra o
+  // texto não pedir pra sortear depois de já ter sorteado.
+  const isCook = role === "cook" && phase === "draw_open";
+  const authUid = isCook ? await getAuthUid(client) : null;
+  const myDraw = authUid ? await loadMyDraw(authUid) : null;
+  const drawComplete = myDraw?.dessert != null && myDraw?.ingredient != null;
+
+  const card = nowCard(phase as Phase, drawComplete);
 
   return (
     <main className={styles.screen}>
@@ -85,11 +95,18 @@ export async function Home({
         ) : null}
       </section>
 
-      {canDraw ? (
+      {isCook && drawComplete && myDraw ? (
+        <DrawReveal
+          code={code}
+          dessert={myDraw.dessert?.name ?? ""}
+          ingredient={myDraw.ingredient?.name ?? ""}
+          rerollUsed={myDraw.rerollUsed}
+        />
+      ) : isCook ? (
         <section className={styles.actionCard}>
           <p className={styles.actionTitle}>Sorteio</p>
           <Link href={`/e/${code}/sorteio`} className={styles.payLink}>
-            Sortear sobremesa e ingrediente
+            {myDraw?.dessert || myDraw?.ingredient ? "Continuar o sorteio" : "Sortear sobremesa e ingrediente"}
           </Link>
         </section>
       ) : null}

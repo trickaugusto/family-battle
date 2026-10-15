@@ -13,8 +13,12 @@ export interface NowCard {
   tone: "lime" | "light";
 }
 
-/** Card "AGORA" do início, por fase. Textos novos em setup e no fallback. */
-export function nowCard(phase: Phase): NowCard {
+/**
+ * Card "AGORA" do início, por fase. `drawDone` só vale pro cozinheiro em
+ * `draw_open`: quando ele já sorteou os dois, o texto para de pedir pra
+ * sortear (default false, pra não afetar quem não é cozinheiro).
+ */
+export function nowCard(phase: Phase, drawDone = false): NowCard {
   if (phase === "setup") {
     return {
       title: "Aguardando o sorteio",
@@ -23,6 +27,13 @@ export function nowCard(phase: Phase): NowCard {
     };
   }
   if (phase === "draw_open") {
+    if (drawDone) {
+      return {
+        title: "Sorteio feito",
+        sub: "Guarde segredo até a degustação. É só esperar o organizador fechar o sorteio.",
+        tone: "light",
+      };
+    }
     return {
       title: "Sorteio aberto",
       sub: "Sorteie sua sobremesa em segredo. Você tem 1 re-roll.",
