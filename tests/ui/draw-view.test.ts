@@ -9,6 +9,22 @@ describe("drawStatus", () => {
     expect(s.done).toBe(false);
   });
 
+  it("should report needsBothDraw when nothing is drawn yet", () => {
+    const s = drawStatus({ hasDessert: false, hasIngredient: false, rerollUsed: false });
+    expect(s.needsBothDraw).toBe(true);
+  });
+
+  it("should not report needsBothDraw once both kinds are drawn", () => {
+    const s = drawStatus({ hasDessert: true, hasIngredient: true, rerollUsed: false });
+    expect(s.needsBothDraw).toBe(false);
+  });
+
+  it("should not report needsBothDraw when only one kind is drawn and still list the missing kind", () => {
+    const s = drawStatus({ hasDessert: true, hasIngredient: false, rerollUsed: false });
+    expect(s.needsBothDraw).toBe(false);
+    expect(s.canDraw).toEqual(["ingredient"]);
+  });
+
   it("should allow a reroll once both are drawn and the reroll is unused", () => {
     const s = drawStatus({ hasDessert: true, hasIngredient: true, rerollUsed: false });
     expect(s.canDraw).toEqual([]);

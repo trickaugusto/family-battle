@@ -2,6 +2,7 @@ export type DrawKind = "dessert" | "ingredient";
 
 export interface DrawStatus {
   canDraw: DrawKind[];
+  needsBothDraw: boolean;
   canReroll: boolean;
   done: boolean;
 }
@@ -21,6 +22,7 @@ export function drawStatus(input: {
   if (!input.hasIngredient) canDraw.push("ingredient");
 
   const bothDrawn = input.hasDessert && input.hasIngredient;
+  const needsBothDraw = !input.hasDessert && !input.hasIngredient;
   const canReroll = bothDrawn && !input.rerollUsed;
-  return { canDraw, canReroll, done: bothDrawn && input.rerollUsed };
+  return { canDraw, needsBothDraw, canReroll, done: bothDrawn && input.rerollUsed };
 }
