@@ -16,9 +16,18 @@ export interface NowCard {
 /**
  * Card "AGORA" do início, por fase. `drawDone` só vale pro cozinheiro em
  * `draw_open`: quando ele já sorteou os dois, o texto para de pedir pra
- * sortear (default false, pra não afetar quem não é cozinheiro).
+ * sortear (default false, pra não afetar quem não é cozinheiro). `isFinalist`
+ * troca o card das fases da final: o finalista não vota nem aposta, então vê
+ * um estado "você está na final" em vez do call genérico (default false).
  */
-export function nowCard(phase: Phase, drawDone = false): NowCard {
+export function nowCard(phase: Phase, drawDone = false, isFinalist = false): NowCard {
+  if (isFinalist && (phase === "final_voting" || phase === "final_betting")) {
+    return {
+      title: "Você está na final",
+      sub: "Finalistas não votam nem apostam na final — relaxa e deixa com a família.",
+      tone: "lime",
+    };
+  }
   if (phase === "setup") {
     return {
       title: "Aguardando o sorteio",
@@ -76,8 +85,15 @@ export interface HomeCta {
   href: string;
 }
 
-/** Ação principal da home por fase do dia (null nas revelações: olha a TV). */
-export function homeCta(phase: Phase): HomeCta | null {
+/**
+ * Ação principal da home por fase do dia (null nas revelações: olha a TV).
+ * O finalista não tem CTA de espectador nas fases da final — ele não vota nem
+ * aposta (default false mantém o comportamento de todos os outros).
+ */
+export function homeCta(phase: Phase, isFinalist = false): HomeCta | null {
+  if (isFinalist && (phase === "final_voting" || phase === "final_betting")) {
+    return null;
+  }
   switch (phase) {
     case "tasting":
       return { label: "Responder", href: "degustacao" };

@@ -1,4 +1,5 @@
-import { BP, courageBonusPct, quoteOdd } from "../game/odds";
+import { BP, COURAGE_CUTOFFS_MS, courageBonusPct, quoteOdd } from "../game/odds";
+import type { Stage } from "../game/types";
 
 /** Pontos-base → "2,61x" (2 casas, vírgula). */
 export function formatOdd(oddBp: number): string {
@@ -11,6 +12,8 @@ export interface DisplayOddInput {
   slots: number;
   elapsedMs: number;
   boosted: boolean;
+  /** Fase da aposta; a final comprime a janela do bônus de coragem. */
+  stage?: Stage;
 }
 
 /** Odd exibida na grade: a fórmula pura com `stake = 0` (seção 6.1). */
@@ -32,11 +35,14 @@ export interface CourageBanner {
   dropsInMs: number;
 }
 
-/** Bônus de coragem ativo e quanto falta pra cair de faixa, ou null depois de 3 min. */
-export function courageBanner(elapsedMs: number): CourageBanner | null {
-  const pct = courageBonusPct(elapsedMs);
+/**
+ * Bônus de coragem ativo e quanto falta pra cair de faixa, ou null depois da
+ * última faixa. A final usa cortes mais curtos (metade da classificatória).
+ */
+export function courageBanner(elapsedMs: number, stage: Stage = "qualif"): CourageBanner | null {
+  const pct = courageBonusPct(elapsedMs, stage);
   if (pct === 0) return null;
-  // Faixas: [0,60s)=30, [60,120s)=20, [120,180s)=10.
-  const boundaryMs = pct === 30 ? 60_000 : pct === 20 ? 120_000 : 180_000;
+  const [first, second, third] = COURAGE_CUTOFFS_MS[stage];
+  const boundaryMs = pct === 30 ? first : pct === 20 ? second : third;
   return { pct, dropsInMs: boundaryMs - elapsedMs };
 }

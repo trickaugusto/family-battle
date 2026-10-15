@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { quoteOdd } from "../../../../lib/game/odds";
+import type { Stage } from "../../../../lib/game/types";
 import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../../../lib/ui/odds-view";
 import { MARKET_LABEL, optionLabel } from "../../../../lib/ui/bet-ticket-view";
 import { Skeleton } from "../../../_ui/skeleton";
@@ -28,9 +29,10 @@ export function ApostasView({ code, participantId }: { code: string; participant
 
   const markets = odds.data?.markets ?? [];
   const win = odds.data?.window ?? null;
+  const stage: Stage = win?.stage === "final" ? "final" : "qualif";
   const nowMs = odds.data?.serverNowMs ?? Date.now();
   const elapsedMs = win ? nowMs - win.opensAtMs : 0;
-  const banner = win ? courageBanner(elapsedMs) : null;
+  const banner = win ? courageBanner(elapsedMs, stage) : null;
 
   const current = markets.find((m) => m.kind === activeMarket) ?? markets[0] ?? null;
   const myBetMarketIds = new Set((me.data?.bets ?? []).map((b) => b.marketId));
@@ -39,7 +41,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
 
   // Espera o dado da pessoa atual (odds + meu bilhete + carteira) antes de
   // renderizar, pra que uma troca de pessoa nunca mostre o estado de outra.
-  if (!odds.data || !me.data || !wallet.data) {
+  if (odds.isPending || me.isPending || wallet.isPending) {
     return (
       <main className={styles.screen}>
         <Skeleton variant="line" width="60%" height="20px" />
@@ -81,6 +83,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
         stake,
         elapsedMs,
         boosted: current.options.find((o) => o.optionId === selectedOption)?.boosted ?? false,
+        stage,
       }).oddBp
     : null;
   const maxStake = Math.min(100, wallet.data?.balance ?? 100);
@@ -154,12 +157,12 @@ export function ApostasView({ code, participantId }: { code: string; participant
             type="button"
             disabled={alreadyBet}
             className={`${styles.optCard} ${selectedOption === o.optionId ? styles.optSelected : ""} ${o.boosted ? styles.optBoosted : ""}`}
-            aria-label={`${optionLabel(o)}, odd ${formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted }))}`}
+            aria-label={`${optionLabel(o)}, odd ${formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted, stage }))}`}
             onClick={() => setSelectedOption(o.optionId)}
           >
             <span className={styles.optLabel}>{optionLabel(o)}</span>
             <span className={styles.optOdd}>
-              {formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted }))}
+              {formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted, stage }))}
             </span>
             {o.boosted ? <span className={styles.turbo}>TURBO</span> : null}
           </button>

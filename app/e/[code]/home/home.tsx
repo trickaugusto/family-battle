@@ -58,16 +58,21 @@ export async function Home({
   const payment = paymentNote(role, paid);
   const toggle = roleToggle({ phase: phase as Phase, role, paid });
   const needsPayment = role === "cook" && !paid;
-  // Admin acompanha pelo painel; participante tem a ação do dia.
-  const cta = role === "admin" ? null : homeCta(phase as Phase);
 
   const phaseValue = phase as Phase;
   const isCook = role === "cook" && phaseValue === "draw_open";
   // Fases em que faz sentido ler estado extra do participante (não-admin).
   const isTastingPhase = phaseValue === "tasting";
-  const bettingPhases: Phase[] = ["qualif_betting", "qualif_revealed", "final_betting", "grand_reveal"];
-  const isBettingPhase = bettingPhases.includes(phaseValue);
-  const needsAuth = role !== "admin" && (isCook || isTastingPhase || isBettingPhase);
+  // Fases que leem o estado da pessoa (bilhete e/ou condição de finalista).
+  const needsMePhases: Phase[] = [
+    "qualif_betting",
+    "qualif_revealed",
+    "final_voting",
+    "final_betting",
+    "grand_reveal",
+  ];
+  const isMePhase = needsMePhases.includes(phaseValue);
+  const needsAuth = role !== "admin" && (isCook || isTastingPhase || isMePhase);
   const authUid = needsAuth ? await getAuthUid(client) : null;
 
   // Estado do sorteio do cozinheiro, resolvido antes do card "AGORA" pra o
@@ -79,12 +84,16 @@ export async function Home({
   const tasting = isTastingPhase && authUid ? await readTasting(client, code, authUid) : null;
   const ratingDone = tasting ? tastingDone(tasting.dishes, tasting.myRatings) : false;
 
-  // Bilhete das apostas travadas, pra quem já apostou (somente leitura).
-  const me = isBettingPhase && authUid ? await readMe(client, code, authUid) : null;
-  const odds = isBettingPhase && authUid ? await readOdds(client, code) : null;
+  // Estado da pessoa (bilhete travado + condição de finalista) e, só nas fases
+  // com mercado, as odds pra montar o bilhete somente-leitura.
+  const me = isMePhase && authUid ? await readMe(client, code, authUid) : null;
+  const odds = isMePhase && authUid ? await readOdds(client, code) : null;
   const ticket = me && odds ? buildBetTicket(me.bets, odds.markets) : [];
+  const isFinalist = me?.isFinalist ?? false;
 
-  const card = nowCard(phaseValue, drawComplete);
+  // Admin acompanha pelo painel; participante tem a ação do dia.
+  const cta = role === "admin" ? null : homeCta(phaseValue, isFinalist);
+  const card = nowCard(phaseValue, drawComplete, isFinalist);
   // Esconde o CTA "Responder" quando o participante já avaliou tudo.
   const showCta = cta !== null && !(isTastingPhase && ratingDone);
 

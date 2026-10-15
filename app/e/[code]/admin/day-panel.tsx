@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import type { Phase } from "../../../../lib/game/types";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
 import { revealView } from "../../../../lib/ui/reveal-view";
+import { Skeleton } from "../../../_ui/skeleton";
 import {
   advancePhaseAction,
   advanceRevealAction,
@@ -45,6 +46,11 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
 
   const step = dayStep(phase);
   const showReveals = isRevealPhase(phase);
+  // Segura só o bloco de revelação até o dado chegar: enquanto `reveal.data`
+  // não existe, não pintamos o passo provisório (`revStep ?? 0`), que faria
+  // aparecer um botão "Mostrar" indevido — e um clique precoce avançaria a
+  // revelação de verdade no banco. O CTA de fase (vem do prop `phase`) fica.
+  const revealLoading = reveal.isPending;
   const revStep = reveal.data?.revealStep ?? 0;
   const rv = revealView(phase, revStep);
 
@@ -90,7 +96,9 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </div>
       ) : null}
 
-      {showReveals && rv ? (
+      {showReveals && revealLoading ? <Skeleton variant="card" /> : null}
+
+      {showReveals && !revealLoading && rv ? (
         <div className={styles.revealChips}>
           {rv.steps.map((label, i) => (
             <span key={label} className={`${styles.revealChip} ${i <= revStep ? styles.revealChipDone : ""}`}>
@@ -110,7 +118,7 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </ul>
       ) : null}
 
-      {showReveals && rv && !rv.isLast ? (
+      {showReveals && !revealLoading && rv && !rv.isLast ? (
         <button type="button" className={styles.cta} disabled={pending} onClick={nextReveal}>
           Mostrar: {rv.steps[revStep + 1]}
         </button>
@@ -145,6 +153,11 @@ function CheckinList({ code, identity }: { code: string; identity: string }) {
       void checkin.refetch();
     });
   };
+
+  // Segura a lista até o dado chegar, pra não piscar "Nenhum prato"/"0 de N".
+  if (checkin.isPending) {
+    return <Skeleton variant="line" count={3} />;
+  }
 
   if (dishes.length === 0) {
     return <p className={styles.statusLabel}>Nenhum prato cadastrado ainda.</p>;

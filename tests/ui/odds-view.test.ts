@@ -21,6 +21,13 @@ describe("displayOdd", () => {
     const early = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
     expect(early).toBeGreaterThan(plain);
   });
+
+  it("should apply the shorter final bonus window", () => {
+    // At 40s the qualif still gives +30% (<60s) but the final already dropped to +20% (30s cutoff).
+    const qualif = displayOdd({ marketTotal: 40, optionTotal: 10, slots: 1, elapsedMs: 40_000, boosted: false });
+    const final = displayOdd({ marketTotal: 40, optionTotal: 10, slots: 1, elapsedMs: 40_000, boosted: false, stage: "final" });
+    expect(final).toBeLessThan(qualif);
+  });
 });
 
 describe("canPlaceBet", () => {
@@ -51,5 +58,17 @@ describe("courageBanner", () => {
 
   it("should be null after the third minute", () => {
     expect(courageBanner(200_000)).toBeNull();
+  });
+
+  it("should keep the qualif window by default", () => {
+    expect(courageBanner(10_000)!.dropsInMs).toBe(50_000);
+  });
+
+  it("should compress the courage banner window in the final", () => {
+    expect(courageBanner(10_000, "final")!.pct).toBe(30);
+    expect(courageBanner(10_000, "final")!.dropsInMs).toBe(20_000); // cutoff at 30_000ms
+    expect(courageBanner(40_000, "final")!.pct).toBe(20);
+    expect(courageBanner(40_000, "final")!.dropsInMs).toBe(20_000); // cutoff at 60_000ms
+    expect(courageBanner(95_000, "final")).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ export function CarteiraView({ code, participantId }: { code: string; participan
 
   // Sem dado da pessoa atual (primeira carga ou troca de pessoa): skeleton do
   // saldo e das linhas, nunca o saldo de outra pessoa.
-  if (!wallet.data) {
+  if (wallet.isPending) {
     return (
       <main className={styles.screen}>
         <header className={styles.header}>
