@@ -70,6 +70,7 @@
 
 .primary {
   min-height: 58px;
+  padding: 0 20px;
   border: none;
   border-radius: 16px;
   background: var(--accent);
@@ -81,6 +82,22 @@
 
 .primary:disabled {
   background: var(--disabled);
+  color: var(--muted);
+}
+
+.rerollTrigger {
+  min-height: 58px;
+  padding: 0 20px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.rerollTrigger:disabled {
   color: var(--muted);
 }
 
