@@ -8,8 +8,8 @@ import styles from "./home.module.css";
 
 /**
  * Bilhete das apostas na home, somente leitura e escondido por padrão (espelho
- * do DrawReveal). Mostra mercado, opção, stake e a odd travada; pra trocar ou
- * cancelar, a pessoa vai à tela de apostas. Nenhuma escrita acontece aqui.
+ * do DrawReveal). Mostra mercado, opção, stake e a odd travada; o detalhe fica
+ * na tela de apostas. Não dá pra trocar nem cancelar — nenhuma escrita aqui.
  */
 export function BetTicket({ code, rows }: { code: string; rows: BetTicketRow[] }) {
   const [shown, setShown] = useState(false);
@@ -36,7 +36,7 @@ export function BetTicket({ code, rows }: { code: string; rows: BetTicketRow[] }
             </div>
           ))}
           <Link href={`/e/${code}/apostas`} className={styles.payLink}>
-            Trocar ou cancelar em Apostas
+            Ver minhas apostas
           </Link>
         </div>
       ) : (

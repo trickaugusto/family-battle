@@ -37,6 +37,22 @@ describe("nowCard", () => {
   it("should still fall back for phases without a day action (reveals)", () => {
     expect(nowCard("qualif_revealed").title).toBe("Evento em andamento");
   });
+
+  it("should show 'você está na final' for a finalist in final_voting", () => {
+    const card = nowCard("final_voting", false, true);
+    expect(card.title).toBe("Você está na final");
+    expect(card.sub).not.toContain("Vote");
+  });
+
+  it("should show 'você está na final' for a finalist in final_betting", () => {
+    const card = nowCard("final_betting", false, true);
+    expect(card.title).toBe("Você está na final");
+    expect(card.sub).not.toContain("Aposte");
+  });
+
+  it("should keep the generic final card for a non-finalist", () => {
+    expect(nowCard("final_voting").title).toBe("A final começou");
+  });
 });
 
 describe("homeCta", () => {
@@ -50,6 +66,12 @@ describe("homeCta", () => {
   it("should give no CTA in a reveal phase", () => {
     expect(homeCta("qualif_revealed")).toBeNull();
     expect(homeCta("grand_reveal")).toBeNull();
+  });
+
+  it("should give no spectator CTA to a finalist in the final phases", () => {
+    expect(homeCta("final_voting", true)).toBeNull();
+    expect(homeCta("final_betting", true)).toBeNull();
+    expect(homeCta("final_voting")).toEqual({ label: "Ir pra final", href: "final" });
   });
 });
 

@@ -175,6 +175,7 @@ export function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
         stake: input.stake,
         elapsedMs: input.nowMs - opt.opensAtMs,
         boosted,
+        stage: opt.stage,
       });
 
       if (needsReconfirm(quote.oddBp, input.expectedOddBp)) {

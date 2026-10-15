@@ -25,7 +25,7 @@ export function FinalView({ code, participantId }: { code: string; participantId
 
   // Espera reveal + meu estado (voto/finalista) da pessoa atual antes de
   // renderizar, pra uma troca de pessoa nunca mostrar o voto de outra.
-  if (!reveal.data || !me.data) {
+  if (reveal.isPending || me.isPending) {
     return (
       <main className={styles.screen}>
         <Skeleton variant="line" width="50%" height="20px" />

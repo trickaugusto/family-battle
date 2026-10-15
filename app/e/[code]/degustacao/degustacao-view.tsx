@@ -51,7 +51,7 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
 
   // Enquanto não há dado da pessoa atual (primeira carga ou troca de pessoa),
   // mostra skeleton — nunca o cache de outra pessoa.
-  if (!tasting.data) {
+  if (tasting.isPending) {
     return (
       <main className={styles.screen}>
         <Skeleton variant="line" width="55%" height="20px" />
