@@ -1,12 +1,17 @@
 import Link from "next/link";
 
 import type { Phase, Role } from "../../../../lib/game/types";
-import { homeCta, nowCard, roleLabel, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
+import { homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
 import { roleToggle } from "../../../../lib/ui/role-toggle-view";
+import { buildBetTicket } from "../../../../lib/ui/bet-ticket-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../../lib/server/session";
 import { loadMyDraw } from "../../../../lib/server/draw/read";
+import { readTasting } from "../../../../lib/server/read/tasting";
+import { readMe } from "../../../../lib/server/read/me";
+import { readOdds } from "../../../../lib/server/read/odds";
 import { DrawReveal } from "./draw-reveal";
+import { BetTicket } from "./bet-ticket";
 import { RoleToggleButton } from "./role-toggle";
 import { SwitchPersonButton } from "./switch-person-button";
 import styles from "./home.module.css";
@@ -56,14 +61,32 @@ export async function Home({
   // Admin acompanha pelo painel; participante tem a ação do dia.
   const cta = role === "admin" ? null : homeCta(phase as Phase);
 
+  const phaseValue = phase as Phase;
+  const isCook = role === "cook" && phaseValue === "draw_open";
+  // Fases em que faz sentido ler estado extra do participante (não-admin).
+  const isTastingPhase = phaseValue === "tasting";
+  const bettingPhases: Phase[] = ["qualif_betting", "qualif_revealed", "final_betting", "grand_reveal"];
+  const isBettingPhase = bettingPhases.includes(phaseValue);
+  const needsAuth = role !== "admin" && (isCook || isTastingPhase || isBettingPhase);
+  const authUid = needsAuth ? await getAuthUid(client) : null;
+
   // Estado do sorteio do cozinheiro, resolvido antes do card "AGORA" pra o
   // texto não pedir pra sortear depois de já ter sorteado.
-  const isCook = role === "cook" && phase === "draw_open";
-  const authUid = isCook ? await getAuthUid(client) : null;
-  const myDraw = authUid ? await loadMyDraw(authUid) : null;
+  const myDraw = isCook && authUid ? await loadMyDraw(authUid) : null;
   const drawComplete = myDraw?.dessert != null && myDraw?.ingredient != null;
 
-  const card = nowCard(phase as Phase, drawComplete);
+  // Degustação: já enviou todas as notas? (fonte de verdade no servidor).
+  const tasting = isTastingPhase && authUid ? await readTasting(client, code, authUid) : null;
+  const ratingDone = tasting ? tastingDone(tasting.dishes, tasting.myRatings) : false;
+
+  // Bilhete das apostas travadas, pra quem já apostou (somente leitura).
+  const me = isBettingPhase && authUid ? await readMe(client, code, authUid) : null;
+  const odds = isBettingPhase && authUid ? await readOdds(client, code) : null;
+  const ticket = me && odds ? buildBetTicket(me.bets, odds.markets) : [];
+
+  const card = nowCard(phaseValue, drawComplete);
+  // Esconde o CTA "Responder" quando o participante já avaliou tudo.
+  const showCta = cta !== null && !(isTastingPhase && ratingDone);
 
   return (
     <main className={styles.screen}>
@@ -88,12 +111,23 @@ export async function Home({
         <span className={styles.nowKicker}>AGORA</span>
         <h2 className={styles.nowTitle}>{card.title}</h2>
         <p className={styles.nowSub}>{card.sub}</p>
-        {cta ? (
+        {showCta && cta ? (
           <Link href={`/e/${code}/${cta.href}`} className={styles.nowCta}>
             {cta.label}
           </Link>
         ) : null}
       </section>
+
+      {isTastingPhase && ratingDone ? (
+        <section className={styles.actionCard}>
+          <p className={styles.actionTitle}>Notas enviadas</p>
+          <p className={styles.actionDone}>
+            Você já avaliou todos os pratos. Agora é esperar abrir as apostas.
+          </p>
+        </section>
+      ) : null}
+
+      {ticket.length > 0 ? <BetTicket code={code} rows={ticket} /> : null}
 
       {isCook && drawComplete && myDraw ? (
         <DrawReveal

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courageBanner, displayOdd, formatOdd } from "../../lib/ui/odds-view";
+import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../lib/ui/odds-view";
 
 describe("formatOdd", () => {
   it("should format basis points as a comma odd with an x suffix", () => {
@@ -20,6 +20,24 @@ describe("displayOdd", () => {
     const plain = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
     const early = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
     expect(early).toBeGreaterThan(plain);
+  });
+});
+
+describe("canPlaceBet", () => {
+  it("should allow a stake within the balance", () => {
+    expect(canPlaceBet({ stake: 10, balance: 50 })).toBe(true);
+  });
+
+  it("should allow a stake equal to the balance", () => {
+    expect(canPlaceBet({ stake: 50, balance: 50 })).toBe(true);
+  });
+
+  it("should block a stake above the balance", () => {
+    expect(canPlaceBet({ stake: 60, balance: 50 })).toBe(false);
+  });
+
+  it("should block when the balance is unknown", () => {
+    expect(canPlaceBet({ stake: 10, balance: null })).toBe(false);
   });
 });
 
