@@ -8,17 +8,18 @@
 # Pra só reabrir o server sem mexer em dados: npm run dev
 # Pra repovoar sem resetar o banco:            npm run seed
 #
+# O evento, o admin e os convidados vêm do supabase/seed.sql (aplicado pelo
+# db:reset). Aqui só gravamos o PIN e populamos os pools.
+#
 # Defaults (sobrescreva por env):
-#   MOCK_CODE=NTAU  ADMIN_PIN=135790  MOCK_FAMILY="Teste"  MOCK_EVENT="Natal 2026"  MOCK_ADMIN="Patrick"
+#   MOCK_CODE=NTAU  ADMIN_PIN=135790  (admin "Patrick" vem do seed.sql)
 #
 # Precisa do Docker/Supabase local no ar.
 set -euo pipefail
 
 CODE="${MOCK_CODE:-NTAU}"
 PIN="${ADMIN_PIN:-135790}"
-FAMILY="${MOCK_FAMILY:-Teste}"
-EVENT="${MOCK_EVENT:-Natal 2026}"
-ADMIN="${MOCK_ADMIN:-Patrick}"
+ADMIN="Patrick"
 
 FRESH=0
 for a in "$@"; do [ "$a" = "--fresh" ] && FRESH=1; done
@@ -42,8 +43,8 @@ if [ "$FRESH" = "1" ] || ! event_exists; then
     sleep 5
     npm run db:reset
   fi
-  echo "▸ Criando o evento ${CODE} (admin: ${ADMIN})…"
-  npm run event:create -- --family "${FAMILY}" --event "${EVENT}" --code "${CODE}" --admin "${ADMIN}" > /dev/null
+  # O `db:reset` já aplica o supabase/seed.sql, que cria o evento ${CODE} com o
+  # admin e os convidados de teste. Não recriar aqui (seria duplicate key).
   echo "▸ Gravando o PIN do admin…"
   ADMIN_PIN="${PIN}" npm run admin:pin -- --event "${CODE}" < /dev/null
   echo "▸ Populando sobremesas e ingredientes de teste…"
