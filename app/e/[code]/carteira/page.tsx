@@ -25,5 +25,5 @@ export default async function CarteiraPage({ params }: { params: Promise<{ code:
     : undefined;
   if (!device?.participant_id || device.event_id !== ev.id) redirect(`/e/${ev.code}`);
 
-  return <CarteiraView code={ev.code} />;
+  return <CarteiraView code={ev.code} participantId={device.participant_id} />;
 }

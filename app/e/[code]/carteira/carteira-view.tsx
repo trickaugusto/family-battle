@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { keepEntry, ledgerLabel, type LedgerFilter } from "../../../../lib/ui/ledger-view";
+import { Skeleton } from "../../../_ui/skeleton";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useWallet } from "../../../../lib/realtime/hooks";
 import styles from "./carteira.module.css";
@@ -14,13 +15,30 @@ const FILTERS: { key: LedgerFilter; label: string }[] = [
   { key: "spends", label: "Gastos" },
 ];
 
-export function CarteiraView({ code }: { code: string }) {
+export function CarteiraView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
-  const wallet = useWallet(code);
+  const wallet = useWallet(code, participantId);
   const [filter, setFilter] = useState<LedgerFilter>("all");
 
   const balance = wallet.data?.balance ?? null;
   const ledger = (wallet.data?.ledger ?? []).filter((l) => keepEntry(l.amount, filter));
+
+  // Sem dado da pessoa atual (primeira carga ou troca de pessoa): skeleton do
+  // saldo e das linhas, nunca o saldo de outra pessoa.
+  if (!wallet.data) {
+    return (
+      <main className={styles.screen}>
+        <header className={styles.header}>
+          <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
+            ‹
+          </Link>
+          <span className={styles.kicker}>CARTEIRA · NATAL 2026</span>
+        </header>
+        <Skeleton variant="card" />
+        <Skeleton variant="line" count={3} />
+      </main>
+    );
+  }
 
   return (
     <main className={styles.screen}>

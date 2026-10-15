@@ -41,5 +41,5 @@ export default async function ApostasPage({ params }: { params: Promise<{ code: 
     );
   }
 
-  return <ApostasView code={ev.code} />;
+  return <ApostasView code={ev.code} participantId={device.participant_id} />;
 }

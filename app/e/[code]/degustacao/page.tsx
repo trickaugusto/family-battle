@@ -39,5 +39,5 @@ export default async function DegustacaoPage({ params }: { params: Promise<{ cod
     );
   }
 
-  return <DegustacaoView code={ev.code} />;
+  return <DegustacaoView code={ev.code} participantId={device.participant_id} />;
 }

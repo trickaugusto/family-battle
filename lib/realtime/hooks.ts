@@ -2,6 +2,7 @@
 
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
+import { personKey } from "../ui/person-query-key";
 import type { OddsRead } from "../server/read/odds";
 import type { WalletRead } from "../server/read/wallet";
 import type { VotesRead } from "../server/read/votes";
@@ -20,9 +21,9 @@ async function fetchJson<T>(path: string): Promise<T> {
 }
 
 /** Odds ao vivo. Repolla a cada 3s enquanto a janela está aberta (turbinadas). */
-export function useOdds(code: string): UseQueryResult<OddsRead> {
+export function useOdds(code: string, identity: string): UseQueryResult<OddsRead> {
   return useQuery({
-    queryKey: ["odds", code],
+    queryKey: personKey("odds", code, identity),
     queryFn: () => fetchJson<OddsRead>(`/api/e/${code}/odds`),
     refetchInterval: (query) => {
       const data = query.state.data;
@@ -33,29 +34,44 @@ export function useOdds(code: string): UseQueryResult<OddsRead> {
   });
 }
 
-export function useWallet(code: string): UseQueryResult<WalletRead> {
-  return useQuery({ queryKey: ["wallet", code], queryFn: () => fetchJson<WalletRead>(`/api/e/${code}/wallet`) });
-}
-
-export function useVotes(code: string): UseQueryResult<VotesRead> {
-  return useQuery({ queryKey: ["votes", code], queryFn: () => fetchJson<VotesRead>(`/api/e/${code}/votes`) });
-}
-
-export function useMe(code: string): UseQueryResult<MeRead> {
-  return useQuery({ queryKey: ["me", code], queryFn: () => fetchJson<MeRead>(`/api/e/${code}/me`) });
-}
-
-export function useReveal(code: string): UseQueryResult<RevealRead> {
-  return useQuery({ queryKey: ["reveal", code], queryFn: () => fetchJson<RevealRead>(`/api/e/${code}/reveal`) });
-}
-
-export function useTasting(code: string): UseQueryResult<TastingRead> {
-  return useQuery({ queryKey: ["tasting", code], queryFn: () => fetchJson<TastingRead>(`/api/e/${code}/tasting`) });
-}
-
-export function useCheckinDishes(code: string): UseQueryResult<{ dishes: CheckinDish[] }> {
+export function useWallet(code: string, identity: string): UseQueryResult<WalletRead> {
   return useQuery({
-    queryKey: ["checkin", code],
+    queryKey: personKey("wallet", code, identity),
+    queryFn: () => fetchJson<WalletRead>(`/api/e/${code}/wallet`),
+  });
+}
+
+export function useVotes(code: string, identity: string): UseQueryResult<VotesRead> {
+  return useQuery({
+    queryKey: personKey("votes", code, identity),
+    queryFn: () => fetchJson<VotesRead>(`/api/e/${code}/votes`),
+  });
+}
+
+export function useMe(code: string, identity: string): UseQueryResult<MeRead> {
+  return useQuery({
+    queryKey: personKey("me", code, identity),
+    queryFn: () => fetchJson<MeRead>(`/api/e/${code}/me`),
+  });
+}
+
+export function useReveal(code: string, identity: string): UseQueryResult<RevealRead> {
+  return useQuery({
+    queryKey: personKey("reveal", code, identity),
+    queryFn: () => fetchJson<RevealRead>(`/api/e/${code}/reveal`),
+  });
+}
+
+export function useTasting(code: string, identity: string): UseQueryResult<TastingRead> {
+  return useQuery({
+    queryKey: personKey("tasting", code, identity),
+    queryFn: () => fetchJson<TastingRead>(`/api/e/${code}/tasting`),
+  });
+}
+
+export function useCheckinDishes(code: string, identity: string): UseQueryResult<{ dishes: CheckinDish[] }> {
+  return useQuery({
+    queryKey: personKey("checkin", code, identity),
     queryFn: () => fetchJson<{ dishes: CheckinDish[] }>(`/api/e/${code}/checkin`),
   });
 }

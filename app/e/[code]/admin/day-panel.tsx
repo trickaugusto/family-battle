@@ -16,9 +16,9 @@ import { useCheckinDishes, useOdds, useReveal, useVotes } from "../../../../lib/
 import styles from "./admin.module.css";
 
 /** Status/métrica da fase atual, lido ao vivo. */
-function useStatus(code: string, phase: Phase): { label: string; metric: string } | null {
-  const votes = useVotes(code);
-  const odds = useOdds(code);
+function useStatus(code: string, identity: string, phase: Phase): { label: string; metric: string } | null {
+  const votes = useVotes(code, identity);
+  const odds = useOdds(code, identity);
   if (phase === "tasting") {
     return { label: "Responderam o questionário", metric: `${votes.data?.voted ?? 0} de ${votes.data?.total ?? 0}` };
   }
@@ -35,10 +35,10 @@ function useStatus(code: string, phase: Phase): { label: string; metric: string 
   return null;
 }
 
-export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
+export function DayPanel({ code, phase, identity }: { code: string; phase: Phase; identity: string }) {
   useEventChannel(code);
-  const reveal = useReveal(code);
-  const status = useStatus(code, phase);
+  const reveal = useReveal(code, identity);
+  const status = useStatus(code, identity, phase);
   const [pending, startTransition] = useTransition();
   const [blocking, setBlocking] = useState<string[]>([]);
   const [confirmable, setConfirmable] = useState(false);
@@ -81,7 +81,7 @@ export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
     <section className={styles.stepCard}>
       <span className={styles.chip}>{step?.chip ?? "GRANDE REVELAÇÃO"}</span>
 
-      {phase === "checkin" ? <CheckinList code={code} /> : null}
+      {phase === "checkin" ? <CheckinList code={code} identity={identity} /> : null}
 
       {status ? (
         <div className={styles.statusRow}>
@@ -134,8 +134,8 @@ export function DayPanel({ code, phase }: { code: string; phase: Phase }) {
 }
 
 /** Lista de pratos do check-in: o organizador confirma ou marca ausente. */
-function CheckinList({ code }: { code: string }) {
-  const checkin = useCheckinDishes(code);
+function CheckinList({ code, identity }: { code: string; identity: string }) {
+  const checkin = useCheckinDishes(code, identity);
   const [pending, startTransition] = useTransition();
   const dishes = checkin.data?.dishes ?? [];
 
