@@ -109,3 +109,52 @@
 .rerollRow > button {
   flex: 1;
 }
+
+/* Suspense do sorteio: a roleta pisca os nomes do pool antes de revelar. */
+.rolling {
+  border-color: var(--accent);
+  background: var(--pill-success-bg);
+}
+
+.ticker {
+  color: var(--accent);
+  animation: tickerPulse 0.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes tickerPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(1px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+.reveal {
+  animation: revealPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes revealPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker,
+  .reveal {
+    animation: none;
+  }
+}

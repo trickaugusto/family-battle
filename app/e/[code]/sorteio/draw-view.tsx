@@ -1,38 +1,79 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
-import { drawStatus } from "../../../../lib/ui/draw-view";
+import { drawStatus, type DrawKind } from "../../../../lib/ui/draw-view";
 import { drawAction, rerollAction } from "../../../../lib/server/actions/draw";
 import type { MyDraw } from "../../../../lib/server/draw/read";
+import type { PoolNames } from "../../../../lib/server/draw/read";
 import styles from "./sorteio.module.css";
 
-export function DrawView({ code, draw }: { code: string; draw: MyDraw }) {
+/** Duração da "roleta" de suspense antes de revelar o item sorteado. */
+const ROLL_MS = 1600;
+const TICK_MS = 70;
+
+export function DrawView({ code, draw, pool }: { code: string; draw: MyDraw; pool: PoolNames }) {
   const [pending, startTransition] = useTransition();
+  const [rolling, setRolling] = useState<DrawKind | null>(null);
+  const [ticker, setTicker] = useState("");
+  const timers = useRef<{ interval?: ReturnType<typeof setInterval>; stop?: ReturnType<typeof setTimeout> }>({});
+
   const status = drawStatus({
     hasDessert: draw.dessert !== null,
     hasIngredient: draw.ingredient !== null,
     rerollUsed: draw.rerollUsed,
   });
 
-  function run(fn: () => Promise<unknown>): void {
-    startTransition(() => void fn());
+  useEffect(() => {
+    return () => {
+      if (timers.current.interval) clearInterval(timers.current.interval);
+      if (timers.current.stop) clearTimeout(timers.current.stop);
+    };
+  }, []);
+
+  /** Roda a roleta visual e, ao fim, dispara a ação do servidor (que revela o real). */
+  function spin(kind: DrawKind, fn: () => Promise<unknown>): void {
+    const names = kind === "dessert" ? pool.desserts : pool.ingredients;
+    if (names.length === 0) {
+      // Sem nomes pra animar: age direto.
+      startTransition(() => void fn());
+      return;
+    }
+    setRolling(kind);
+    timers.current.interval = setInterval(() => {
+      setTicker(names[Math.floor(Math.random() * names.length)] ?? "");
+    }, TICK_MS);
+    timers.current.stop = setTimeout(() => {
+      if (timers.current.interval) clearInterval(timers.current.interval);
+      setRolling(null);
+      startTransition(() => void fn());
+    }, ROLL_MS);
   }
 
   const recipe = draw.dessert?.recipeUrl ?? draw.dessert?.recipeText ?? null;
+  const busy = pending || rolling !== null;
 
   return (
     <>
-      {draw.dessert ? (
-        <section className={styles.card}>
+      {rolling ? (
+        <section className={`${styles.card} ${styles.rolling}`}>
+          <span className={styles.cardLabel}>
+            {rolling === "dessert" ? "SORTEANDO A SOBREMESA…" : "SORTEANDO O INGREDIENTE…"}
+          </span>
+          <span className={`${styles.cardValue} ${styles.ticker}`}>{ticker || "•••"}</span>
+        </section>
+      ) : null}
+
+      {!rolling && draw.dessert ? (
+        <section className={`${styles.card} ${styles.reveal}`}>
           <span className={styles.cardLabel}>VOCÊ VAI FAZER</span>
           <span className={styles.cardValue}>{draw.dessert.name}</span>
           {recipe ? <span className={styles.recipe}>Receita sugerida: {recipe}</span> : null}
         </section>
       ) : null}
 
-      {draw.ingredient ? (
-        <section className={styles.card}>
+      {!rolling && draw.ingredient ? (
+        <section className={`${styles.card} ${styles.reveal}`}>
           <span className={styles.cardLabel}>INGREDIENTE SECRETO</span>
           <span className={styles.cardValue}>{draw.ingredient.name}</span>
         </section>
@@ -43,8 +84,8 @@ export function DrawView({ code, draw }: { code: string; draw: MyDraw }) {
           <button
             type="button"
             className={styles.primary}
-            disabled={pending}
-            onClick={() => run(() => drawAction(code, { kind: "dessert" }))}
+            disabled={busy}
+            onClick={() => spin("dessert", () => drawAction(code, { kind: "dessert" }))}
           >
             Sortear a sobremesa
           </button>
@@ -53,8 +94,8 @@ export function DrawView({ code, draw }: { code: string; draw: MyDraw }) {
           <button
             type="button"
             className={styles.primary}
-            disabled={pending}
-            onClick={() => run(() => drawAction(code, { kind: "ingredient" }))}
+            disabled={busy}
+            onClick={() => spin("ingredient", () => drawAction(code, { kind: "ingredient" }))}
           >
             Sortear o ingrediente
           </button>
@@ -66,16 +107,16 @@ export function DrawView({ code, draw }: { code: string; draw: MyDraw }) {
               <button
                 type="button"
                 className={styles.reroll}
-                disabled={pending}
-                onClick={() => run(() => rerollAction(code, { kind: "dessert" }))}
+                disabled={busy}
+                onClick={() => spin("dessert", () => rerollAction(code, { kind: "dessert" }))}
               >
                 Trocar sobremesa
               </button>
               <button
                 type="button"
                 className={styles.reroll}
-                disabled={pending}
-                onClick={() => run(() => rerollAction(code, { kind: "ingredient" }))}
+                disabled={busy}
+                onClick={() => spin("ingredient", () => rerollAction(code, { kind: "ingredient" }))}
               >
                 Trocar ingrediente
               </button>
