@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 
+import { Skeleton } from "../../../_ui/skeleton";
 import { saveRatingAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useTasting } from "../../../../lib/realtime/hooks";
@@ -31,9 +32,9 @@ function isDishComplete(s: Scores): boolean {
   return s.tasty > 0 && s.looks > 0 && s.creative > 0 && s.faithful > 0 && s.guess > 0;
 }
 
-export function DegustacaoView({ code }: { code: string }) {
+export function DegustacaoView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
-  const tasting = useTasting(code);
+  const tasting = useTasting(code, participantId);
   const [index, setIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, Scores>>({});
   const [pending, startTransition] = useTransition();
@@ -48,7 +49,17 @@ export function DegustacaoView({ code }: { code: string }) {
     return map;
   }, [tasting.data]);
 
-  if (tasting.isLoading) return <main className={styles.screen}><p className={styles.closed}>Carregando…</p></main>;
+  // Enquanto não há dado da pessoa atual (primeira carga ou troca de pessoa),
+  // mostra skeleton — nunca o cache de outra pessoa.
+  if (!tasting.data) {
+    return (
+      <main className={styles.screen}>
+        <Skeleton variant="line" width="55%" height="20px" />
+        <Skeleton variant="card" />
+        <Skeleton variant="line" count={4} />
+      </main>
+    );
+  }
   if (dishes.length === 0) return <main className={styles.screen}><p className={styles.closed}>Nenhum prato pra avaliar.</p></main>;
 
   const dish = dishes[index]!;

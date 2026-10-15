@@ -25,5 +25,5 @@ export default async function FinalPage({ params }: { params: Promise<{ code: st
     : undefined;
   if (!device?.participant_id || device.event_id !== ev.id) redirect(`/e/${ev.code}`);
 
-  return <FinalView code={ev.code} />;
+  return <FinalView code={ev.code} participantId={device.participant_id} />;
 }

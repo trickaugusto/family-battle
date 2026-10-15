@@ -6,6 +6,7 @@ import Link from "next/link";
 import { quoteOdd } from "../../../../lib/game/odds";
 import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../../../lib/ui/odds-view";
 import { MARKET_LABEL, optionLabel } from "../../../../lib/ui/bet-ticket-view";
+import { Skeleton } from "../../../_ui/skeleton";
 import { placeBetAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useOdds, useWallet } from "../../../../lib/realtime/hooks";
@@ -13,11 +14,11 @@ import styles from "./apostas.module.css";
 
 const OPTION_SEED = 10;
 
-export function ApostasView({ code }: { code: string }) {
+export function ApostasView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
-  const odds = useOdds(code);
-  const me = useMe(code);
-  const wallet = useWallet(code);
+  const odds = useOdds(code, participantId);
+  const me = useMe(code, participantId);
+  const wallet = useWallet(code, participantId);
 
   const [activeMarket, setActiveMarket] = useState<string | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -36,7 +37,17 @@ export function ApostasView({ code }: { code: string }) {
   const windowClosed = win ? nowMs >= win.closesAtMs : false;
   const finalBarred = win?.stage === "final" && (me.data?.isFinalist ?? false);
 
-  if (odds.isLoading) return <main className={styles.screen}><p className={styles.closed}>Carregando odds…</p></main>;
+  // Espera o dado da pessoa atual (odds + meu bilhete + carteira) antes de
+  // renderizar, pra que uma troca de pessoa nunca mostre o estado de outra.
+  if (!odds.data || !me.data || !wallet.data) {
+    return (
+      <main className={styles.screen}>
+        <Skeleton variant="line" width="60%" height="20px" />
+        <Skeleton variant="card" />
+        <Skeleton variant="card" />
+      </main>
+    );
+  }
   if (!current) return <main className={styles.screen}><p className={styles.closed}>Nenhum mercado aberto.</p></main>;
 
   if (finalBarred) {

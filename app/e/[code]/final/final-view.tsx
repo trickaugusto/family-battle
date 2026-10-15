@@ -4,14 +4,15 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { saveFinalVoteAction } from "../../../../lib/server/actions/battle";
+import { Skeleton } from "../../../_ui/skeleton";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useReveal } from "../../../../lib/realtime/hooks";
 import styles from "./final.module.css";
 
-export function FinalView({ code }: { code: string }) {
+export function FinalView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
-  const reveal = useReveal(code);
-  const me = useMe(code);
+  const reveal = useReveal(code, participantId);
+  const me = useMe(code, participantId);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +23,17 @@ export function FinalView({ code }: { code: string }) {
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
   const myVote = me.data?.finalVoteDishId ?? null;
 
-  if (reveal.isLoading) return <main className={styles.screen}><p className={styles.note}>Carregando…</p></main>;
+  // Espera reveal + meu estado (voto/finalista) da pessoa atual antes de
+  // renderizar, pra uma troca de pessoa nunca mostrar o voto de outra.
+  if (!reveal.data || !me.data) {
+    return (
+      <main className={styles.screen}>
+        <Skeleton variant="line" width="50%" height="20px" />
+        <Skeleton variant="card" />
+        <Skeleton variant="line" count={2} />
+      </main>
+    );
+  }
 
   if (phase === "final_betting") {
     return (

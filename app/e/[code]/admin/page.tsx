@@ -99,7 +99,7 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
           </div>
           <SwitchPersonLink code={ev.code} />
         </header>
-        <DayPanel code={ev.code} phase={ev.phase} />
+        <DayPanel code={ev.code} phase={ev.phase} identity={authUid} />
       </main>
     );
   }
