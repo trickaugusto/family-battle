@@ -74,7 +74,6 @@
 }
 
 .stepCard {
-  margin-top: auto;
   border: 1.5px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
@@ -82,6 +81,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Mesmo cartão, mas afunda pro rodapé: usado pela ação de avançar a fase. */
+.footerCard {
+  composes: stepCard;
+  margin-top: auto;
 }
 
 .stepTitle {
@@ -358,4 +363,262 @@
 
 .checkinOff {
   opacity: 0.9;
+}
+
+.drawList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Com muita gente (10-15 cozinheiros) a lista rola dentro do cartão em vez
+     de empurrar a ação de fechar o sorteio pra fora da tela. */
+  max-height: 44vh;
+  overflow-y: auto;
+}
+
+.drawRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid #221e33;
+  padding-top: 8px;
+}
+
+.drawRow:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.drawName {
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawDone {
+  font-size: 12px;
+  color: var(--accent);
+  text-align: right;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.drawPending {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+/* === Painel do organizador (pré-evento), fiel ao canvas "Admin · Painel do evento" === */
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.phaseChip {
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.chipLime {
+  background: var(--pill-success-bg);
+  color: var(--accent);
+}
+
+.chipPink {
+  background: var(--pill-danger-bg);
+  color: var(--error);
+}
+
+.chipGold {
+  background: var(--pill-gold-bg);
+  color: var(--gold);
+}
+
+/* Card do código do evento (QR real adiado pro Plano 7). */
+.qrCard {
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qrLabel {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.qrCode {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.2em;
+  line-height: 1;
+}
+
+.qrButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.qrPrimary,
+.qrSecondary {
+  flex: 1 1 0;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.qrPrimary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  border: none;
+}
+
+.qrPrimary:hover {
+  color: var(--bg);
+}
+
+.qrSecondary {
+  background: transparent;
+  border: 1.5px solid var(--border-strong);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Rótulo de seção "PREPARAÇÃO". */
+.sectionLabel {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* Checklist de preparação (linhas clicáveis). */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chkRow {
+  min-height: 60px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+}
+
+.chkRow:hover {
+  color: var(--text);
+}
+
+.chkDot {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.chkDotOk {
+  background: var(--accent);
+}
+
+.chkDotWarn {
+  background: var(--pink);
+}
+
+.chkText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.chkTitle {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.chkSub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chkSubWarn {
+  color: var(--error);
+}
+
+.chkChevron {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* Spacer que empurra o card "PRÓXIMA ETAPA" pro rodapé. */
+.spacer {
+  flex-grow: 1;
+}
+
+/* Cabeçalho do card "PRÓXIMA ETAPA". */
+.stepHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.stepLabel {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.stepCount {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stepNext {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  margin: 0;
 }

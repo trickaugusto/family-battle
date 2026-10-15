@@ -6,7 +6,18 @@ import type { Phase } from "../../../../lib/game/types";
 import { advancePhaseAction } from "../../../../lib/server/actions/phase";
 import styles from "./admin.module.css";
 
-export function AdvanceButton({ code, to, cta }: { code: string; to: Phase; cta: string }) {
+export function AdvanceButton({
+  code,
+  to,
+  cta,
+  warn = null,
+}: {
+  code: string;
+  to: Phase;
+  cta: string;
+  /** Aviso do estágio, mostrado antes de tentar avançar (ex.: pendências de pagamento). */
+  warn?: string | null;
+}) {
   const [pending, startTransition] = useTransition();
   const [blocking, setBlocking] = useState<string[]>([]);
   const [confirmable, setConfirmable] = useState(false);
@@ -29,6 +40,7 @@ export function AdvanceButton({ code, to, cta }: { code: string; to: Phase; cta:
 
   return (
     <>
+      {warn && blocking.length === 0 ? <p className={styles.warn}>{warn}</p> : null}
       {blocking.length > 0 ? (
         <ul className={styles.warnList}>
           {blocking.map((b) => (
