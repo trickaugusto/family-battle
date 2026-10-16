@@ -71,6 +71,17 @@ describe("auction_items.sold_at", () => {
   });
 });
 
+describe("auction_items.passed_at", () => {
+  it("should expose auction_items.passed_at to a participant of the event", async () => {
+    const client = await authedClient();
+    const fx = await seedBound(await authUid(client));
+    await queryTestDb(`update auction_items set passed_at = now() where id = '${fx.itemId}'`);
+    const { data, error } = await client.from("auction_items").select("id, passed_at");
+    expect(error).toBeNull();
+    expect(data?.[0]?.passed_at).toBeTruthy();
+  });
+});
+
 describe("auction writes", () => {
   it("should refuse any write to auction_items and resales from authenticated", async () => {
     const client = await authedClient();

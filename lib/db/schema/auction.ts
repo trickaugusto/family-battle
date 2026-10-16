@@ -19,6 +19,7 @@ export const auctionItems = pgTable("auction_items", {
   openedAt: timestamp("opened_at", { withTimezone: true }),
   listedPrice: integer("listed_price"),
   soldAt: timestamp("sold_at", { withTimezone: true }),
+  passedAt: timestamp("passed_at", { withTimezone: true }),
 });
 
 export const resales = pgTable("resales", {
