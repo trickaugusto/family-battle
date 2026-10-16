@@ -10,6 +10,16 @@ export interface EventContext {
   config: GameConfig;
 }
 
+/** Id do jogo de leilão do evento. */
+export async function auctionGameId(tx: Tx, eventId: string): Promise<string> {
+  const rows = await tx.execute<{ id: string }>(sql`
+    select id from games where event_id = ${eventId} and type = 'auction'
+  `);
+  const id = rows[0]?.id;
+  if (!id) throw new Error(`evento ${eventId} sem jogo de leilão`);
+  return id;
+}
+
 /** Carrega o jogo de batalha e a config do evento, usados por quase todo efeito. */
 export async function loadEventContext(tx: Tx, eventId: string): Promise<EventContext> {
   const rows = await tx.execute<{ battle_id: string; config: unknown }>(sql`

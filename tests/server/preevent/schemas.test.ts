@@ -52,11 +52,12 @@ describe("advanceSchema", () => {
     expect(advanceSchema.parse({ to: "draw_open", confirm: true }).to).toBe("draw_open");
     expect(advanceSchema.parse({ to: "checkin", confirm: false }).to).toBe("checkin");
     expect(advanceSchema.parse({ to: "grand_reveal", confirm: true }).to).toBe("grand_reveal");
+    expect(advanceSchema.parse({ to: "auction", confirm: true }).to).toBe("auction");
+    expect(advanceSchema.parse({ to: "closed", confirm: true }).to).toBe("closed");
   });
 
-  it("should reject setup and auction, which the panel never advances to directly", () => {
+  it("should reject setup, which the panel never advances to", () => {
     expect(() => advanceSchema.parse({ to: "setup", confirm: true })).toThrow();
-    expect(() => advanceSchema.parse({ to: "auction", confirm: true })).toThrow();
     expect(() => advanceSchema.parse({ to: "bogus", confirm: true })).toThrow();
   });
 });

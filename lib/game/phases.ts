@@ -27,6 +27,8 @@ export interface PhaseSnapshot {
   qualifVoters: { expected: number; completed: number };
   finalVoters: { expected: number; voted: number };
   betWindowClosesAtMs: number | null;
+  /** Presentes do leilão: total cadastrado e quantos ainda estão na fila. */
+  auctionItems: { total: number; queued: number };
 }
 
 /** blocking impede avançar; warnings pedem confirmação no painel do admin. */
@@ -110,6 +112,16 @@ export function checkTransition(s: PhaseSnapshot, to: Phase): TransitionCheck {
     case "qualif_revealed":
     case "grand_reveal":
       checkWindowClosed(s, out);
+      break;
+    case "auction":
+      if (s.auctionItems.total === 0) out.blocking.push("Cadastre pelo menos 1 presente do leilão.");
+      break;
+    case "closed":
+      if (s.auctionItems.queued > 0) {
+        out.warnings.push(
+          `${plural(s.auctionItems.queued, "presente", "presentes")} ainda na fila. Encerrar mesmo assim?`,
+        );
+      }
       break;
     default:
       break;

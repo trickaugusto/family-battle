@@ -12,6 +12,8 @@ import { applyTasting } from "./effects/tasting";
 import { applyOpenWindow } from "./effects/open-window";
 import { applyQualifReveal } from "./effects/qualif-reveal";
 import { applyGrandReveal } from "./effects/grand-reveal";
+import { applyAuctionStart } from "./effects/auction-start";
+import { applyClose } from "./effects/close";
 
 export type AdvanceResult =
   | { ok: true; phase: Phase }
@@ -19,7 +21,7 @@ export type AdvanceResult =
   // `blocking` impede sempre; `needs_confirm` são avisos que passam com confirm.
   | { ok: false; reason: "blocked"; kind: "blocking" | "needs_confirm"; messages: string[] };
 
-/** Fases que o servidor sabe avançar. O Plano 5 para em `grand_reveal`. */
+/** Fases que o servidor sabe avançar (o fluxo inteiro, até `closed`). */
 const ALLOWED: readonly Phase[] = [
   "draw_open",
   "draw_closed",
@@ -30,6 +32,8 @@ const ALLOWED: readonly Phase[] = [
   "final_voting",
   "final_betting",
   "grand_reveal",
+  "auction",
+  "closed",
 ];
 
 /** Cozinheiro não pago vira "só come e vota" (D6). */
@@ -75,6 +79,8 @@ async function applyEffects(tx: Tx, eventId: string, to: Phase, nowMs: number): 
   else if (to === "qualif_revealed") await applyQualifReveal(tx, eventId);
   else if (to === "final_betting") await applyOpenWindow(tx, eventId, "final", nowMs);
   else if (to === "grand_reveal") await applyGrandReveal(tx, eventId);
+  else if (to === "auction") await applyAuctionStart(tx, eventId);
+  else if (to === "closed") await applyClose(tx, eventId);
   // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
   // Zera o sub-passo de suspense: cada revelação começa do 0.
   await tx.execute(sql`update events set phase = ${to}, reveal_step = 0 where id = ${eventId}`);
