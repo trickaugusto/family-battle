@@ -4,20 +4,34 @@ import { useState, useTransition } from "react";
 
 import type { MyGift } from "../../../../lib/server/read/showcase";
 import { registerGiftAction, setListingAction } from "../../../../lib/server/actions/showcase";
+import { nameStatusText } from "../../../../lib/ui/gift-name";
 import { listButton, stepListPrice } from "../../../../lib/ui/showcase-view";
+import { useNameAutosave } from "../../../../lib/ui/use-name-autosave";
 import { ButtonSpinner } from "../../../_ui/button-spinner";
 import styles from "./vitrine.module.css";
 
-/** Um presente meu: "O que tinha dentro?" + preço na vitrine (canvas "Meus presentes"). */
+/**
+ * Um presente meu: "O que tinha dentro?" (salva sozinho) + preço na vitrine
+ * (canvas "Meus presentes"). O campo só trava quando o presente está anunciado:
+ * travar durante o salvamento derrubaria o foco de quem está digitando.
+ */
 function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift; open: boolean; onChanged: () => void }) {
-  const [what, setWhat] = useState(gift.name ?? "");
   const [price, setPrice] = useState(gift.listedPrice ?? Math.max(10, gift.paid));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const listed = gift.listedPrice !== null;
-  const dirtyName = what.trim() !== "" && what.trim() !== (gift.name ?? "");
-  const btn = listButton(what, gift.listedPrice);
+  const name = useNameAutosave({
+    initial: gift.name,
+    listed,
+    save: async (value) => {
+      const result = await registerGiftAction(code, { itemId: gift.itemId, name: value });
+      if (result.ok) onChanged();
+      return result.ok;
+    },
+  });
+  const btn = listButton(name.draft, gift.listedPrice);
+  const statusText = nameStatusText(name.status);
 
   const run = (fn: () => Promise<{ ok: boolean; reason?: string }>): void => {
     setError(null);
@@ -28,14 +42,18 @@ function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift;
     });
   };
 
-  const list = (): void =>
-    run(async () => {
-      if (dirtyName) {
-        const reg = await registerGiftAction(code, { itemId: gift.itemId, name: what });
-        if (!reg.ok) return reg;
+  // Salva o nome digitado antes de anunciar (a vitrine mostra o nome). Se o
+  // nome não salvar, o status do campo já avisa e o anúncio não sai.
+  const list = (): void => {
+    setError(null);
+    startTransition(async () => {
+      if (await name.flush()) {
+        const result = await setListingAction(code, { itemId: gift.itemId, price });
+        if (!result.ok) setError("Não deu pra salvar. Tente de novo.");
       }
-      return setListingAction(code, { itemId: gift.itemId, price });
+      onChanged();
     });
+  };
 
   return (
     <section className={styles.card}>
@@ -49,17 +67,16 @@ function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift;
       <input
         id={`what-${gift.itemId}`}
         className={styles.input}
-        value={what}
+        value={name.draft}
         maxLength={40}
-        disabled={listed || pending}
-        onChange={(e) => setWhat(e.target.value)}
+        disabled={listed}
+        onChange={(e) => name.onType(e.target.value)}
+        onBlur={() => void name.flush()}
         placeholder="Ex: Meias de rena"
       />
-      {dirtyName && !listed ? (
-        <button type="button" className={styles.ghost} disabled={pending} onClick={() => run(() => registerGiftAction(code, { itemId: gift.itemId, name: what }))}>
-          Salvar o que era
-        </button>
-      ) : null}
+      <span className={`${styles.saveStatus} ${name.status === "error" ? styles.saveError : ""}`} role="status">
+        {statusText}
+      </span>
       <span className={styles.muted}>
         {listed ? "Pra mudar o nome, tire da vitrine antes." : "Aparece no encerramento da TV. Pra revender, o nome é obrigatório."}
       </span>
@@ -101,7 +118,7 @@ export function MyGifts({ code, gifts, phase, onChanged }: { code: string; gifts
   return (
     <div className={styles.list}>
       {gifts.map((g) => (
-        <GiftCard key={`${g.itemId}-${g.listedPrice ?? "x"}-${g.name ?? ""}`} code={code} gift={g} open={open} onChanged={onChanged} />
+        <GiftCard key={g.itemId} code={code} gift={g} open={open} onChanged={onChanged} />
       ))}
       {open ? (
         <p className={styles.footnote}>Dá pra mudar o preço ou tirar da vitrine enquanto ninguém comprou.</p>

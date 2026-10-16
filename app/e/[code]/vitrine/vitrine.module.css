@@ -222,6 +222,18 @@
   opacity: 0.6;
 }
 
+/* Estado do salvamento automático do nome: discreto, embaixo do campo. */
+.saveStatus {
+  min-height: 16px;
+  margin-top: -6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.saveError {
+  color: var(--error);
+}
+
 .priceRow {
   display: flex;
   align-items: center;
