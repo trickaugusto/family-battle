@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import { queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { passCurrentItem } from "../../../lib/server/auction/pass";
-import { addItems, items, seedAuctionEvent, type AuctionEnv } from "./fixtures";
+import { addItems, items, NOW, seedAuctionEvent, type AuctionEnv } from "./fixtures";
 
 beforeEach(async () => {
   await resetDb();
@@ -14,12 +14,32 @@ afterAll(async () => {
 });
 
 /** "Sem lance" com a contagem de passes que o leiloeiro viu (lida do banco se omitida). */
-async function pass(env: AuctionEnv, itemId: string, key = randomUUID(), expectedPassCount?: number) {
+async function pass(
+  env: AuctionEnv,
+  itemId: string,
+  key = randomUUID(),
+  expectedPassCount?: number,
+  nowMs = NOW,
+) {
   const seen =
     expectedPassCount ??
     (await queryTestDb<{ pass_count: number }>(`select pass_count from auction_items where id = '${itemId}'`))[0]!
       .pass_count;
-  return passCurrentItem({ adminAuthUid: env.adminAuthUid, itemId, idempotencyKey: key, expectedPassCount: seen });
+  return passCurrentItem({
+    adminAuthUid: env.adminAuthUid,
+    itemId,
+    idempotencyKey: key,
+    expectedPassCount: seen,
+    nowMs,
+  });
+}
+
+/** `passed_at` do presente em ms (null se nunca passou). */
+async function passedAtMs(itemId: string): Promise<number | null> {
+  const rows = await queryTestDb<{ ms: string | null }>(
+    `select (extract(epoch from passed_at) * 1000)::bigint::text as ms from auction_items where id = '${itemId}'`,
+  );
+  return rows[0]!.ms === null ? null : Number(rows[0]!.ms);
 }
 
 /** Números na ordem da fila, só dos que ainda estão na fila. */
@@ -46,6 +66,15 @@ describe("passCurrentItem", () => {
     expect(await pass(env, first!)).toEqual({ ok: true, status: "removed" });
     expect((await items(env))[0]).toMatchObject({ status: "removed", pass_count: 2 });
     expect(await queueOrder(env)).toEqual([]);
+  });
+
+  it("should stamp passed_at with the action clock on every pass", async () => {
+    const env = await seedAuctionEvent("auction");
+    const [only] = await addItems(env, 1);
+    await pass(env, only!, randomUUID(), 0, NOW);
+    expect(await passedAtMs(only!)).toBe(NOW);
+    expect(await pass(env, only!, randomUUID(), 1, NOW + 5_000)).toEqual({ ok: true, status: "removed" });
+    expect(await passedAtMs(only!)).toBe(NOW + 5_000);
   });
 
   it("should advance the current gift to the next in queue", async () => {
