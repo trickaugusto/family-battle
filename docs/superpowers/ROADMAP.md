@@ -6,9 +6,9 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Decisões:** `docs/superpowers/DECISOES.md`
 **Revisão pré-início:** `docs/revisao-geral.md`
 
-## Estado atual (14/10/2026)
+## Estado atual (15/10/2026)
 
-**Próximo passo: planejar o Plano 5 (Dia do evento)** com a skill `writing-plans`, numa sessão nova. Nenhum plano está "em andamento".
+**Plano 5 (Dia do evento) implementado e revisado** na branch `dia-do-evento` (`plans/2026-10-15-dia-do-evento.md`, execução native). Revisão multi-modelo (NEEDS_CHANGES) tratada: todos os High/Important corrigidos com TDD + 3 minors baratos (erros de leitura, estados "encerrado"/elegibilidade, timeout do emit). 479 testes verdes, lint/typecheck/build limpos, suíte determinística. Minors restantes mapeados em "Dívida técnica mapeada" (Planos 7 e 8). **Próximo: abrir o PR do Plano 5 (teste manual com várias abas antes do merge); depois o Plano 6 (leilão).**
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
@@ -30,6 +30,20 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Notas pro Plano 5 (deixadas pela revisão do Plano 2):** definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`). O Realtime ("aviso + recarga", spec seção 5) e as leituras via route handler + TanStack Query também são do Plano 5 — **não** cachear saldo/odds por outro caminho.
 - **Nota pro Plano 7:** a TV é um PC ligado por HDMI, **sem pareamento** (decisão de 13/10). O spec 2.2 descreve um fluxo de pareamento `kind='tv'` que o MVP não usa; o acesso de leitura da TV (como o navegador da TV lê o evento sem device vinculado) ainda precisa ser definido no Plano 7.
 
+### Dívida técnica mapeada (minors adiados da revisão do Plano 5)
+
+Qualquer sessão nova deve resolver estes junto do plano indicado — não some, está rastreado aqui:
+
+- **Pro Plano 7 (TV, troféus, encerramento):**
+  - **Divisão do pote (`splitPot`) em tela.** `lib/game/pot.ts` já calcula; falta exibir (tela de encerramento com a TV). Hoje nenhuma superfície mostra 1º/2º em dinheiro.
+  - **Cena cheia das revelações.** O celular já acompanha por `reveal_step` (campeão aparece); a apresentação dramática de finalistas/pódio/autores é da TV.
+  - **Home reativa à fase.** `home.tsx` é Server Component e não assina o canal; hoje o `router.refresh()` só dispara nas telas que montam `useEventChannel`. A home ganha um client wrapper que assina o canal.
+- **Pro Plano 8 (deploy / Supabase Cloud):**
+  - **Canal Broadcast privado.** `lib/realtime/channel.ts` usa canal público e gravável (qualquer um com o código de 4 letras publica avisos → amplificação de recarga, sem vazamento de dado). Fechar com canal privado + RLS em `realtime.messages` quando mexer em RLS na migração pra Cloud. Risco aceito no MVP local (ver `DECISOES.md` R12).
+- **Dívida menor (qualquer sessão, sem plano fixo):**
+  - **`withIdempotency` do `placeBet` guarda também as falhas** (`lib/server/battle/bet.ts`): uma retentativa com a mesma chave recebe pra sempre a recusa antiga. Hoje a UI gera UUID novo por clique, então não trava ninguém; corrigir pra gravar só sucesso.
+  - **Estados "encerrado" mais ricos.** O slip de aposta e o questionário já derivam fechado no cliente; falta o mesmo polimento em casos de borda (ex.: fase virou enquanto a aba estava aberta sem aviso).
+
 ## Como retomar (leia primeiro)
 
 1. Leia este "Estado atual" e a tabela de Planos.
@@ -46,7 +60,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
-| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | pendente | — |
+| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | implementado + revisado (PR pendente) | `plans/2026-10-15-dia-do-evento.md` |
 | 6 | Leilão e vitrine | pendente | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
@@ -133,3 +147,23 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 14/10/2026 — Polimentos pré-evento no teste do usuário (mesmo PR): `proxy.ts` limpa cookie de sessão morta sem poluir o log; modal custom de renomear (fim do `window.prompt`); admin ao abrir `/e/[code]` vai pro painel (D3); "trocar de pessoa" no painel; inputs/abas/botões do cadastro centralizados.
 - 14/10/2026 — Otimização de latência de auth (investigação read-only → coder+reviewer, aprovada): `getUser()` → `getClaims()` no `proxy.ts` e no `getAuthUid` (valida o JWT localmente, ES256, sem round-trip ao Auth), com paridade de sessão morta (`invalid_jwt` + fallback de cookie órfão) e dedupe por request com `React.cache()`. Segurança intacta, nenhum cache de dados. Cache de dinheiro/odds segue proibido (Plano 5 via Realtime).
 - 14/10/2026 — **PR #4 (Plano 4) mergeado na `main`.** 362 testes verdes, lint/typecheck/build limpos. Branch `pre-evento` apagada. **Próximo: planejar o Plano 5 (Dia do evento)** numa conversa nova. Sem pressa de prazo; deploy fica pra quando migrarmos pro Supabase Cloud.
+- 15/10/2026 — Plano 5 (Dia do evento) escrito em `plans/2026-10-15-dia-do-evento.md` e aprovado (execução native). Branch `dia-do-evento` criada a partir de `main`. Decisões de escopo: um plano só até `grand_reveal` (auction/closed ficam pros Planos 6/7); tempo real completo (Broadcast + TanStack Query); turbinadas completas; `reveal_step` pelo celular do admin (TV é do Plano 7).
+- 15/10/2026 — Plano 5, Task 1: migration `0008_tasting_seed.sql` (coluna `games.tasting_seed`), espelho no Drizzle, `@tanstack/react-query` em versão exata e `QueryClientProvider` no layout. 363 testes verdes, lint/typecheck limpos.
+- 15/10/2026 — Plano 5, Task 2: `loadSnapshot` preenche os campos do dia (pratos confirmados/pendentes, votantes da classificatória e da final com os finalistas fora, janela de apostas da fase atual). 372 testes verdes.
+- 15/10/2026 — Plano 5, Task 3: transições `checkin` (+100 todos/+50 admin, idempotente), `tasting` (ausentes→absent/withdrawn, numeração+opções do palpite com semente em `games.tasting_seed`, dessert_name, +50 por confirmado) e `final_voting`; `closeWindowNow`. Efeitos extraídos pra `lib/server/phase/effects/`. `advanceSchema` ampliada pras fases do dia. 380 testes verdes.
+- 15/10/2026 — Plano 5, Task 4: `setCheckin` (organizador marca confirmed/absent/pending só na fase `checkin`, prato do próprio evento) + action. 385 testes verdes.
+- 15/10/2026 — Plano 5, Task 5: `saveRating` (upsert por `unique(voter_id,dish_id)`, corrige nota, recusa o próprio prato e fora de `tasting`, +20 `vote` uma vez na conclusão por idempotência) + schema/action. 391 testes verdes.
+- 15/10/2026 — Plano 5, Task 6: migration `0009_boost_seed.sql`; efeito `applyOpenWindow` abre `qualif_betting`/`final_betting` (janela com duração do config, mercados ligados com opções semeadas em `OPTION_SEED`, turbinadas pré-sorteadas com semente em `bet_windows.boost_seed`; final deriva os 2 finalistas de `results`). 399 testes verdes.
+- 15/10/2026 — Plano 5, Task 7: `placeBet` (valida papel/janela/finalista/limites/saldo/dup, `FOR UPDATE` no mercado e carteira, `quoteOdd` com totais+semente e turbinada, reconfirmação quando a odd cai, `locked_odd` via `bpToNumeric`, débito `bet_stake`, idempotente). Teste de 20 apostas concorrentes verde. 406 testes verdes.
+- 15/10/2026 — Plano 5, Task 8: `qualif_revealed` — uma semente (gravada em `results.tiebreak_seed`) alimenta `scoreQualif`→`qualifWinners`; grava `results`, liquida cada mercado (payout, bet_win, `settled_at`), credita acertos do ingrediente numa linha por votante. Notas filtradas só dos pratos confirmados. 409 testes verdes.
+- 15/10/2026 — Plano 5, Task 9: `grand_reveal` — `resolveFinal` (duelo, desempate por rank), liquida duel+margin, comissão de torcida (10% do real_staked), pódio +500/+300/+150 (1º/2º da final, 3º da classificatória), grava `results` da final; `dish_secrets` fica legível por RLS. `splitPot` fica como exibição (Task 16), não persistido. 413 testes verdes.
+- 15/10/2026 — Plano 5, Task 10: `advanceReveal` (incrementa `events.reveal_step` nas fases de revelação, teto 2, zera ao entrar em cada revelação) + `revealView` puro (sub-passos do canvas) + action. 422 testes verdes.
+- 15/10/2026 — Plano 5, Task 11: funções de leitura (`lib/server/read/{event,odds,wallet,votes,me,reveal}.ts`) testadas contra o Supabase local pela RLS real, e route handlers finos em `app/api/e/[code]/{odds,wallet,votes,me,reveal}`. 427 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 12: Realtime "aviso + recarga" — `lib/realtime/topics.ts` (mapa puro tópico→queries, testado), `emit.ts` (Broadcast HTTP pós-commit), `channel.ts` (assina `event:{code}`, invalida por tópico, refaz tudo em reconnect/visibilitychange), `hooks.ts` (useOdds com polling de 3s das turbinadas enquanto a janela está aberta, useWallet/useVotes/useMe/useReveal). Ações do dia emitem o tópico certo. 432 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 13: tela de degustação (`/e/[code]/degustacao`) — navegador de pratos (próprio escondido via lookup de service, não RLS), 4 perguntas com pesos, palpite do ingrediente, nota ao vivo, "Próximo prato"/"Enviar notas". `readTasting` + route handler + `useTasting`. 434 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 14: tela de apostas (`/e/[code]/apostas`, classificatória e final) — abas de mercado, grade de odds (odd ao vivo via `quoteOdd` no cliente, TURBO), banner de bônus de coragem, slip com stepper, bilhete travado, reconfirmação de odd (R6). `lib/ui/odds-view.ts` (puro, testado); `readOdds` ganhou o número da degustação por opção. 439 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 15: `saveFinalVote` (fase `final_voting`, finalista não vota, upsert) + telas `/final` (voto entre os 2 finalistas, estados voto/apostas/fim) e `/carteira` (saldo, filtros, extrato com `ledger-view` puro). `readReveal` ganhou o número da degustação por resultado. 448 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 16: painel do dia do admin — `dayStep`/`isRevealPhase` puros (todas as transições draw_closed→grand_reveal), `DayPanel` client com status ao vivo (votos/relógio da janela), chips dos sub-passos de revelação, "fechar apostas agora" e avanço com confirmação (R11). 458 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, Task 17: home do dia (`nowCard`/`homeCta` cobrem as fases do dia com os textos do canvas, link pra degustação/apostas/final por fase) e fecho do plano. Evento `NTAU` + PIN do admin criados pra o teste manual. 461 testes verdes, build limpo.
+- 15/10/2026 — Plano 5, revisão multi-modelo (NEEDS_CHANGES, 22 issues). Fix pass (todos os High/Important, TDD RED→GREEN): sementes `tasting_seed`/`boost_seed` fora do grant público (migration `0010`, teste RLS); admin não vota/dá nota; `placeBet` trava o mercado (não a opção); `readReveal` filtra por `reveal_step`; `readOdds` filtra por stage; `readVotes` fase-aware; revelações idempotentes; pódio sem depender do 3º; check-in com UI no painel; `resetDb` determinístico (fim do deadlock intermitente). 476 testes verdes.
+- 15/10/2026 — Plano 5, minors baratos pós-revisão: `lib/server/read/*` propagam erro do Supabase (`unwrap`); estados "encerrado"/finalista no cliente (apostas e final) via `MeRead.isFinalist`; timeout no `emitTopic`. Minors restantes mapeados no ROADMAP ("Dívida técnica mapeada") e `DECISOES.md` R12. 479 testes verdes, lint/typecheck/build limpos, suíte roda 3× sem flutuação. **Plano 5 pronto pro PR.**

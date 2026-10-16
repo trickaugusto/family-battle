@@ -1,0 +1,42 @@
+/**
+ * Mapa puro tópico→queries do modelo "aviso + recarga" (spec §5). O servidor
+ * emite só o tópico do que mudou; o cliente recarrega as queries listadas aqui.
+ * Sem I/O: testável isolado.
+ */
+
+/** Queries do dia do evento mantidas pelo TanStack Query (uma por route handler). */
+export const QUERY_KEYS = ["odds", "wallet", "votes", "me", "reveal", "tasting", "checkin"] as const;
+
+export type QueryKey = (typeof QUERY_KEYS)[number];
+
+/** Tópicos de aviso do canal Broadcast `event:{code}`. */
+export type RealtimeTopic =
+  | "phase"
+  | "bets"
+  | "wallet"
+  | "votes"
+  | "people"
+  | "auction"
+  | "sponsors";
+
+const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
+  // Fase/reveal_step mudou: dado liberado por fase não gera outro aviso, então
+  // recarrega tudo.
+  phase: QUERY_KEYS,
+  // Uma aposta mexe nas odds e no meu bilhete.
+  bets: ["odds", "me"],
+  // Lançamento no ledger: só a carteira.
+  wallet: ["wallet"],
+  // Questionário/voto enviado: o contador e a tela de degustação.
+  votes: ["votes", "tasting"],
+  // Check-in de prato mexe na lista do painel.
+  people: ["checkin"],
+  // Leilão e patrocínio são de planos posteriores.
+  auction: [],
+  sponsors: [],
+};
+
+/** Queries a invalidar quando chega um aviso de `topic`. */
+export function queryKeysForTopic(topic: RealtimeTopic): QueryKey[] {
+  return [...MAP[topic]];
+}

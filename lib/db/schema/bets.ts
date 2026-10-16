@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   integer,
   numeric,
@@ -17,6 +18,7 @@ export const betWindows = pgTable("bet_windows", {
   stage: betStage("stage").notNull(),
   opensAt: timestamp("opens_at", { withTimezone: true }).notNull(),
   closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+  boostSeed: bigint("boost_seed", { mode: "number" }),
 });
 
 export const markets = pgTable("markets", {

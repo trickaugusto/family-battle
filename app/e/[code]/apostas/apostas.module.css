@@ -1,0 +1,241 @@
+.screen {
+  min-height: 100vh;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--pink);
+}
+
+.balance {
+  border-radius: var(--radius-pill);
+  background: var(--pill-gold-bg);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 16px;
+  padding: 4px 12px;
+}
+
+.courage {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 4px;
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 8px 4px;
+  font-size: 12px;
+}
+
+.tabActive {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.desc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.optCard {
+  position: relative;
+  min-height: 84px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.optCard:disabled {
+  opacity: 0.35;
+}
+
+.optSelected {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.optBoosted {
+  border-color: var(--pink);
+}
+
+.optLabel {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.optOdd {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.optSelected .optOdd {
+  color: var(--bg);
+}
+
+.optBoosted .optOdd {
+  color: var(--pink);
+}
+
+.turbo {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--pink);
+}
+
+.slip {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.slipTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.slipOdd {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--accent);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepper button {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 24px;
+}
+
+.stake {
+  font-family: var(--font-display);
+  font-size: 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.stake small {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cta {
+  min-height: 54px;
+  border-radius: 16px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cta:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+}
+
+.ticket {
+  border: 2px dashed var(--accent);
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticketKicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.ticketNote {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.message {
+  color: var(--error);
+  font-size: 13px;
+  text-align: center;
+}
+
+.back {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.closed {
+  color: var(--muted);
+  text-align: center;
+  margin-top: 40px;
+}

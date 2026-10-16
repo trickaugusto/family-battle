@@ -7,6 +7,11 @@ import type { Phase } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { adminEventId } from "../identity/admin";
 import { loadSnapshot } from "./snapshot";
+import { applyCheckin } from "./effects/checkin";
+import { applyTasting } from "./effects/tasting";
+import { applyOpenWindow } from "./effects/open-window";
+import { applyQualifReveal } from "./effects/qualif-reveal";
+import { applyGrandReveal } from "./effects/grand-reveal";
 
 export type AdvanceResult =
   | { ok: true; phase: Phase }
@@ -14,8 +19,18 @@ export type AdvanceResult =
   // `blocking` impede sempre; `needs_confirm` são avisos que passam com confirm.
   | { ok: false; reason: "blocked"; kind: "blocking" | "needs_confirm"; messages: string[] };
 
-/** Fases que o pré-evento sabe avançar; as demais são do Plano 5. */
-const ALLOWED: readonly Phase[] = ["draw_open", "draw_closed"];
+/** Fases que o servidor sabe avançar. O Plano 5 para em `grand_reveal`. */
+const ALLOWED: readonly Phase[] = [
+  "draw_open",
+  "draw_closed",
+  "checkin",
+  "tasting",
+  "qualif_betting",
+  "qualif_revealed",
+  "final_voting",
+  "final_betting",
+  "grand_reveal",
+];
 
 /** Cozinheiro não pago vira "só come e vota" (D6). */
 async function applyDrawOpen(tx: Tx, eventId: string): Promise<void> {
@@ -51,10 +66,18 @@ async function applyDrawClosed(tx: Tx, eventId: string): Promise<void> {
   }
 }
 
-async function applyEffects(tx: Tx, eventId: string, to: Phase): Promise<void> {
+async function applyEffects(tx: Tx, eventId: string, to: Phase, nowMs: number): Promise<void> {
   if (to === "draw_open") await applyDrawOpen(tx, eventId);
   else if (to === "draw_closed") await applyDrawClosed(tx, eventId);
-  await tx.execute(sql`update events set phase = ${to} where id = ${eventId}`);
+  else if (to === "checkin") await applyCheckin(tx, eventId);
+  else if (to === "tasting") await applyTasting(tx, eventId);
+  else if (to === "qualif_betting") await applyOpenWindow(tx, eventId, "qualif", nowMs);
+  else if (to === "qualif_revealed") await applyQualifReveal(tx, eventId);
+  else if (to === "final_betting") await applyOpenWindow(tx, eventId, "final", nowMs);
+  else if (to === "grand_reveal") await applyGrandReveal(tx, eventId);
+  // final_voting: só abre o voto da final; nenhum efeito além da mudança de fase.
+  // Zera o sub-passo de suspense: cada revelação começa do 0.
+  await tx.execute(sql`update events set phase = ${to}, reveal_step = 0 where id = ${eventId}`);
 }
 
 /**
@@ -85,7 +108,7 @@ export function advancePhase(input: {
       return { ok: false, reason: "blocked", kind: "needs_confirm", messages: check.warnings };
     }
 
-    await applyEffects(tx, eventId, input.to);
+    await applyEffects(tx, eventId, input.to, input.nowMs);
     return { ok: true, phase: input.to };
   });
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nowCard, roleLabel, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
+import { homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
 
 describe("roleLabel", () => {
   it("should label roles without gender", () => {
@@ -19,11 +19,88 @@ describe("nowCard", () => {
 
   it("should show the draw card at draw_open", () => {
     expect(nowCard("draw_open").title).toBe("Sorteio aberto");
+    expect(nowCard("draw_open").sub).toContain("re-roll");
   });
 
-  it("should fall back to a generic card for later phases", () => {
-    expect(nowCard("tasting").title).toBe("Evento em andamento");
-    expect(nowCard("auction").title).toBe("Evento em andamento");
+  it("should drop the 'sorteie' call once the cook already drew both", () => {
+    const card = nowCard("draw_open", true);
+    expect(card.title).toBe("Sorteio feito");
+    expect(card.sub).not.toContain("re-roll");
+  });
+
+  it("should show the day-phase cards", () => {
+    expect(nowCard("tasting").title).toBe("Prove e dê notas");
+    expect(nowCard("qualif_betting").title).toBe("Apostas abertas");
+    expect(nowCard("final_voting").title).toBe("A final começou");
+  });
+
+  it("should still fall back for phases without a day action (reveals)", () => {
+    expect(nowCard("qualif_revealed").title).toBe("Evento em andamento");
+  });
+
+  it("should show 'você está na final' for a finalist in final_voting", () => {
+    const card = nowCard("final_voting", false, true);
+    expect(card.title).toBe("Você está na final");
+    expect(card.sub).not.toContain("Vote");
+  });
+
+  it("should show 'você está na final' for a finalist in final_betting", () => {
+    const card = nowCard("final_betting", false, true);
+    expect(card.title).toBe("Você está na final");
+    expect(card.sub).not.toContain("Aposte");
+  });
+
+  it("should keep the generic final card for a non-finalist", () => {
+    expect(nowCard("final_voting").title).toBe("A final começou");
+  });
+});
+
+describe("homeCta", () => {
+  it("should link each day phase to its screen", () => {
+    expect(homeCta("tasting")).toEqual({ label: "Responder", href: "degustacao" });
+    expect(homeCta("qualif_betting")).toEqual({ label: "Apostar", href: "apostas" });
+    expect(homeCta("final_voting")).toEqual({ label: "Ir pra final", href: "final" });
+    expect(homeCta("final_betting")).toEqual({ label: "Apostar", href: "apostas" });
+  });
+
+  it("should give no CTA in a reveal phase", () => {
+    expect(homeCta("qualif_revealed")).toBeNull();
+    expect(homeCta("grand_reveal")).toBeNull();
+  });
+
+  it("should give no spectator CTA to a finalist in the final phases", () => {
+    expect(homeCta("final_voting", true)).toBeNull();
+    expect(homeCta("final_betting", true)).toBeNull();
+    expect(homeCta("final_voting")).toEqual({ label: "Ir pra final", href: "final" });
+  });
+});
+
+describe("tastingDone", () => {
+  const complete = { tasty: 4, looks: 3, creative: 5, faithful: 2, ingredientGuess: 1 };
+
+  it("should be false when there are no dishes to rate", () => {
+    expect(tastingDone([], [])).toBe(false);
+  });
+
+  it("should be false when some dish has no saved rating", () => {
+    const dishes = [{ dishId: "a" }, { dishId: "b" }];
+    const ratings = [{ dishId: "a", ...complete }];
+    expect(tastingDone(dishes, ratings)).toBe(false);
+  });
+
+  it("should be false when a saved rating has a zero score", () => {
+    const dishes = [{ dishId: "a" }];
+    const ratings = [{ dishId: "a", ...complete, guess: undefined, ingredientGuess: 0 }];
+    expect(tastingDone(dishes, ratings)).toBe(false);
+  });
+
+  it("should be true when every dish has a complete saved rating", () => {
+    const dishes = [{ dishId: "a" }, { dishId: "b" }];
+    const ratings = [
+      { dishId: "a", ...complete },
+      { dishId: "b", ...complete },
+    ];
+    expect(tastingDone(dishes, ratings)).toBe(true);
   });
 });
 

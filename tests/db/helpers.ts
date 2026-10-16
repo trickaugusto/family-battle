@@ -32,12 +32,35 @@ export async function listPublicTables(): Promise<readonly string[]> {
   return rows.map((r) => r.table_name);
 }
 
-/** Esvazia todas as tabelas do schema public para isolar cada teste. */
+/**
+ * Esvazia todas as tabelas do schema public para isolar cada teste. O TRUNCATE
+ * pega ACCESS EXCLUSIVE; se uma transação de um arquivo anterior ainda está
+ * liberando (os testes de concorrência ampliam essa janela), o lock pode dar
+ * deadlock. Um `lock_timeout` curto + algumas tentativas tornam o reset
+ * determinístico em vez de falhar a suíte inteira.
+ */
 export async function resetDb(): Promise<void> {
   const tables = await listPublicTables();
   if (tables.length === 0) return;
   const list = tables.map((t) => `public."${t}"`).join(", ");
-  await testSql.unsafe(`truncate ${list} restart identity cascade`);
+  const stmt = `truncate ${list} restart identity cascade`;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await testSql.begin(async (tx) => {
+        await tx.unsafe(`set local lock_timeout = '3s'`);
+        await tx.unsafe(stmt);
+      });
+      return;
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      // 40P01 = deadlock, 55P03 = lock_timeout: transação anterior ainda saindo.
+      if ((code === "40P01" || code === "55P03") && attempt < 5) {
+        await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
 /** Aplica supabase/seed.sql numa base limpa (para testes do seed). */

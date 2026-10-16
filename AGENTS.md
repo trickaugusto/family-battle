@@ -58,6 +58,13 @@ MVP do **Family Battle** (Natal 2026): hub de jogos em família com uma batalha 
 - **Local (Docker):** dev e testes. Supabase CLI como devDependency (`npx supabase`), sem instalação global.
 - **Cloud (`sa-east-1`), plano Free:** só produção (ensaio e Natal). As mesmas migrations de `supabase/migrations` vão pra nuvem com `supabase db push`. App na Vercel `gru1`.
 
+### Reset é só local; prod é aditivo
+
+- `supabase db reset` (e o `resetDb()` dos testes) é **destrutivo e só local**: dropa tudo, reaplica migrations do zero e roda o `supabase/seed.sql`. Nenhuma alteração de código dispara reset — ele é sempre um gesto manual (ou a suíte de testes).
+- O banco de **dev** e o de **teste** são o mesmo container local (porta 54322): rodar a suíte zera os dados de mock. Se o mock sumir, use `npm run seed` (recria sem resetar) ou `npm run dev:mock -- --fresh` (zera e recria tudo).
+- **Produção nunca roda reset nem seed.** Schema vai pra nuvem só com `supabase db push`, que aplica **apenas as migrations novas** (aditivo, não dropa dados). O `supabase/seed.sql` é só pra dev — `db push` não o executa.
+- O evento de verdade em prod é criado com `npm run event:create` (bootstrap de produção), não pelo `seed.sql`. O evento de mock (`NTAU`/Patrick) nunca chega à nuvem.
+
 ## Comandos (após o Plano 1)
 
 - `npm run dev` — servidor de desenvolvimento

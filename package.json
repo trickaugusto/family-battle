@@ -16,12 +16,17 @@
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
     "admin:pin": "tsx --conditions=react-server --env-file=.env.local scripts/admin-pin.ts",
-    "event:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-event.ts"
+    "event:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-event.ts",
+    "seed:pools": "tsx --conditions=react-server --env-file=.env.local scripts/seed-pools.ts",
+    "seed": "bash scripts/seed.sh",
+    "dev:mock": "bash scripts/dev-mock.sh"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.3",
+    "@tanstack/react-query": "5.104.2",
     "drizzle-orm": "0.45.4",
+    "framer-motion": "14.3.0",
     "next": "16.4.0",
     "postgres": "3.4.9",
     "react": "19.3.0",

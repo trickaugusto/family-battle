@@ -25,6 +25,42 @@ export interface MyDraw {
 type DessertRow = { id: string; name: string; recipe_url: string | null; recipe_text: string | null };
 type IngredientRow = { id: string; name: string };
 
+export interface PoolNames {
+  desserts: string[];
+  ingredients: string[];
+}
+
+/**
+ * Nomes do pool (sobremesas e ingredientes do jogo de batalha do evento da
+ * pessoa) só pra alimentar a animação de suspense do sorteio — é ruído visual,
+ * não a resposta. Lido pela conexão de servidor. Lista vazia se não houver
+ * aparelho vinculado.
+ */
+export function loadPoolNames(authUid: string): Promise<PoolNames> {
+  return withTx(async (tx): Promise<PoolNames> => {
+    const game = await tx.execute<{ id: string }>(sql`
+      select g.id
+      from devices d
+      join participants p on p.id = d.participant_id
+      join games g on g.event_id = p.event_id and g.type = 'battle'
+      where d.auth_uid = ${authUid}
+    `);
+    const gameId = game[0]?.id;
+    if (!gameId) return { desserts: [], ingredients: [] };
+
+    const desserts = await tx.execute<{ name: string }>(sql`
+      select name from desserts where game_id = ${gameId} order by name
+    `);
+    const ingredients = await tx.execute<{ name: string }>(sql`
+      select name from ingredients where game_id = ${gameId} order by name
+    `);
+    return {
+      desserts: desserts.map((r) => r.name),
+      ingredients: ingredients.map((r) => r.name),
+    };
+  });
+}
+
 /**
  * Sorteio da própria pessoa, lido pela conexão de servidor (draws/desserts/
  * ingredients não têm policy de select). Resolve o participante pelo aparelho

@@ -102,6 +102,26 @@
   margin: 0;
 }
 
+.nowCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: #0e0c16;
+  color: #f5f3ff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.nowCta:hover {
+  color: #f5f3ff;
+  opacity: 0.9;
+}
+
 .timeline {
   display: flex;
   flex-direction: column;
@@ -172,6 +192,69 @@
   gap: 10px;
 }
 
+.actionDone {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.drawCard {
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawToggle {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.drawMasked {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+}
+
+.drawBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drawItemLabel {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.drawItemValue {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+}
+
 .actionTitle {
   font-size: 13px;
   font-weight: 800;
@@ -183,12 +266,15 @@
 
 .payLink {
   min-height: 52px;
+  padding: 10px 20px;
   border-radius: 16px;
   background: var(--accent);
   color: var(--bg);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
   display: grid;
   place-items: center;
 }

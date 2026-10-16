@@ -6,14 +6,37 @@ const base = { marketTotal: 40, optionTotal: 10, slots: 1, stake: 0, elapsedMs: 
 
 describe("courageBonusPct", () => {
   it("should give +30% until 59_999 ms, +20% from 60_000, +10% from 120_000 and 0 from 180_000", () => {
-    expect([0, 59_999].map(courageBonusPct)).toEqual([30, 30]);
-    expect([60_000, 119_999].map(courageBonusPct)).toEqual([20, 20]);
-    expect([120_000, 179_999].map(courageBonusPct)).toEqual([10, 10]);
-    expect([180_000, 600_000].map(courageBonusPct)).toEqual([0, 0]);
+    expect([0, 59_999].map((ms) => courageBonusPct(ms))).toEqual([30, 30]);
+    expect([60_000, 119_999].map((ms) => courageBonusPct(ms))).toEqual([20, 20]);
+    expect([120_000, 179_999].map((ms) => courageBonusPct(ms))).toEqual([10, 10]);
+    expect([180_000, 600_000].map((ms) => courageBonusPct(ms))).toEqual([0, 0]);
+  });
+
+  it("should keep the qualif cutoffs at 60/120/180s by default", () => {
+    expect(courageBonusPct(0, "qualif")).toBe(30);
+    expect(courageBonusPct(59_999, "qualif")).toBe(30);
+    expect(courageBonusPct(60_000, "qualif")).toBe(20);
+    expect(courageBonusPct(179_999, "qualif")).toBe(10);
+    expect(courageBonusPct(180_000, "qualif")).toBe(0);
+  });
+
+  it("should halve the courage cutoffs in the final to 30/60/90s", () => {
+    expect(courageBonusPct(0, "final")).toBe(30);
+    expect(courageBonusPct(29_999, "final")).toBe(30);
+    expect(courageBonusPct(30_000, "final")).toBe(20);
+    expect(courageBonusPct(59_999, "final")).toBe(20);
+    expect(courageBonusPct(60_000, "final")).toBe(10);
+    expect(courageBonusPct(89_999, "final")).toBe(10);
+    expect(courageBonusPct(90_000, "final")).toBe(0);
+    expect(courageBonusPct(300_000, "final")).toBe(0);
   });
 
   it("should reject a negative elapsed time", () => {
     expect(() => courageBonusPct(-1)).toThrow(RangeError);
+  });
+
+  it("should still reject a negative elapsed time in the final", () => {
+    expect(() => courageBonusPct(-1, "final")).toThrow(RangeError);
   });
 });
 

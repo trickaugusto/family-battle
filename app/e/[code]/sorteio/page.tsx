@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { normalizeEventCode } from "../../../../lib/game/identity";
 import type { Phase } from "../../../../lib/game/types";
-import { loadMyDraw } from "../../../../lib/server/draw/read";
+import { loadMyDraw, loadPoolNames } from "../../../../lib/server/draw/read";
 import { getAuthUid } from "../../../../lib/server/session";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { DrawView } from "./draw-view";
@@ -36,6 +36,7 @@ export default async function SorteioPage({ params }: { params: Promise<{ code: 
   if (participant?.role !== "cook") redirect(`/e/${ev.code}`);
 
   const draw = authUid ? await loadMyDraw(authUid) : null;
+  const pool = authUid ? await loadPoolNames(authUid) : { desserts: [], ingredients: [] };
 
   return (
     <main className={styles.screen}>
@@ -47,7 +48,11 @@ export default async function SorteioPage({ params }: { params: Promise<{ code: 
         Só você vê o resultado. O sigilo é o que garante a degustação às cegas.
       </p>
       {ev.phase === "draw_open" ? (
-        <DrawView code={ev.code} draw={draw ?? { dessert: null, ingredient: null, rerollUsed: false }} />
+        <DrawView
+          code={ev.code}
+          draw={draw ?? { dessert: null, ingredient: null, rerollUsed: false }}
+          pool={pool}
+        />
       ) : (
         <p className={styles.note}>O sorteio não está aberto agora.</p>
       )}
