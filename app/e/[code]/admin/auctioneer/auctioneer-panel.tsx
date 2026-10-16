@@ -3,7 +3,9 @@
 import { useState } from "react";
 
 import { useAuction } from "../../../../../lib/realtime/hooks";
+import { useSoldCelebration } from "../../../../../lib/ui/use-sold-celebration";
 import { Skeleton } from "../../../../_ui/skeleton";
+import { SoldCelebration } from "../../../../_ui/sold-celebration";
 import { SellForm } from "./sell-form";
 import styles from "./auctioneer.module.css";
 
@@ -24,6 +26,16 @@ function GiftIcon() {
  * confirmação. Depois da venda mostra "VENDA REGISTRADA" até "Próximo item".
  */
 export function AuctioneerPanel({ code, identity }: { code: string; identity: string }) {
+  const celebration = useSoldCelebration(code, identity);
+  return (
+    <>
+      <SoldCelebration sale={celebration.sale} onDone={celebration.dismiss} />
+      <Hammer code={code} identity={identity} />
+    </>
+  );
+}
+
+function Hammer({ code, identity }: { code: string; identity: string }) {
   const auction = useAuction(code, identity);
   const [doneLine, setDoneLine] = useState<string | null>(null);
 
