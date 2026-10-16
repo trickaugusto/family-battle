@@ -201,7 +201,7 @@
 - [x] Step 1: tela (anúncios com Comprar + confirmação + price_changed/not_listed; meus presentes: registrar, anunciar, mudar preço, tirar; closed só registro; sem animação de revenda).
 - [x] Step 2: test/lint/typecheck/build verdes; teste manual do fluxo.
 - [x] Step 3: ROADMAP (Plano 6 feito + notas pro Plano 7). Commit.
-- [ ] Step 4: revisão independente da branch; fix Critical/Important com TDD; PR.
+- [x] Step 4: revisão independente da branch; fix Critical/Important com TDD; PR.
 
 ## Escolhas menores já fixadas
 
