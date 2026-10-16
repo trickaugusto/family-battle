@@ -10,6 +10,7 @@ import { loadMyDraw } from "../../../../lib/server/draw/read";
 import { readTasting } from "../../../../lib/server/read/tasting";
 import { readMe } from "../../../../lib/server/read/me";
 import { readOdds } from "../../../../lib/server/read/odds";
+import { WalletPill } from "../../../_ui/wallet-pill";
 import { DrawReveal } from "./draw-reveal";
 import { BetTicket } from "./bet-ticket";
 import { RoleToggleButton } from "./role-toggle";
@@ -51,7 +52,6 @@ export async function Home({
   const wallet = (
     await client.from("wallets").select("balance").eq("participant_id", participantId)
   ).data?.[0] as WalletRow | undefined;
-  const balance = wallet ? String(wallet.balance) : "—";
 
   const current = timelineIndex(phase as Phase);
   const paid = participant?.paid ?? false;
@@ -108,10 +108,7 @@ export async function Home({
             <SwitchPersonButton code={code} />
           </span>
         </div>
-        <Link href={`/e/${code}/carteira`} className={styles.coinPill}>
-          <span aria-hidden>◉</span>
-          {balance}
-        </Link>
+        <WalletPill code={code} balance={wallet ? wallet.balance : null} />
       </header>
 
       <section

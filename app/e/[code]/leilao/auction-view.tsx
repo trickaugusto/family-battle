@@ -7,20 +7,19 @@ import { useAuction, useWallet } from "../../../../lib/realtime/hooks";
 import type { AuctionRead } from "../../../../lib/server/read/auction";
 import { richList } from "../../../../lib/ui/auction-view";
 import { AuctionMoments } from "../../../_ui/auction-moments";
+import { BackButton } from "../../../_ui/back-button";
 import { Skeleton } from "../../../_ui/skeleton";
+import { WalletPill } from "../../../_ui/wallet-pill";
 import styles from "./leilao.module.css";
 
 function Header({ code, balance }: { code: string; balance: number | null }) {
   return (
     <header className={styles.header}>
-      <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
-        ‹
-      </Link>
+      <div className={styles.topRow}>
+        <BackButton href={`/e/${code}`} ariaLabel="Voltar ao início" />
+        <WalletPill code={code} balance={balance} />
+      </div>
       <span className={styles.kicker}>LEILÃO · NATAL 2026</span>
-      <Link href={`/e/${code}/carteira`} className={styles.coins} aria-label="Meu saldo">
-        <span aria-hidden>◉</span>
-        {balance ?? "—"}
-      </Link>
     </header>
   );
 }
