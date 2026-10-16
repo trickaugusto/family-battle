@@ -52,6 +52,22 @@ describe("readAuction", () => {
     const read = await readAuction(client, await codeOf(env.eventId));
     expect(read!.ranking).toEqual([]);
     expect(read!.lastSale).toBeNull();
+    expect(read!.lastPass).toBeNull();
+  });
+
+  it("should expose the most recent pass with its count and removal", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await addItems(env, 3);
+    await testSql`update auction_items set pass_count = 1, passed_at = now() - interval '1 minute'
+      where game_id = ${env.auctionId} and number = 1`;
+    await testSql`update auction_items set status = 'removed', pass_count = 2, passed_at = now()
+      where game_id = ${env.auctionId} and number = 2`;
+
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.lastPass).toMatchObject({ number: 2, passCount: 2, removed: true });
+    expect(typeof read!.lastPass!.passedAtMs).toBe("number");
   });
 });
 
