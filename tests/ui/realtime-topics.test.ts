@@ -23,8 +23,12 @@ describe("queryKeysForTopic", () => {
     expect(queryKeysForTopic("people")).toEqual(["checkin"]);
   });
 
-  it("should ignore topics with no day query to refresh", () => {
-    const idle: RealtimeTopic[] = ["auction", "sponsors"];
+  it("should map the auction topic to auction, showcase, gifts and wallet", () => {
+    expect(queryKeysForTopic("auction").sort()).toEqual(["auction", "gifts", "showcase", "wallet"]);
+  });
+
+  it("should ignore topics with no query to refresh", () => {
+    const idle: RealtimeTopic[] = ["sponsors"];
     for (const t of idle) expect(queryKeysForTopic(t)).toEqual([]);
   });
 });

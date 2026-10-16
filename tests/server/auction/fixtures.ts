@@ -50,6 +50,7 @@ export async function addPerson(
   name: string,
   role: "admin" | "cook" | "guest" = "guest",
   balance = 0,
+  authUid: string = randomUUID(),
 ): Promise<Person> {
   const [m] = await queryTestDb<{ id: string }>(
     `insert into members (family_id, name) values ('${env.familyId}', '${name}') returning id`,
@@ -57,7 +58,6 @@ export async function addPerson(
   const [p] = await queryTestDb<{ id: string }>(
     `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${m!.id}', '${role}') returning id`,
   );
-  const authUid = randomUUID();
   await queryTestDb(
     `insert into devices (auth_uid, event_id, participant_id, kind) values ('${authUid}', '${env.eventId}', '${p!.id}', 'participant')`,
   );

@@ -5,7 +5,18 @@
  */
 
 /** Queries do dia do evento mantidas pelo TanStack Query (uma por route handler). */
-export const QUERY_KEYS = ["odds", "wallet", "votes", "me", "reveal", "tasting", "checkin"] as const;
+export const QUERY_KEYS = [
+  "odds",
+  "wallet",
+  "votes",
+  "me",
+  "reveal",
+  "tasting",
+  "checkin",
+  "auction",
+  "showcase",
+  "gifts",
+] as const;
 
 export type QueryKey = (typeof QUERY_KEYS)[number];
 
@@ -31,8 +42,10 @@ const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
   votes: ["votes", "tasting"],
   // Check-in de prato mexe na lista do painel.
   people: ["checkin"],
-  // Leilão e patrocínio são de planos posteriores.
-  auction: [],
+  // Venda, sem lance, registro, vitrine e cadastro de presentes: martelo,
+  // vitrine, painel de presentes e o saldo (venda/compra mexem nele).
+  auction: ["auction", "showcase", "gifts", "wallet"],
+  // Patrocínio é do Plano 7.
   sponsors: [],
 };
 

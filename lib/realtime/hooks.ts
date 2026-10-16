@@ -10,6 +10,9 @@ import type { MeRead } from "../server/read/me";
 import type { RevealRead } from "../server/read/reveal";
 import type { TastingRead } from "../server/read/tasting";
 import type { CheckinDish } from "../server/read/checkin";
+import type { AuctionRead } from "../server/read/auction";
+import type { ShowcaseRead } from "../server/read/showcase";
+import type { GiftsRead } from "../server/read/gifts";
 
 /** Turbinada aparece com ≤3s de atraso enquanto a janela de apostas está aberta. */
 const BOOST_POLL_MS = 3_000;
@@ -73,5 +76,29 @@ export function useCheckinDishes(code: string, identity: string): UseQueryResult
   return useQuery({
     queryKey: personKey("checkin", code, identity),
     queryFn: () => fetchJson<{ dishes: CheckinDish[] }>(`/api/e/${code}/checkin`),
+  });
+}
+
+/** Martelo, vendas e ranking do leilão (recarregado pelo aviso `auction`). */
+export function useAuction(code: string, identity: string): UseQueryResult<AuctionRead> {
+  return useQuery({
+    queryKey: personKey("auction", code, identity),
+    queryFn: () => fetchJson<AuctionRead>(`/api/e/${code}/auction`),
+  });
+}
+
+/** Vitrine de revenda e os meus presentes. */
+export function useShowcase(code: string, identity: string): UseQueryResult<ShowcaseRead> {
+  return useQuery({
+    queryKey: personKey("showcase", code, identity),
+    queryFn: () => fetchJson<ShowcaseRead>(`/api/e/${code}/showcase`),
+  });
+}
+
+/** Presentes do leilão pro painel do organizador. */
+export function useGifts(code: string, identity: string): UseQueryResult<GiftsRead> {
+  return useQuery({
+    queryKey: personKey("gifts", code, identity),
+    queryFn: () => fetchJson<GiftsRead>(`/api/e/${code}/gifts`),
   });
 }
