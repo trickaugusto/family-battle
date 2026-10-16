@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 
-import { resetDb, testSql } from "../../db/helpers";
+import { queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { passCurrentItem } from "../../../lib/server/auction/pass";
 import { addItems, items, seedAuctionEvent, type AuctionEnv } from "./fixtures";
 
@@ -13,8 +13,13 @@ afterAll(async () => {
   await testSql.end();
 });
 
-function pass(env: AuctionEnv, itemId: string, key = randomUUID()) {
-  return passCurrentItem({ adminAuthUid: env.adminAuthUid, itemId, idempotencyKey: key });
+/** "Sem lance" com a contagem de passes que o leiloeiro viu (lida do banco se omitida). */
+async function pass(env: AuctionEnv, itemId: string, key = randomUUID(), expectedPassCount?: number) {
+  const seen =
+    expectedPassCount ??
+    (await queryTestDb<{ pass_count: number }>(`select pass_count from auction_items where id = '${itemId}'`))[0]!
+      .pass_count;
+  return passCurrentItem({ adminAuthUid: env.adminAuthUid, itemId, idempotencyKey: key, expectedPassCount: seen });
 }
 
 /** Números na ordem da fila, só dos que ainda estão na fila. */
@@ -60,6 +65,15 @@ describe("passCurrentItem", () => {
     expect(a).toEqual({ ok: true, status: "queued" });
     expect(b).toEqual(a);
     expect((await items(env))[0]!.pass_count).toBe(1);
+  });
+
+  it("should not remove the last gift when a pass is retried with a new key", async () => {
+    const env = await seedAuctionEvent("auction");
+    const [only] = await addItems(env, 1);
+    expect(await pass(env, only!, randomUUID(), 0)).toEqual({ ok: true, status: "queued" });
+    // Retentativa (resposta perdida) com chave nova: o leiloeiro ainda viu 0 passes.
+    expect(await pass(env, only!, randomUUID(), 0)).toEqual({ ok: false, reason: "not_current" });
+    expect((await items(env))[0]).toMatchObject({ status: "queued", pass_count: 1 });
   });
 
   it("should refuse a stale item id", async () => {

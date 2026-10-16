@@ -14,6 +14,7 @@ export interface SellItem {
   itemId: string;
   number: number;
   startBid: number;
+  passCount: number;
 }
 
 const BLOCKED = "Saldo insuficiente. O item vai pro segundo maior lance: escolha outra pessoa.";
@@ -71,7 +72,11 @@ export function SellForm({
 
   const noBid = (): void => {
     startTransition(async () => {
-      const result = await passItemAction(code, { itemId: item.itemId, idempotencyKey: crypto.randomUUID() });
+      const result = await passItemAction(code, {
+        itemId: item.itemId,
+        expectedPassCount: item.passCount,
+        idempotencyKey: crypto.randomUUID(),
+      });
       if (!result.ok) setError(errorText(result.reason));
       onChanged();
     });

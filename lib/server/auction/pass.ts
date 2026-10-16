@@ -14,12 +14,16 @@ export type PassItemResult =
 
 /**
  * "Sem lance": o presente atual vai pro fim da fila; na 2ª vez sai do leilão
- * (`passItem`). Só vale pro item que está no martelo (item velho →
- * `not_current`). Idempotente por `idempotencyKey`.
+ * (`passItem`). Só vale pro item que está no martelo E com a contagem de
+ * passes que o leiloeiro viu: o último presente da fila volta a ser o atual
+ * depois de passar, então uma retentativa com chave nova cairia nele de novo
+ * e o removeria. Item velho ou passe já aplicado → `not_current`.
+ * Idempotente por `idempotencyKey`.
  */
 export function passCurrentItem(input: {
   adminAuthUid: string;
   itemId: string;
+  expectedPassCount: number;
   idempotencyKey: string;
 }): Promise<PassItemResult> {
   return withTx(async (tx): Promise<PassItemResult> => {
@@ -37,6 +41,7 @@ export function passCurrentItem(input: {
         from auction_items i where i.id = ${current.id}
       `);
       const row = rows[0]!;
+      if (row.pass_count !== input.expectedPassCount) return { ok: false, reason: "not_current" };
       const next = passItem({ passCount: row.pass_count, maxQueuePos: row.max_pos });
       // `queue_pos` é not null: o removido mantém a posição antiga (sai pelo status).
       await tx.execute(sql`

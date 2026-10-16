@@ -16,7 +16,12 @@ export const sellSchema = z.object({
   idempotencyKey: z.uuid(),
 });
 
-export const passSchema = z.object({ itemId: z.uuid(), idempotencyKey: z.uuid() });
+/** `expectedPassCount`: quantos "sem lance" o leiloeiro viu (retentativa não passa 2×). */
+export const passSchema = z.object({
+  itemId: z.uuid(),
+  expectedPassCount: z.number().int().min(0),
+  idempotencyKey: z.uuid(),
+});
 
 export const registerSchema = z.object({ itemId: z.uuid(), name: z.string().trim().min(1).max(40) });
 

@@ -27,7 +27,7 @@ export interface AuctionRead {
   phase: string;
   serverNowMs: number;
   meId: string | null;
-  current: { itemId: string; number: number; startBid: number } | null;
+  current: { itemId: string; number: number; startBid: number; passCount: number } | null;
   counts: { total: number; queued: number; sold: number; removed: number; unsold: number };
   lastSale: AuctionSale | null;
   recentSales: AuctionSale[];
@@ -48,7 +48,9 @@ function current(items: ItemRow[]): AuctionRead["current"] {
   const next = items
     .filter((i) => i.status === "queued")
     .sort((a, b) => a.queue_pos - b.queue_pos || a.number - b.number)[0];
-  return next ? { itemId: next.id, number: next.number, startBid: next.start_bid } : null;
+  return next
+    ? { itemId: next.id, number: next.number, startBid: next.start_bid, passCount: next.pass_count }
+    : null;
 }
 
 function sales(items: ItemRow[], people: Map<string, { name: string; role: string }>, meId: string | null) {
