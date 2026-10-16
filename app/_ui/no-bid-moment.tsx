@@ -29,6 +29,46 @@ function SadFace() {
   );
 }
 
+/** Chuvinha caindo reto atrás do carimbo (só com movimento ligado). */
+function Rain() {
+  return RAIN.map((d, i) => (
+    <motion.span
+      key={i}
+      className={styles.drop}
+      style={{ left: d.left }}
+      initial={{ y: 0, opacity: 0 }}
+      animate={{ y: 900, opacity: [0, 1, 1, 0] }}
+      transition={{ duration: d.duration, delay: d.delay, ease: "linear" }}
+    />
+  ));
+}
+
+/** Carimbo. Fora: cai devagar (mola mole). Dentro: murcha e escorrega. */
+function Stamp({ headline, sub, reduce }: { headline: string; sub: string; reduce: boolean }) {
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { y: -120, opacity: 0 }}
+      animate={reduce ? { opacity: 1 } : { y: 0, opacity: 1 }}
+      transition={
+        reduce
+          ? { duration: 0.3 }
+          : { y: { type: "spring", stiffness: 120, damping: 14 }, opacity: { duration: 0.3 } }
+      }
+    >
+      <motion.div
+        className={styles.stamp}
+        initial={{ rotate: -2, y: 0, scale: 1 }}
+        animate={reduce ? { rotate: -2 } : { rotate: 6, y: 40, scale: 0.96 }}
+        transition={reduce ? { duration: 0 } : { duration: 1.4, ease: "easeIn", delay: 0.5 }}
+      >
+        <SadFace />
+        <span className={styles.headline}>{headline}</span>
+        <span className={styles.sub}>{sub}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 /**
  * Animação "SEM LANCE..." do passe: carimbo cinza que cai devagar, murcha e
  * escorrega pra baixo sob uma chuvinha, e some sozinho. Camada fixa sem
@@ -58,39 +98,8 @@ export function NoBidMoment({ pass, onDone }: { pass: AuctionPass | null; onDone
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0.3 : 0.2 }}
         >
-          {reduce
-            ? null
-            : RAIN.map((d, i) => (
-                <motion.span
-                  key={i}
-                  className={styles.drop}
-                  style={{ left: d.left }}
-                  initial={{ y: 0, opacity: 0 }}
-                  animate={{ y: 900, opacity: [0, 1, 1, 0] }}
-                  transition={{ duration: d.duration, delay: d.delay, ease: "linear" }}
-                />
-              ))}
-          {/* Fora: cai devagar (mola mole). Dentro: murcha e escorrega. */}
-          <motion.div
-            initial={reduce ? { opacity: 0 } : { y: -120, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { y: 0, opacity: 1 }}
-            transition={
-              reduce
-                ? { duration: 0.3 }
-                : { y: { type: "spring", stiffness: 120, damping: 14 }, opacity: { duration: 0.3 } }
-            }
-          >
-            <motion.div
-              className={styles.stamp}
-              initial={{ rotate: -2, y: 0, scale: 1 }}
-              animate={reduce ? { rotate: -2 } : { rotate: 6, y: 40, scale: 0.96 }}
-              transition={reduce ? { duration: 0 } : { duration: 1.4, ease: "easeIn", delay: 0.5 }}
-            >
-              <SadFace />
-              <span className={styles.headline}>{copy.headline}</span>
-              <span className={styles.sub}>{copy.sub}</span>
-            </motion.div>
-          </motion.div>
+          {reduce ? null : <Rain />}
+          <Stamp headline={copy.headline} sub={copy.sub} reduce={reduce} />
         </motion.div>
       ) : null}
     </AnimatePresence>
