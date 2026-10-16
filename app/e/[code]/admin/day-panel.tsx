@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import type { Phase } from "../../../../lib/game/types";
+import { AuctioneerPanel } from "./auctioneer/auctioneer-panel";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
 import { revealView } from "../../../../lib/ui/reveal-view";
 import { Skeleton } from "../../../_ui/skeleton";
@@ -85,9 +87,11 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
 
   return (
     <section className={styles.stepCard}>
-      <span className={styles.chip}>{step?.chip ?? "GRANDE REVELAÇÃO"}</span>
+      <span className={styles.chip}>{step?.chip ?? "ENCERRADO"}</span>
 
       {phase === "checkin" ? <CheckinList code={code} identity={identity} /> : null}
+
+      {phase === "auction" ? <AuctioneerPanel code={code} identity={identity} /> : null}
 
       {status ? (
         <div className={styles.statusRow}>
@@ -129,13 +133,19 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
           {confirmable ? "Avançar mesmo assim" : step.cta}
         </button>
       ) : (
-        <p className={styles.done}>A grande revelação é o fim do dia por aqui. O leilão chega depois.</p>
+        <p className={styles.done}>Evento encerrado. Obrigado por organizar!</p>
       )}
 
       {step?.closeable ? (
         <button type="button" className={styles.secondary} disabled={pending} onClick={closeNow}>
           Fechar apostas agora
         </button>
+      ) : null}
+
+      {phase !== "closed" ? (
+        <Link href={`/e/${code}/admin/cadastros?aba=presentes`} className={styles.secondaryLink}>
+          Presentes do leilão
+        </Link>
       ) : null}
     </section>
   );

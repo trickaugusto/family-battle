@@ -1,0 +1,265 @@
+/* Painel do leiloeiro — canvas "Admin · Leiloeiro". */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.position {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.giftCard {
+  border-radius: 22px;
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.giftIcon {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--pill-danger-bg);
+  color: var(--pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.giftText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.giftName {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.giftSub,
+.label,
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.priceStep {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.priceInput {
+  flex-grow: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: none;
+}
+
+.search {
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  padding: 0 12px;
+  font-family: inherit;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.person {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.personName {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.personBal {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.personPoor .personBal {
+  color: var(--error);
+}
+
+.personOn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.personOn .personBal {
+  color: var(--bg);
+}
+
+.personOnPoor {
+  background: var(--pill-danger-bg);
+  border-color: var(--pink);
+}
+
+.blocked,
+.error {
+  border-radius: 14px;
+  background: var(--pill-danger-bg);
+  border: 1.5px solid var(--pink);
+  color: var(--error);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.noBid,
+.back {
+  min-height: 58px;
+  flex: 1 1 0;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sold {
+  min-height: 58px;
+  flex: 2 1 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 17px;
+  font-family: var(--font-display);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sold:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.confirm {
+  border-radius: 22px;
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.confirmKicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.confirmText {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.doneKicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.doneLine {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 1.05;
+}

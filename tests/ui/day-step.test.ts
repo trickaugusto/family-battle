@@ -34,8 +34,21 @@ describe("dayStep", () => {
     expect(dayStep("final_betting")?.to).toBe("grand_reveal");
   });
 
-  it("should offer nothing in grand_reveal (the plan stops here)", () => {
-    expect(dayStep("grand_reveal")).toBeNull();
+  it("should offer starting the auction after the grand reveal", () => {
+    expect(dayStep("grand_reveal")).toEqual({
+      chip: "GRANDE REVELAÇÃO",
+      cta: "Iniciar leilão",
+      to: "auction",
+      closeable: false,
+    });
+  });
+
+  it("should offer closing the event during the auction", () => {
+    expect(dayStep("auction")).toEqual({ chip: "LEILÃO", cta: "Encerrar evento", to: "closed", closeable: false });
+  });
+
+  it("should offer nothing once closed", () => {
+    expect(dayStep("closed")).toBeNull();
   });
 
   it("should flag the betting phases as closeable", () => {
