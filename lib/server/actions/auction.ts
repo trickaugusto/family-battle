@@ -11,7 +11,9 @@ import {
   stepGiftStartBid,
   type GiftEditResult,
 } from "../auction/gifts";
-import { stepStartBidSchema } from "../auction/schemas";
+import { passCurrentItem, type PassItemResult } from "../auction/pass";
+import { sellItem, type SaleResult } from "../auction/sale";
+import { passSchema, sellSchema, stepStartBidSchema } from "../auction/schemas";
 import { emitTopic } from "../../realtime/emit";
 
 async function adminUid(): Promise<string | null> {
@@ -54,4 +56,31 @@ export async function stepGiftStartBidAction(code: string, input: unknown): Prom
   const uid = await adminUid();
   if (!uid) return { ok: false, reason: "forbidden" };
   return afterGiftEdit(code, await stepGiftStartBid({ adminAuthUid: uid, ...parsed }));
+}
+
+/** Leiloeiro: "Vendido!" do presente atual pra um comprador, por um preço. */
+export async function sellItemAction(code: string, input: unknown): Promise<SaleResult> {
+  const parsed = sellSchema.parse(input);
+  const uid = await adminUid();
+  if (!uid) return { ok: false, reason: "forbidden" };
+  const result = await sellItem({ adminAuthUid: uid, ...parsed, nowMs: Date.now() });
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "auction");
+    await emitTopic(code, "wallet");
+  }
+  return result;
+}
+
+/** Leiloeiro: "Sem lance" no presente atual. */
+export async function passItemAction(code: string, input: unknown): Promise<PassItemResult> {
+  const parsed = passSchema.parse(input);
+  const uid = await adminUid();
+  if (!uid) return { ok: false, reason: "forbidden" };
+  const result = await passCurrentItem({ adminAuthUid: uid, ...parsed });
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "auction");
+  }
+  return result;
 }
