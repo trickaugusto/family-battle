@@ -142,6 +142,12 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </button>
       ) : null}
 
+      {phase === "auction" || phase === "closed" ? (
+        <Link href={`/e/${code}/vitrine?aba=meus`} className={styles.secondaryLink}>
+          Meus presentes e vitrine
+        </Link>
+      ) : null}
+
       {phase !== "closed" ? (
         <Link href={`/e/${code}/admin/cadastros?aba=presentes`} className={styles.secondaryLink}>
           Presentes do leilão
