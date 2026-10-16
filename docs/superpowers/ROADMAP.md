@@ -8,7 +8,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (16/10/2026)
 
-**Plano 6 (Leilão e vitrine) implementado na branch `leilao-vitrine`** (14 tasks, TDD, native), aguardando revisão humana do PR. Entregou: presentes mistério cadastráveis em qualquer fase antes do leilão (aba "Presentes" nos Cadastros) com lance inicial por presente sorteável e guardrails (D12: 10 a 15% do piso do votante, hoje 10–30); `grand_reveal → auction` (+100 pra todos, fila sorteada com semente em `games.auction_seed`) e `auction → closed` (fila restante vira `unsold`, vitrine fecha; aviso com confirmação); painel do leiloeiro fiel ao canvas ("Vendido!" com confirmação definitiva, "Sem lance", bloqueio de saldo); tela `/leilao` (martelo, últimas vendas, "Mais ricos agora"); animação "VENDIDO!" pra todos nas vendas da casa (vibra no Android, sem replay, reduced-motion = fade; D13); `/vitrine` com registro do presente (só nome) e revenda com corrida/reconfirmação de preço. **Próximo: revisar/mergear o PR do Plano 6 e então planejar o Plano 7 (TV, patrocínio, troféus e ensaio).**
+**Plano 6 (Leilão e vitrine) FEITO e mergeado na `main` (PR #6).** 623 testes verdes, lint/typecheck/build limpos. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio).** É só pedir "planejar o próximo passo". Teste manual no navegador do fluxo do leilão ainda não foi feito (`npm run dev:mock -- --fresh`, 3 abas). Entregou (14 tasks, TDD, native): presentes mistério cadastráveis em qualquer fase antes do leilão (aba "Presentes" nos Cadastros) com lance inicial por presente sorteável e guardrails (D12: 10 a 15% do piso do votante, hoje 10–30); `grand_reveal → auction` (+100 pra todos, fila sorteada com semente em `games.auction_seed`) e `auction → closed` (fila restante vira `unsold`, vitrine fecha; aviso com confirmação); painel do leiloeiro fiel ao canvas ("Vendido!" com confirmação definitiva, "Sem lance", bloqueio de saldo); tela `/leilao` (martelo, últimas vendas, "Mais ricos agora"); animação "VENDIDO!" pra todos nas vendas da casa (vibra no Android, sem replay, reduced-motion = fade; D13); `/vitrine` com registro do presente (só nome) e revenda com corrida/reconfirmação de preço.
 
 **Notas pro Plano 7 (deixadas pelo Plano 6):**
 - Troféus (`awards.ts`) entram no efeito de `closed` (`lib/server/phase/effects/close.ts` já tem o gancho idempotente).
@@ -94,11 +94,11 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | feito | `plans/2026-10-15-dia-do-evento.md` |
-| 6 | Leilão e vitrine | feito (PR em revisão) | `plans/2026-10-16-leilao-e-vitrine.md` |
-| 7 | TV, patrocínio, troféus e ensaio | pendente | — |
+| 6 | Leilão e vitrine | feito | `plans/2026-10-16-leilao-e-vitrine.md` |
+| 7 | TV, patrocínio, troféus e ensaio | pendente (próximo) | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
 
-Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–5 mergeados nos PRs #1–#5.)
+Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–6 mergeados nos PRs #1–#6.)
 
 Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `main`, e termina num **PR** para revisão humana antes do merge. Ver `AGENTS.md`.
 
@@ -207,3 +207,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 16/10/2026 — Plano 6, Tasks 5–9: venda pelo leiloeiro (`sellItem`, idempotente, item atual + carteira travados), "Sem lance" (`passCurrentItem`), registrar/anunciar (`registerGift`/`setListing`), compra na vitrine (`buyListing`, carteiras em ordem de id, corrida e reconfirmação de preço, estável 3×), leituras `readAuction`/`readShowcase`/`readGifts` + rotas + hooks; tópico `auction` → auction/showcase/gifts/wallet.
 - 16/10/2026 — Plano 6, Tasks 10–14: aba "Presentes" nos Cadastros (fiel ao canvas), painel do leiloeiro (canvas "Admin · Leiloeiro"), `/leilao`, animação "VENDIDO!" (`app/_ui/sold-celebration.tsx` + `useSoldCelebration`), `/vitrine` (canvas "Celular · Vitrine de revenda"), home do leilão/encerramento. Teste manual no navegador fica com o usuário (sessão sem browser).
 - 16/10/2026 — Plano 6, revisão da branch inteira (semantic_reviewer, contexto novo): NEEDS_CHANGES, 0 Critical, 2 Important corrigidos com TDD — (1) "Sem lance" retentado com chave nova removia o último presente da fila → `expectedPassCount` no `passSchema`/`passCurrentItem`; (2) quem entra no meio do leilão não aparecia no "Quem levou?" → `registerAction` emite `people` e o tópico recarrega o leilão. 10 Minors adiados (ver "Dívida técnica mapeada"). Pronto pro PR.
+- 16/10/2026 — **PR #6 (Plano 6) mergeado na `main`.** Branch `leilao-vitrine` apagada. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio)** numa conversa nova — notas no "Estado atual".
