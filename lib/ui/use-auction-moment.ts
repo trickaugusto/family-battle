@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AuctionSale } from "../server/read/auction";
 import { useAuction } from "../realtime/hooks";
-import { shouldCelebrate } from "./sold-celebration";
+import { initialSeenKeys, momentVibration, nextMoment, type AuctionMoment } from "./auction-moment";
 
 const MAX_SEEN = 100;
-/** Padrão de vibração do "VENDIDO!" (Android; iPhone/Safari não vibra). */
-const VIBRATION = [60, 40, 160];
 
+/** Mesma chave da época do "VENDIDO!" só: os vistos antigos continuam valendo. */
 function storageKey(code: string): string {
   return `fb:sold-seen:${code}`;
 }
@@ -33,16 +31,17 @@ function saveSeen(code: string, seen: Set<string>): void {
 }
 
 /**
- * Venda da casa que deve tocar o "VENDIDO!" agora (ou null). Na primeira
- * carga marca as vendas que já existiam como vistas, sem animar; depois anima
- * cada venda nova uma vez por aparelho (vistos no `localStorage`).
+ * Momento do leilão que deve tocar agora ("VENDIDO!" ou "SEM LANCE...", ou
+ * null). Na primeira carga marca o que já existia como visto, sem animar;
+ * depois toca cada venda/passe novo uma vez por aparelho (vistos no
+ * `localStorage`).
  */
-export function useSoldCelebration(
+export function useAuctionMoment(
   code: string,
   identity: string,
-): { sale: AuctionSale | null; dismiss: () => void } {
+): { moment: AuctionMoment | null; dismiss: () => void } {
   const auction = useAuction(code, identity);
-  const [sale, setSale] = useState<AuctionSale | null>(null);
+  const [moment, setMoment] = useState<AuctionMoment | null>(null);
   const seen = useRef<Set<string> | null>(null);
 
   const data = auction.data;
@@ -50,18 +49,18 @@ export function useSoldCelebration(
     if (!data) return;
     if (seen.current === null) {
       seen.current = loadSeen(code);
-      for (const s of data.recentSales) seen.current.add(s.itemId);
+      for (const key of initialSeenKeys(data)) seen.current.add(key);
       saveSeen(code, seen.current);
       return;
     }
-    const last = data.lastSale;
-    if (!last || !shouldCelebrate(last, seen.current, data.serverNowMs)) return;
-    seen.current.add(last.itemId);
+    const next = nextMoment(data, seen.current);
+    if (!next) return;
+    seen.current.add(next.key);
     saveSeen(code, seen.current);
-    setSale(last);
-    navigator.vibrate?.(VIBRATION);
+    setMoment(next);
+    navigator.vibrate?.(momentVibration(next.kind));
   }, [code, data]);
 
-  const dismiss = useCallback(() => setSale(null), []);
-  return { sale, dismiss };
+  const dismiss = useCallback(() => setMoment(null), []);
+  return { moment, dismiss };
 }

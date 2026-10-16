@@ -3,9 +3,8 @@
 import { useState } from "react";
 
 import { useAuction } from "../../../../../lib/realtime/hooks";
-import { useSoldCelebration } from "../../../../../lib/ui/use-sold-celebration";
+import { AuctionMoments } from "../../../../_ui/auction-moments";
 import { Skeleton } from "../../../../_ui/skeleton";
-import { SoldCelebration } from "../../../../_ui/sold-celebration";
 import { SellForm } from "./sell-form";
 import styles from "./auctioneer.module.css";
 
@@ -24,12 +23,12 @@ function GiftIcon() {
  * Painel do leiloeiro (canvas "Admin · Leiloeiro"): presente no martelo,
  * "Vendido por quanto?", "Quem levou?", "Sem lance" e "Vendido!" com
  * confirmação. Depois da venda mostra "VENDA REGISTRADA" até "Próximo item".
+ * O leiloeiro também vê o "VENDIDO!" e o "SEM LANCE..." (feedback do toque).
  */
 export function AuctioneerPanel({ code, identity }: { code: string; identity: string }) {
-  const celebration = useSoldCelebration(code, identity);
   return (
     <>
-      <SoldCelebration sale={celebration.sale} onDone={celebration.dismiss} />
+      <AuctionMoments code={code} identity={identity} />
       <Hammer code={code} identity={identity} />
     </>
   );
