@@ -40,8 +40,9 @@ const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
   wallet: ["wallet"],
   // Questionário/voto enviado: o contador e a tela de degustação.
   votes: ["votes", "tasting"],
-  // Check-in de prato mexe na lista do painel.
-  people: ["checkin"],
+  // Check-in de prato mexe na lista do painel; gente nova entra no "Quem
+  // levou?" do leiloeiro (o ranking vem na leitura do leilão).
+  people: ["checkin", "auction"],
   // Venda, sem lance, registro, vitrine e cadastro de presentes: martelo,
   // vitrine, painel de presentes e o saldo (venda/compra mexem nele).
   auction: ["auction", "showcase", "gifts", "wallet"],
