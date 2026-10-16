@@ -1,0 +1,116 @@
+"use client";
+
+import Link from "next/link";
+
+import { useEventChannel } from "../../../../lib/realtime/channel";
+import { useAuction, useWallet } from "../../../../lib/realtime/hooks";
+import { richList } from "../../../../lib/ui/auction-view";
+import { useSoldCelebration } from "../../../../lib/ui/use-sold-celebration";
+import { Skeleton } from "../../../_ui/skeleton";
+import { SoldCelebration } from "../../../_ui/sold-celebration";
+import styles from "./leilao.module.css";
+
+function Header({ code, balance }: { code: string; balance: number | null }) {
+  return (
+    <header className={styles.header}>
+      <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
+        ‹
+      </Link>
+      <span className={styles.kicker}>LEILÃO · NATAL 2026</span>
+      <Link href={`/e/${code}/carteira`} className={styles.coins} aria-label="Meu saldo">
+        <span aria-hidden>◉</span>
+        {balance ?? "—"}
+      </Link>
+    </header>
+  );
+}
+
+/**
+ * Leilão no celular: presente no martelo, meu saldo, últimas vendas e "Mais
+ * ricos agora". Toda venda da casa toca o "VENDIDO!" pra todo mundo (D13).
+ */
+export function AuctionView({ code, participantId }: { code: string; participantId: string }) {
+  useEventChannel(code);
+  const auction = useAuction(code, participantId);
+  const wallet = useWallet(code, participantId);
+  const celebration = useSoldCelebration(code, participantId);
+  const balance = wallet.data?.balance ?? null;
+
+  if (auction.isPending) {
+    return (
+      <main className={styles.screen}>
+        <Header code={code} balance={balance} />
+        <Skeleton variant="card" />
+        <Skeleton variant="line" count={4} />
+      </main>
+    );
+  }
+
+  const data = auction.data;
+  const phase = data?.phase ?? "";
+  const rich = data ? richList(data.ranking, data.meId) : [];
+
+  return (
+    <main className={styles.screen}>
+      <Header code={code} balance={balance} />
+      <SoldCelebration sale={celebration.sale} onDone={celebration.dismiss} />
+
+      {phase === "auction" && data?.current ? (
+        <section className={styles.hammer}>
+          <span className={styles.hammerKicker}>NO MARTELO</span>
+          <span className={styles.hammerName}>Presente nº {data.current.number}</span>
+          <span className={styles.hammerSub}>Ninguém sabe o que tem dentro. Nem o leiloeiro.</span>
+          <span className={styles.hammerBid}>
+            lance inicial <strong>{data.current.startBid}</strong>
+          </span>
+        </section>
+      ) : (
+        <section className={styles.hammer}>
+          <span className={styles.hammerKicker}>{phase === "auction" ? "FILA VAZIA" : "LEILÃO"}</span>
+          <span className={styles.hammerName}>
+            {phase === "auction"
+              ? "Todos os presentes saíram"
+              : phase === "closed"
+                ? "Leilão encerrado"
+                : "O leilão ainda não começou"}
+          </span>
+          {phase === "closed" ? (
+            <span className={styles.hammerSub}>Diga o que ganhou em Meus presentes.</span>
+          ) : null}
+        </section>
+      )}
+
+      <Link href={`/e/${code}/vitrine`} className={styles.showcaseLink}>
+        Vitrine de revenda · meus presentes
+      </Link>
+
+      {data && data.recentSales.length > 0 ? (
+        <section className={styles.card}>
+          <span className={styles.cardKicker}>ÚLTIMAS VENDAS</span>
+          {data.recentSales.map((s) => (
+            <div key={s.itemId} className={`${styles.saleRow} ${s.toMe ? styles.saleMine : ""}`}>
+              <span>
+                Presente nº {s.number} · {s.toMe ? "você" : s.buyerName}
+              </span>
+              <span className={styles.salePrice}>{s.price}</span>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {rich.length > 0 ? (
+        <section className={styles.card}>
+          <span className={styles.cardKicker}>MAIS RICOS AGORA</span>
+          {rich.map((r) => (
+            <div key={`${r.rank}-${r.name}`} className={`${styles.richRow} ${r.me ? styles.richMe : ""}`}>
+              <span>
+                {r.rank}. {r.name}
+              </span>
+              <span className={styles.richCoins}>{r.balance}</span>
+            </div>
+          ))}
+        </section>
+      ) : null}
+    </main>
+  );
+}

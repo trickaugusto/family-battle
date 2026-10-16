@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { emitTopic } from "../../realtime/emit";
 import { ensureAuthUid, getAuthUid } from "../session";
 import { createSessionClient } from "../supabase/session-client";
 import { createParticipant, type CreateResult } from "../participants/create";
@@ -29,7 +30,7 @@ import {
 export async function registerAction(input: unknown): Promise<CreateResult> {
   const parsed = registerSchema.parse(input);
   const authUid = await ensureAuthUid();
-  return createParticipant({
+  const result = await createParticipant({
     authUid,
     eventCode: parsed.code,
     name: parsed.name,
@@ -37,6 +38,9 @@ export async function registerAction(input: unknown): Promise<CreateResult> {
     idempotencyKey: parsed.idempotencyKey,
     nowMs: Date.now(),
   });
+  // Gente nova aparece no "Quem levou?" do leiloeiro sem recarregar.
+  if (result.ok) await emitTopic(parsed.code, "people");
+  return result;
 }
 
 /** A pessoa troca o próprio papel (cozinhar ↔ só come e vota). */

@@ -76,6 +76,12 @@ export function nowCard(phase: Phase, drawDone = false, isFinalist = false): Now
   if (phase === "final_betting") {
     return { title: "Apostas da final", sub: "Duelo e Lavada ou apertada. A janela fecha logo.", tone: "lime" };
   }
+  if (phase === "auction") {
+    return { title: "Leilão rolando", sub: "Presentes mistério no martelo. Bora dar lance!", tone: "lime" };
+  }
+  if (phase === "closed") {
+    return { title: "Evento encerrado", sub: "Obrigado por jogar!", tone: "light" };
+  }
   return { title: "Evento em andamento", sub: "Fique de olho na revelação.", tone: "light" };
 }
 
@@ -102,6 +108,10 @@ export function homeCta(phase: Phase, isFinalist = false): HomeCta | null {
       return { label: "Apostar", href: "apostas" };
     case "final_voting":
       return { label: "Ir pra final", href: "final" };
+    case "auction":
+      return { label: "Ir pro leilão", href: "leilao" };
+    case "closed":
+      return { label: "Meus presentes", href: "vitrine" };
     default:
       return null;
   }

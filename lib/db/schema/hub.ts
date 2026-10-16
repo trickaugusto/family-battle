@@ -40,6 +40,7 @@ export const games = pgTable("games", {
   status: text("status").notNull().default("pending"),
   config: jsonb("config").notNull().default({}),
   tastingSeed: bigint("tasting_seed", { mode: "number" }),
+  auctionSeed: bigint("auction_seed", { mode: "number" }),
 });
 
 export const participants = pgTable("participants", {

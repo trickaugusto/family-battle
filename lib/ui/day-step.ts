@@ -12,9 +12,8 @@ export interface DayStep {
 }
 
 /**
- * Próxima transição do painel do organizador no dia do evento. Cobre de
- * `draw_closed` até `final_betting`; `grand_reveal` é o fim do Plano 5 (o
- * leilão é o Plano 6), então devolve null lá.
+ * Próxima transição do painel do organizador no dia do evento, de
+ * `draw_closed` até o leilão (`auction → closed`). Em `closed` devolve null.
  */
 const STEPS: Partial<Record<Phase, Omit<DayStep, "closeable"> & { closeable?: boolean }>> = {
   draw_closed: { chip: "SORTEIO FECHADO", cta: "Abrir check-in", to: "checkin" },
@@ -34,6 +33,8 @@ const STEPS: Partial<Record<Phase, Omit<DayStep, "closeable"> & { closeable?: bo
     to: "grand_reveal",
     closeable: true,
   },
+  grand_reveal: { chip: "GRANDE REVELAÇÃO", cta: "Iniciar leilão", to: "auction" },
+  auction: { chip: "LEILÃO", cta: "Encerrar evento", to: "closed" },
 };
 
 export function dayStep(phase: Phase): DayStep | null {

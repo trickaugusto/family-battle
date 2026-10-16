@@ -227,7 +227,8 @@ O leilão é ao vivo, na gritaria, como antes. A diferença é que o leiloeiro r
 
 - Cerca de 20 a 30 itens baratos (canetas, cadernos, brinquedos).
 - **Todos os presentes são mistério.** Ninguém sabe o que tem dentro, nem o leiloeiro na hora de leiloar.
-- O admin cadastra só a quantidade de presentes e um lance inicial único (padrão 10 moedas). Sem nome nem foto.
+- O admin cadastra só a quantidade de presentes e o lance inicial de cada um. Sem nome nem foto. Dá pra cadastrar em qualquer momento antes do leilão; durante o leilão, só adicionar.
+- O lance inicial pode ser sorteado ("Gerar valores aleatoriamente", um valor por presente) e ajustado com −/+. Pra não quebrar a economia, fica entre 10 e 15% do saldo de quem só votou (hoje 10 a 30), em passos de 5.
 - Na TV e no app, cada item aparece como "Presente nº N".
 - A ordem é sorteada pelo app.
 - **Registro do que ganhou (opcional, cortável se faltar tempo):** depois de abrir o presente, o comprador pode registrar no app o que era, com nome e foto opcional. O registro aparece no encerramento da TV e é a base da revenda entre participantes.

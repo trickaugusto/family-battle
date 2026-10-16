@@ -53,6 +53,8 @@ export const advanceSchema = z.object({
     "final_voting",
     "final_betting",
     "grand_reveal",
+    "auction",
+    "closed",
   ]),
   confirm: z.boolean(),
 });

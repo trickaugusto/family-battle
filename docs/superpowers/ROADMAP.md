@@ -6,7 +6,16 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 **Decisões:** `docs/superpowers/DECISOES.md`
 **Revisão pré-início:** `docs/revisao-geral.md`
 
-## Estado atual (15/10/2026)
+## Estado atual (16/10/2026)
+
+**Plano 6 (Leilão e vitrine) FEITO e mergeado na `main` (PR #6).** 623 testes verdes, lint/typecheck/build limpos. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio).** É só pedir "planejar o próximo passo". Teste manual no navegador do fluxo do leilão ainda não foi feito (`npm run dev:mock -- --fresh`, 3 abas). Entregou (14 tasks, TDD, native): presentes mistério cadastráveis em qualquer fase antes do leilão (aba "Presentes" nos Cadastros) com lance inicial por presente sorteável e guardrails (D12: 10 a 15% do piso do votante, hoje 10–30); `grand_reveal → auction` (+100 pra todos, fila sorteada com semente em `games.auction_seed`) e `auction → closed` (fila restante vira `unsold`, vitrine fecha; aviso com confirmação); painel do leiloeiro fiel ao canvas ("Vendido!" com confirmação definitiva, "Sem lance", bloqueio de saldo); tela `/leilao` (martelo, últimas vendas, "Mais ricos agora"); animação "VENDIDO!" pra todos nas vendas da casa (vibra no Android, sem replay, reduced-motion = fade; D13); `/vitrine` com registro do presente (só nome) e revenda com corrida/reconfirmação de preço.
+
+**Notas pro Plano 7 (deixadas pelo Plano 6):**
+- Troféus (`awards.ts`) entram no efeito de `closed` (`lib/server/phase/effects/close.ts` já tem o gancho idempotente).
+- TV do leilão (canvas "TV · Leilão"): `readAuction` já entrega martelo, `recentSales` (com `toAdmin` pra destacar venda do admin) e `ranking`; faltam as revendas na lista "VENDAS E REVENDAS" (tabela `resales`) e o "A seguir" da fila.
+- Encerramento na TV: mais rico, mais pobre e "presente mais caro" (com `opened_name` se registrado).
+- Home reativa ao canal (dívida antiga): hoje o "VENDIDO!" só toca nas telas do leilão, da vitrine e do leiloeiro.
+- Foto do presente segue pendente (ver "Pendências do usuário").
 
 **Plano 5 (Dia do evento) FEITO e mergeado na `main` (PR #5).** Depois do merge-base, uma longa rodada de **polimento pós-teste manual** (várias frentes em worktrees, cada uma implement-and-review, todas aprovadas e integradas no PR #5 antes do merge). 497+ testes verdes, lint/typecheck/build limpos. **Próximo: planejar o Plano 6 (Leilão e vitrine).** É só pedir "planejar o próximo passo".
 
@@ -57,6 +66,12 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
   - **Home reativa à fase.** `home.tsx` é Server Component e não assina o canal; hoje o `router.refresh()` só dispara nas telas que montam `useEventChannel`. A home ganha um client wrapper que assina o canal.
 - **Pro Plano 8 (deploy / Supabase Cloud):**
   - **Canal Broadcast privado.** `lib/realtime/channel.ts` usa canal público e gravável (qualquer um com o código de 4 letras publica avisos → amplificação de recarga, sem vazamento de dado). Fechar com canal privado + RLS em `realtime.messages` quando mexer em RLS na migração pra Cloud. Risco aceito no MVP local (ver `DECISOES.md` R12).
+- **Do Plano 6 (minors da revisão da branch `leilao-vitrine`, adiados):**
+  - Leituras de fase sem trava contra o `advancePhase` nas fronteiras `auction`/`closed` (venda/anúncio/cadastro no instante exato da transição). Fechar travando `events` no `advancePhase` e `for share` nos escritores.
+  - "Vendido!" retentado após resposta perdida mostra "já saiu do martelo" (moedas certas) → uma chave por diálogo de confirmação; erro `not_current` some no remount do `SellForm`.
+  - "comprado por" mostra o preço do leilão depois de uma revenda; aba Presentes ignora o resultado das ações (limite de 60 sem aviso); vitrine mostra "Sem saldo" enquanto a carteira carrega; `revalidatePath` órfão de `/admin/presentes`.
+  - Live region do "VENDIDO!" monta junto com o texto (leitor de tela pode pular); componentes/CSS acima da meta de tamanho (`ShowcaseView`, `SellForm`, `AuctionView`, `GiftsManager`, CSS da vitrine/leiloeiro).
+  - **Pré-existente (Plano 8):** `balance_ranking(p_event_id)` não restringe ao evento do chamador — qualquer um lê nomes/saldos de outro evento em `auction`/`closed`. Corrigir com migration junto do RLS da migração pra Cloud.
 - **Dívida menor (qualquer sessão, sem plano fixo):**
   - **Fluidez nas telas restantes.** O padrão de fluidez (`<PageTransition>`, `<Skeleton>`, `<ButtonSpinner>`, gate `isPending`) foi aplicado só nas pilotos (home + sorteio) e aprovado. Falta replicar em: apostas, degustação, final, carteira, pix, entry e admin (e subtelas cadastros/participantes). Bom candidato pra abrir uma sessão. Lista detalhada em `.agents/tasks/fluidez-ui-remaining.md` (scratch local, gitignored).
   - **`withIdempotency` do `placeBet` guarda também as falhas** (`lib/server/battle/bet.ts`): uma retentativa com a mesma chave recebe pra sempre a recusa antiga. Hoje a UI gera UUID novo por clique, então não trava ninguém; corrigir pra gravar só sucesso.
@@ -79,11 +94,11 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | feito | `plans/2026-10-15-dia-do-evento.md` |
-| 6 | Leilão e vitrine | pendente (próximo) | — |
-| 7 | TV, patrocínio, troféus e ensaio | pendente | — |
+| 6 | Leilão e vitrine | feito | `plans/2026-10-16-leilao-e-vitrine.md` |
+| 7 | TV, patrocínio, troféus e ensaio | pendente (próximo) | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
 
-Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–5 mergeados nos PRs #1–#5.)
+Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–6 mergeados nos PRs #1–#6.)
 
 Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `main`, e termina num **PR** para revisão humana antes do merge. Ver `AGENTS.md`.
 
@@ -117,6 +132,7 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - [ ] Preço de cada cota de patrocínio (Entrada, Master, Ouro, Prata).
 - [ ] Destino do dinheiro dos patrocínios.
 - [ ] Data e horário do evento (noite de 24 ou almoço de 25).
+- [ ] **Fotos** (do presente aberto e da sobremesa): fora do Plano 6. Dá pra fazer de graça com o Supabase Storage do plano Free (1 GB de armazenamento, 5 GB de egress/mês; ~30 fotos JPEG de 1280px ≈ 6 MB). O Free não tem transformação de imagem, então comprimir no cliente (lado maior 1280px, JPEG) e subir por URL de upload assinada gerada no servidor. Decidir em qual plano entra (7 ou 8).
 
 ## Histórico
 
@@ -186,3 +202,9 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 15/10/2026 — Plano 5, revisão multi-modelo (NEEDS_CHANGES, 22 issues). Fix pass (todos os High/Important, TDD RED→GREEN): sementes `tasting_seed`/`boost_seed` fora do grant público (migration `0010`, teste RLS); admin não vota/dá nota; `placeBet` trava o mercado (não a opção); `readReveal` filtra por `reveal_step`; `readOdds` filtra por stage; `readVotes` fase-aware; revelações idempotentes; pódio sem depender do 3º; check-in com UI no painel; `resetDb` determinístico (fim do deadlock intermitente). 476 testes verdes.
 - 15/10/2026 — Plano 5, minors baratos pós-revisão: `lib/server/read/*` propagam erro do Supabase (`unwrap`); estados "encerrado"/finalista no cliente (apostas e final) via `MeRead.isFinalist`; timeout no `emitTopic`. Minors restantes mapeados no ROADMAP ("Dívida técnica mapeada") e `DECISOES.md` R12. 479 testes verdes, lint/typecheck/build limpos, suíte roda 3× sem flutuação. **Plano 5 pronto pro PR.**
 - 15/10/2026 — **PR #5 (Plano 5) mergeado na `main`** (merge commit `886febb`). Antes do merge, uma rodada de polimento pós-teste manual, cada frente num worktree próprio com implement-and-review (todas aprovadas) e integrada no PR #5: (a) pilha visual — 404, roleta de suspense no sorteio, painel admin de progresso, home com sorteio embutido, painel do organizador fiel ao canvas, checklist de 2 linhas, padding do botão de re-roll; (b) **fluidez piloto** — `app/_ui/` com `<PageTransition>` (framer-motion `14.3.0` exato), `<Skeleton>`, `<ButtonSpinner>` + `lib/ui/button-state.ts`, aplicado em home + sorteio; (c) **sorteio unificado** — 1 botão sorteia os dois, re-roll atrás de "Rodar novamente"; (d) **ui-apostas-notas** — "Notas enviadas" na home, botão de aposta desabilitado com "Saldo insuficiente", bilhete read-only com odds na home; (e) **cache por pessoa** — queryKeys com identidade do participante (`lib/ui/person-query-key.ts`) + skeleton, fim do flash entre usuários (cosmético); (f) **polimento final** — flick do painel admin resolvido com gate `isPending` (migrados os 4 gates `!data`→`isPending`), home do finalista ("Você está na final"), bilhete "Ver minhas apostas", e **bônus de coragem comprimido na final** (cortes 30/60/90s; qualif intacta 60/120/180s) via `courageBonusPct(elapsedMs, stage)`. Também: nota no AGENTS.md esclarecendo que reset é só local e prod é aditivo (`db push`, sem seed); `dev:mock`/`seed` resilientes (não recriam o evento do `seed.sql`). Diagnósticos read-only guiaram os dois bugfixes (flash entre usuários e flick de loading) e a decisão do bônus (Opção B). ~497 testes verdes, lint/typecheck/build limpos. Worktrees e branches de feature removidos; repo limpo na `main`. **Próximo: planejar o Plano 6 (Leilão e vitrine).**
+- 16/10/2026 — Plano 6 (Leilão e vitrine) escrito em `plans/2026-10-16-leilao-e-vitrine.md` e aprovado (execução native). Branch `leilao-vitrine` criada a partir de `main`. Escopo: presentes cadastráveis em qualquer fase antes do leilão, lance inicial por presente sorteável com guardrails (10 a 15% do piso do votante, passos de 5), `grand_reveal → auction → closed` (troféus ficam pro Plano 7), venda definitiva com confirmação, "VENDIDO!" animado pra todos nas vendas da casa, registro do presente só com nome (foto pendente), vitrine sem animação.
+- 16/10/2026 — Plano 6, Tasks 1–4: guardrails do lance inicial (`lib/game/auction-bids.ts`, D12/D13 no `DECISOES.md`); migration `0011_auction.sql` (`sold_at`, `games.auction_seed` oculta, check de preço, índice); cadastro dos presentes no servidor (`lib/server/auction/gifts.ts`, trava do jogo do leilão serializa tudo); transições `grand_reveal→auction→closed` (bônus +100, fila sorteada com semente, encerramento com aviso). Antes: `npm ci` (faltava `@tanstack/react-query` no `node_modules`). 557 testes verdes.
+- 16/10/2026 — Plano 6, Tasks 5–9: venda pelo leiloeiro (`sellItem`, idempotente, item atual + carteira travados), "Sem lance" (`passCurrentItem`), registrar/anunciar (`registerGift`/`setListing`), compra na vitrine (`buyListing`, carteiras em ordem de id, corrida e reconfirmação de preço, estável 3×), leituras `readAuction`/`readShowcase`/`readGifts` + rotas + hooks; tópico `auction` → auction/showcase/gifts/wallet.
+- 16/10/2026 — Plano 6, Tasks 10–14: aba "Presentes" nos Cadastros (fiel ao canvas), painel do leiloeiro (canvas "Admin · Leiloeiro"), `/leilao`, animação "VENDIDO!" (`app/_ui/sold-celebration.tsx` + `useSoldCelebration`), `/vitrine` (canvas "Celular · Vitrine de revenda"), home do leilão/encerramento. Teste manual no navegador fica com o usuário (sessão sem browser).
+- 16/10/2026 — Plano 6, revisão da branch inteira (semantic_reviewer, contexto novo): NEEDS_CHANGES, 0 Critical, 2 Important corrigidos com TDD — (1) "Sem lance" retentado com chave nova removia o último presente da fila → `expectedPassCount` no `passSchema`/`passCurrentItem`; (2) quem entra no meio do leilão não aparecia no "Quem levou?" → `registerAction` emite `people` e o tópico recarrega o leilão. 10 Minors adiados (ver "Dívida técnica mapeada"). Pronto pro PR.
+- 16/10/2026 — **PR #6 (Plano 6) mergeado na `main`.** Branch `leilao-vitrine` apagada. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio)** numa conversa nova — notas no "Estado atual".

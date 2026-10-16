@@ -1,0 +1,94 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+
+import { queryTestDb, resetDb, testSql } from "../../db/helpers";
+import { authedClient, authUid } from "../../rls/helpers";
+import { readAuction } from "../../../lib/server/read/auction";
+import { readGifts } from "../../../lib/server/read/gifts";
+import { readShowcase } from "../../../lib/server/read/showcase";
+import { addItems, addPerson, addSoldItem, seedAuctionEvent } from "../auction/fixtures";
+
+beforeEach(async () => {
+  await resetDb();
+});
+
+afterAll(async () => {
+  await testSql.end();
+});
+
+async function codeOf(eventId: string): Promise<string> {
+  const rows = await queryTestDb<{ code: string }>(`select code from events where id = '${eventId}'`);
+  return rows[0]!.code;
+}
+
+describe("readAuction", () => {
+  it("should expose the current gift and the last sale with toMe", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction", 300);
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    const bia = await addPerson(env, "Bia", "guest", 90);
+    await addSoldItem(env, 1, bia.id, { price: 30 });
+    await testSql`update auction_items set sold_at = now() - interval '1 minute' where game_id = ${env.auctionId}`;
+    await addSoldItem(env, 2, me.id, { price: 80 });
+    await testSql`insert into auction_items (game_id, number, queue_pos, start_bid) values
+      (${env.auctionId}, 3, 9, 25), (${env.auctionId}, 4, 5, 15)`;
+
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read).not.toBeNull();
+    expect(read!.meId).toBe(me.id);
+    expect(read!.current).toMatchObject({ number: 4, startBid: 15 });
+    expect(read!.counts).toEqual({ total: 4, queued: 2, sold: 2, removed: 0, unsold: 0 });
+    expect(read!.lastSale).toMatchObject({ number: 2, buyerName: "Tia Ana", price: 80, toMe: true, toAdmin: false });
+    expect(read!.recentSales.map((s) => s.number)).toEqual([2, 1]);
+    expect(read!.recentSales[1]).toMatchObject({ buyerName: "Bia", toMe: false });
+    expect(read!.ranking.map((r) => r.name)).toEqual(["Pat", "Tia Ana", "Bia"]);
+    expect(typeof read!.serverNowMs).toBe("number");
+  });
+
+  it("should return an empty ranking before the auction", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("grand_reveal", 300);
+    await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    await addItems(env, 2);
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.ranking).toEqual([]);
+    expect(read!.lastSale).toBeNull();
+  });
+});
+
+describe("readShowcase", () => {
+  it("should list only listed gifts and flag mine", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    const pedro = await addPerson(env, "Pedro");
+    await addSoldItem(env, 1, pedro.id, { name: "Caneca", listedPrice: 80, price: 20 });
+    await addSoldItem(env, 2, pedro.id, { name: "Bule", price: 15 });
+    await addSoldItem(env, 3, me.id, { name: "Meia", listedPrice: 40, price: 25 });
+    await addSoldItem(env, 4, me.id, { price: 10 });
+
+    const read = await readShowcase(client, await codeOf(env.eventId));
+    expect(read!.listings.map((l) => [l.number, l.name, l.ownerName, l.price, l.mine])).toEqual([
+      [1, "Caneca", "Pedro", 80, false],
+      [3, "Meia", "Tia Ana", 40, true],
+    ]);
+    expect(read!.mine).toEqual([
+      expect.objectContaining({ number: 3, paid: 25, name: "Meia", listedPrice: 40 }),
+      expect.objectContaining({ number: 4, paid: 10, name: null, listedPrice: null }),
+    ]);
+  });
+});
+
+describe("readGifts", () => {
+  it("should summarize the start bids", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("setup");
+    await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await testSql`insert into auction_items (game_id, number, queue_pos, start_bid) values
+      (${env.auctionId}, 1, 1, 10), (${env.auctionId}, 2, 2, 30), (${env.auctionId}, 3, 3, 15)`;
+
+    const read = await readGifts(client, await codeOf(env.eventId));
+    expect(read!.range).toEqual({ min: 10, max: 30 });
+    expect(read!.items.map((i) => i.startBid)).toEqual([10, 30, 15]);
+    expect(read!.summary).toEqual({ count: 3, min: 10, max: 30, avg: 18, sum: 55 });
+  });
+});

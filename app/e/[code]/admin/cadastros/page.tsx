@@ -8,10 +8,21 @@ import { loadPools } from "../../../../../lib/server/pools/read";
 import { createSessionClient } from "../../../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../../../lib/server/session";
 import { DessertForm, IngredientForm } from "./pool-form";
+import { GiftsManager } from "./gifts-manager";
 import styles from "../admin.module.css";
 
 type EventRow = { id: string; code: string };
-type Tab = "sobremesas" | "ingredientes";
+type Tab = "sobremesas" | "ingredientes" | "presentes";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "sobremesas", label: "Sobremesas" },
+  { id: "ingredientes", label: "Ingredientes" },
+  { id: "presentes", label: "Presentes" },
+];
+
+function parseTab(raw: string | undefined): Tab {
+  return TABS.find((t) => t.id === raw)?.id ?? "sobremesas";
+}
 
 async function paidCooks(
   client: Awaited<ReturnType<typeof createSessionClient>>,
@@ -45,7 +56,7 @@ export default async function CadastrosPage({
   if (!pools) notFound(); // não é admin
 
   const cooks = await paidCooks(client, ev.id);
-  const tab: Tab = (await searchParams).aba === "ingredientes" ? "ingredientes" : "sobremesas";
+  const tab = parseTab((await searchParams).aba);
 
   const dessertStatus = poolStatus(pools.desserts.length, minDessertPool(cooks));
   const ingredientStatus = poolStatus(pools.ingredients.length, minIngredientPool(cooks));
@@ -63,34 +74,53 @@ export default async function CadastrosPage({
       </header>
 
       <div className={styles.tabs}>
-        <Link
-          href={`/e/${ev.code}/admin/cadastros?aba=sobremesas`}
-          className={`${styles.tab} ${tab === "sobremesas" ? styles.tabOn : ""}`}
-        >
-          Sobremesas
-        </Link>
-        <Link
-          href={`/e/${ev.code}/admin/cadastros?aba=ingredientes`}
-          className={`${styles.tab} ${tab === "ingredientes" ? styles.tabOn : ""}`}
-        >
-          Ingredientes
-        </Link>
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={`/e/${ev.code}/admin/cadastros?aba=${t.id}`}
+            className={`${styles.tab} ${tab === t.id ? styles.tabOn : ""}`}
+          >
+            {t.label}
+          </Link>
+        ))}
       </div>
 
+      {tab === "presentes" ? (
+        <GiftsManager code={ev.code} identity={authUid} />
+      ) : (
+        <PoolTab code={ev.code} tab={tab} pools={pools} status={activeStatus} count={activeCount} />
+      )}
+    </main>
+  );
+}
+
+function PoolTab({
+  code,
+  tab,
+  pools,
+  status,
+  count,
+}: {
+  code: string;
+  tab: "sobremesas" | "ingredientes";
+  pools: NonNullable<Awaited<ReturnType<typeof loadPools>>>;
+  status: ReturnType<typeof poolStatus>;
+  count: number;
+}) {
+  return (
+    <>
       <div className={styles.poolHeader}>
         <span className={styles.poolCount}>
-          {activeCount} {tab === "sobremesas" ? "sobremesas" : "ingredientes"}
+          {count} {tab === "sobremesas" ? "sobremesas" : "ingredientes"}
         </span>
-        <span className={`${styles.poolPill} ${activeStatus.ok ? styles.poolOk : styles.poolShort}`}>
-          {activeStatus.label}
-        </span>
+        <span className={`${styles.poolPill} ${status.ok ? styles.poolOk : styles.poolShort}`}>{status.label}</span>
       </div>
 
       {tab === "sobremesas" ? (
-        <DessertForm code={ev.code} items={pools.desserts} />
+        <DessertForm code={code} items={pools.desserts} />
       ) : (
-        <IngredientForm code={ev.code} items={pools.ingredients} />
+        <IngredientForm code={code} items={pools.ingredients} />
       )}
-    </main>
+    </>
   );
 }

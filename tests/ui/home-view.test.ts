@@ -38,6 +38,15 @@ describe("nowCard", () => {
     expect(nowCard("qualif_revealed").title).toBe("Evento em andamento");
   });
 
+  it("should show the auction and closing cards", () => {
+    expect(nowCard("auction")).toEqual({
+      title: "Leilão rolando",
+      sub: "Presentes mistério no martelo. Bora dar lance!",
+      tone: "lime",
+    });
+    expect(nowCard("closed")).toEqual({ title: "Evento encerrado", sub: "Obrigado por jogar!", tone: "light" });
+  });
+
   it("should show 'você está na final' for a finalist in final_voting", () => {
     const card = nowCard("final_voting", false, true);
     expect(card.title).toBe("Você está na final");
@@ -61,6 +70,11 @@ describe("homeCta", () => {
     expect(homeCta("qualif_betting")).toEqual({ label: "Apostar", href: "apostas" });
     expect(homeCta("final_voting")).toEqual({ label: "Ir pra final", href: "final" });
     expect(homeCta("final_betting")).toEqual({ label: "Apostar", href: "apostas" });
+  });
+
+  it("should send everyone to the auction and then to their gifts", () => {
+    expect(homeCta("auction")).toEqual({ label: "Ir pro leilão", href: "leilao" });
+    expect(homeCta("closed")).toEqual({ label: "Meus presentes", href: "vitrine" });
   });
 
   it("should give no CTA in a reveal phase", () => {

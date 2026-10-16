@@ -20,6 +20,8 @@ type Counts = {
   final_expected: number;
   final_voted: number;
   bet_window_closes_at_ms: number | null;
+  auction_total: number;
+  auction_queued: number;
 };
 
 /** Stage da janela de apostas conforme a fase atual (null fora das fases de aposta/revelação). */
@@ -43,6 +45,9 @@ export async function loadSnapshot(tx: Tx, eventId: string, nowMs: number): Prom
   const rows = await tx.execute<Counts>(sql`
     with battle as (
       select id from games where event_id = ${eventId} and type = 'battle'
+    ),
+    auction as (
+      select id from games where event_id = ${eventId} and type = 'auction'
     ),
     cooks as (
       select id, paid from participants
@@ -96,7 +101,11 @@ export async function loadSnapshot(tx: Tx, eventId: string, nowMs: number): Prom
       (select count(distinct voter_id)::int from final_votes
         where game_id = (select id from battle)) as final_voted,
       (select (extract(epoch from closes_at) * 1000)::bigint from bet_windows
-        where game_id = (select id from battle) and stage = ${stage}) as bet_window_closes_at_ms
+        where game_id = (select id from battle) and stage = ${stage}) as bet_window_closes_at_ms,
+      (select count(*)::int from auction_items
+        where game_id = (select id from auction)) as auction_total,
+      (select count(*)::int from auction_items
+        where game_id = (select id from auction) and status in ('queued', 'on_block')) as auction_queued
   `);
   const c = rows[0]!;
   return {
@@ -112,6 +121,7 @@ export async function loadSnapshot(tx: Tx, eventId: string, nowMs: number): Prom
     qualifVoters: { expected: c.qualif_expected, completed: c.qualif_completed },
     finalVoters: { expected: c.final_expected, voted: c.final_voted },
     betWindowClosesAtMs: c.bet_window_closes_at_ms === null ? null : Number(c.bet_window_closes_at_ms),
+    auctionItems: { total: c.auction_total, queued: c.auction_queued },
   };
 }
 

@@ -16,6 +16,7 @@ const clean: PhaseSnapshot = {
   qualifVoters: { expected: 14, completed: 14 },
   finalVoters: { expected: 12, voted: 12 },
   betWindowClosesAtMs: 500,
+  auctionItems: { total: 25, queued: 0 },
 };
 
 const at = (phase: Phase, patch: Partial<PhaseSnapshot> = {}): PhaseSnapshot => ({
@@ -127,11 +128,29 @@ describe("checkTransition", () => {
     ).toEqual(["A janela de apostas não foi aberta"]);
   });
 
-  it("should have no pending items for checkin, final_voting, auction and closed", () => {
+  it("should have no pending items for checkin and final_voting", () => {
     const none = { blocking: [], warnings: [] };
     expect(checkTransition(at("draw_closed"), "checkin")).toEqual(none);
     expect(checkTransition(at("qualif_revealed"), "final_voting")).toEqual(none);
-    expect(checkTransition(at("grand_reveal"), "auction")).toEqual(none);
-    expect(checkTransition(at("auction"), "closed")).toEqual(none);
+  });
+
+  it("should block the auction without gifts", () => {
+    const empty = at("grand_reveal", { auctionItems: { total: 0, queued: 0 } });
+    expect(checkTransition(empty, "auction").blocking).toEqual(["Cadastre pelo menos 1 presente do leilão."]);
+    expect(checkTransition(at("grand_reveal"), "auction")).toEqual({ blocking: [], warnings: [] });
+  });
+
+  it("should warn when closing with gifts still queued", () => {
+    const one = at("auction", { auctionItems: { total: 25, queued: 1 } });
+    const many = at("auction", { auctionItems: { total: 25, queued: 4 } });
+    expect(checkTransition(one, "closed")).toEqual({
+      blocking: [],
+      warnings: ["1 presente ainda na fila. Encerrar mesmo assim?"],
+    });
+    expect(checkTransition(many, "closed").warnings).toEqual(["4 presentes ainda na fila. Encerrar mesmo assim?"]);
+  });
+
+  it("should close without warnings when the queue is empty", () => {
+    expect(checkTransition(at("auction"), "closed")).toEqual({ blocking: [], warnings: [] });
   });
 });
