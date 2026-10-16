@@ -1,0 +1,80 @@
+/* Zona de encerrar o evento: fim do painel, longe do "Vendido!". */
+.zone {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.trigger {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.trigger:disabled,
+.back:disabled,
+.confirm:disabled {
+  opacity: 0.5;
+}
+
+.card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.question {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+}
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--error);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.back,
+.confirm {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.back {
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+
+.confirm {
+  border: 1.5px solid var(--error);
+  color: var(--error);
+}

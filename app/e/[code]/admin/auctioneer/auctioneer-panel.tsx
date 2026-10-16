@@ -94,7 +94,7 @@ function Hammer({ code, identity }: { code: string; identity: string }) {
         <div className={styles.done}>
           <span className={styles.doneKicker}>FILA VAZIA</span>
           <span className={styles.hint}>
-            {counts.sold} vendidos · {counts.removed} sem lance. Quando quiser, encerre o evento.
+            {counts.sold} vendidos · {counts.removed} sem lance. Quando quiser, encerre o leilão no fim do painel.
           </span>
         </div>
       )}
