@@ -8,7 +8,18 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (15/10/2026)
 
-**Plano 5 (Dia do evento) implementado e revisado** na branch `dia-do-evento` (`plans/2026-10-15-dia-do-evento.md`, execução native). Revisão multi-modelo (NEEDS_CHANGES) tratada: todos os High/Important corrigidos com TDD + 3 minors baratos (erros de leitura, estados "encerrado"/elegibilidade, timeout do emit). 479 testes verdes, lint/typecheck/build limpos, suíte determinística. Minors restantes mapeados em "Dívida técnica mapeada" (Planos 7 e 8). **Próximo: abrir o PR do Plano 5 (teste manual com várias abas antes do merge); depois o Plano 6 (leilão).**
+**Plano 5 (Dia do evento) FEITO e mergeado na `main` (PR #5).** Depois do merge-base, uma longa rodada de **polimento pós-teste manual** (várias frentes em worktrees, cada uma implement-and-review, todas aprovadas e integradas no PR #5 antes do merge). 497+ testes verdes, lint/typecheck/build limpos. **Próximo: planejar o Plano 6 (Leilão e vitrine).** É só pedir "planejar o próximo passo".
+
+**O que a rodada de polimento entregou (sobre o Plano 5, tudo na `main`):**
+- Página 404 no tema; roleta de suspense no sorteio; painel admin de progresso do sorteio.
+- Home do participante com o sorteio embutido (esconder/revelar), card "AGORA" ciente do sorteio, e — pra quem já agiu — estados "Notas enviadas · você já avaliou", bilhete read-only de apostas com odds ("Ver minhas apostas"), e "Você está na final" pro finalista (em vez do CTA de espectador).
+- Painel do organizador reconstruído fiel ao canvas ("Admin · Painel do evento"): checklist de preparação de 2 linhas (Participantes & inscrições → `/participantes`; Pool → `/cadastros`), card do código com "Na TV"/"Copiar link" (QR real adiado pro Plano 7).
+- **Fluidez (piloto):** primitivos reutilizáveis em `app/_ui/` — `<PageTransition>` (framer-motion `14.3.0` exato, respeita `prefers-reduced-motion`), `<Skeleton>` (shimmer CSS), `<ButtonSpinner>` + `actionButtonClass`, helper `lib/ui/button-state.ts`. Aplicado só em **home + sorteio** (telas-piloto). **Falta replicar** nas demais — ver "Dívida técnica mapeada" abaixo.
+- **Sorteio unificado:** 1 botão "Sortear sobremesa e ingrediente" sorteia os dois; o re-roll (1 só, por item) fica atrás de "Rodar novamente". Regra do servidor inalterada.
+- **Aposta sem saldo:** botão "Travar aposta" desabilitado com "Saldo insuficiente" (feedback preventivo; servidor segue validando).
+- **Cache por pessoa (bug corrigido):** as queryKeys do React Query agora incluem a identidade do participante (`lib/ui/person-query-key.ts`) e as 4 telas por-pessoa usam skeleton — fim do "flash do estado de outra pessoa" ao trocar de usuário no mesmo aparelho. Era só cosmético (servidor sempre resolveu a identidade por requisição).
+- **Flick de loading (bug corrigido):** gate de loading padronizado em `isPending` (antes `!data`, que quebraria com placeholder) com `<Skeleton>`, aplicado também ao painel admin (`day-panel.tsx`) — some o "dois botões no primeiro load" da revelação dos finalistas, que além de feio podia disparar `advanceReveal` cedo demais.
+- **Bônus de coragem comprimido na final:** mantém 30/20/10% mas com os cortes **pela metade** na final (30s/60s/90s), proporcional à janela menor; a qualificação segue 60s/120s/180s. `courageBonusPct(elapsedMs, stage)` em `lib/game/odds.ts`, propagado ao servidor (gravado) e à UI (exibido). Decisão nova (ver `DECISOES.md`).
 
 - Plano 1 (Fundação): **feito** e mergeado na `main` (PR #1).
 - Plano 2 (`lib/game`): **feito** e mergeado na `main` (PR #2).
@@ -25,7 +36,13 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 - Admin ao abrir `/e/[code]` é redirecionado pro painel (não vê a home de participante). A home de participante (cook/guest) mostra card "AGORA", linha do tempo, atalho de Pix e sorteio.
 - Infra reutilizável pro Plano 5: `applyCoins` (ledger), `withIdempotency`, `createParticipant`/`lateJoinCredits` (bônus coletivos), `loadSnapshot`/`checkTransition` (pré-condições de fase), `createSessionClient` (leitura RLS) e a conexão de service (`lib/server/db.ts`) pras tabelas sem policy. Auth validado localmente com `getClaims` (sem round-trip).
 
-**Testar à mão no local:** os testes truncam o banco, então o `NTAU` do seed some depois de `npm run test:run`. Pra voltar: `npm run db:reset` e `ADMIN_PIN=<6 dígitos> npm run admin:pin -- --event NTAU < /dev/null`. Alternativa sem seed: `npm run event:create -- --family "..." --event "..." --code NTAU --admin Patrick`. Não rodar `npm run build` com o `npm run dev` no ar (disputam a pasta `.next`). Medir performance só em `npm run build && npm run start` com extensões off (o volume de requests do `next dev` é inflado por HMR/Bitwarden).
+**Testar à mão no local:** o banco de dev e o de teste são o MESMO container Docker (porta 54322), então `npm run test:run` **zera o mock** (o `NTAU` some e o banco fica no estado do último teste). Jeito mais fácil de preparar/repor o mock:
+- `npm run dev:mock` — garante PIN+pools e sobe o server; reseta só se o evento não existir (não apaga dados existentes).
+- `npm run dev:mock -- --fresh` — zera o banco e recria tudo do zero (volta pro `setup`).
+- `npm run seed` — repovoa (PIN+pools) **sem** resetar, se o mock sumiu por um `test:run`.
+- O evento, o admin (`Patrick`) e os convidados vêm do `supabase/seed.sql` (aplicado pelo `db:reset`). PIN do admin padrão: `135790`. Código do evento: `NTAU`.
+- **Reset é só local; prod é aditivo** (`db push`, sem seed) — ver AGENTS.md § Ambientes.
+Não rodar `npm run build` com o `npm run dev` no ar (disputam a pasta `.next`). Medir performance só em `npm run build && npm run start` com extensões off (o volume de requests do `next dev` é inflado por HMR/Bitwarden).
 
 **Notas pro Plano 5 (deixadas pela revisão do Plano 2):** definir qual `tiebreak_seed` alimenta cada `Rng` (uma semente por transição e ordem fixa de chamadas: `scoreQualif` → `qualifWinners`; uma por `computeAwards`); filtrar as notas só pros pratos confirmados antes de chamar `scoreQualif`/`ingredientHitCredits`/`computeAwards`; converter `bets.locked_odd` com `bpFromNumeric`/`bpToNumeric` (nunca `Number(s) * 10000`). O Realtime ("aviso + recarga", spec seção 5) e as leituras via route handler + TanStack Query também são do Plano 5 — **não** cachear saldo/odds por outro caminho.
 - **Nota pro Plano 7:** a TV é um PC ligado por HDMI, **sem pareamento** (decisão de 13/10). O spec 2.2 descreve um fluxo de pareamento `kind='tv'` que o MVP não usa; o acesso de leitura da TV (como o navegador da TV lê o evento sem device vinculado) ainda precisa ser definido no Plano 7.
@@ -41,6 +58,7 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
 - **Pro Plano 8 (deploy / Supabase Cloud):**
   - **Canal Broadcast privado.** `lib/realtime/channel.ts` usa canal público e gravável (qualquer um com o código de 4 letras publica avisos → amplificação de recarga, sem vazamento de dado). Fechar com canal privado + RLS em `realtime.messages` quando mexer em RLS na migração pra Cloud. Risco aceito no MVP local (ver `DECISOES.md` R12).
 - **Dívida menor (qualquer sessão, sem plano fixo):**
+  - **Fluidez nas telas restantes.** O padrão de fluidez (`<PageTransition>`, `<Skeleton>`, `<ButtonSpinner>`, gate `isPending`) foi aplicado só nas pilotos (home + sorteio) e aprovado. Falta replicar em: apostas, degustação, final, carteira, pix, entry e admin (e subtelas cadastros/participantes). Bom candidato pra abrir uma sessão. Lista detalhada em `.agents/tasks/fluidez-ui-remaining.md` (scratch local, gitignored).
   - **`withIdempotency` do `placeBet` guarda também as falhas** (`lib/server/battle/bet.ts`): uma retentativa com a mesma chave recebe pra sempre a recusa antiga. Hoje a UI gera UUID novo por clique, então não trava ninguém; corrigir pra gravar só sucesso.
   - **Estados "encerrado" mais ricos.** O slip de aposta e o questionário já derivam fechado no cliente; falta o mesmo polimento em casos de borda (ex.: fase virou enquanto a aba estava aberta sem aviso).
 
@@ -60,12 +78,12 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
 | 2 | `lib/game` — odds, scoring, settlement, pot, draw, boosts, phases, awards, auction, resale (TS puro, TDD) | feito | `plans/2026-10-13-lib-game.md` |
 | 3 | Identidade — sessão anônima no servidor, nome + PIN, trocar de pessoa, PIN do admin, reset de PIN | feito | `plans/2026-10-13-identidade.md` |
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
-| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | implementado + revisado (PR pendente) | `plans/2026-10-15-dia-do-evento.md` |
-| 6 | Leilão e vitrine | pendente | — |
+| 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | feito | `plans/2026-10-15-dia-do-evento.md` |
+| 6 | Leilão e vitrine | pendente (próximo) | — |
 | 7 | TV, patrocínio, troféus e ensaio | pendente | — |
 | 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
 
-Status possíveis: **pendente** · **em andamento** · **feito**. (Plano 4 mergeado no PR #4.)
+Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–5 mergeados nos PRs #1–#5.)
 
 Cada plano roda numa **branch própria** (ex.: `fundacao`) criada a partir de `main`, e termina num **PR** para revisão humana antes do merge. Ver `AGENTS.md`.
 
@@ -167,3 +185,4 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 15/10/2026 — Plano 5, Task 17: home do dia (`nowCard`/`homeCta` cobrem as fases do dia com os textos do canvas, link pra degustação/apostas/final por fase) e fecho do plano. Evento `NTAU` + PIN do admin criados pra o teste manual. 461 testes verdes, build limpo.
 - 15/10/2026 — Plano 5, revisão multi-modelo (NEEDS_CHANGES, 22 issues). Fix pass (todos os High/Important, TDD RED→GREEN): sementes `tasting_seed`/`boost_seed` fora do grant público (migration `0010`, teste RLS); admin não vota/dá nota; `placeBet` trava o mercado (não a opção); `readReveal` filtra por `reveal_step`; `readOdds` filtra por stage; `readVotes` fase-aware; revelações idempotentes; pódio sem depender do 3º; check-in com UI no painel; `resetDb` determinístico (fim do deadlock intermitente). 476 testes verdes.
 - 15/10/2026 — Plano 5, minors baratos pós-revisão: `lib/server/read/*` propagam erro do Supabase (`unwrap`); estados "encerrado"/finalista no cliente (apostas e final) via `MeRead.isFinalist`; timeout no `emitTopic`. Minors restantes mapeados no ROADMAP ("Dívida técnica mapeada") e `DECISOES.md` R12. 479 testes verdes, lint/typecheck/build limpos, suíte roda 3× sem flutuação. **Plano 5 pronto pro PR.**
+- 15/10/2026 — **PR #5 (Plano 5) mergeado na `main`** (merge commit `886febb`). Antes do merge, uma rodada de polimento pós-teste manual, cada frente num worktree próprio com implement-and-review (todas aprovadas) e integrada no PR #5: (a) pilha visual — 404, roleta de suspense no sorteio, painel admin de progresso, home com sorteio embutido, painel do organizador fiel ao canvas, checklist de 2 linhas, padding do botão de re-roll; (b) **fluidez piloto** — `app/_ui/` com `<PageTransition>` (framer-motion `14.3.0` exato), `<Skeleton>`, `<ButtonSpinner>` + `lib/ui/button-state.ts`, aplicado em home + sorteio; (c) **sorteio unificado** — 1 botão sorteia os dois, re-roll atrás de "Rodar novamente"; (d) **ui-apostas-notas** — "Notas enviadas" na home, botão de aposta desabilitado com "Saldo insuficiente", bilhete read-only com odds na home; (e) **cache por pessoa** — queryKeys com identidade do participante (`lib/ui/person-query-key.ts`) + skeleton, fim do flash entre usuários (cosmético); (f) **polimento final** — flick do painel admin resolvido com gate `isPending` (migrados os 4 gates `!data`→`isPending`), home do finalista ("Você está na final"), bilhete "Ver minhas apostas", e **bônus de coragem comprimido na final** (cortes 30/60/90s; qualif intacta 60/120/180s) via `courageBonusPct(elapsedMs, stage)`. Também: nota no AGENTS.md esclarecendo que reset é só local e prod é aditivo (`db push`, sem seed); `dev:mock`/`seed` resilientes (não recriam o evento do `seed.sql`). Diagnósticos read-only guiaram os dois bugfixes (flash entre usuários e flick de loading) e a decisão do bônus (Opção B). ~497 testes verdes, lint/typecheck/build limpos. Worktrees e branches de feature removidos; repo limpo na `main`. **Próximo: planejar o Plano 6 (Leilão e vitrine).**
