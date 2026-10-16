@@ -18,6 +18,14 @@ export function nameToSave(draft: string, saved: string | null, listed: boolean)
   return name;
 }
 
+/**
+ * Campo travado: anunciado, ou com o anúncio a caminho (digitar ali armaria
+ * um salvamento que o servidor recusa e o campo travaria com nome não salvo).
+ */
+export function nameFieldLocked(listed: boolean, listingPending: boolean): boolean {
+  return listed || listingPending;
+}
+
 /** Texto discreto do estado do salvamento automático. */
 export function nameStatusText(status: NameStatus): string | null {
   switch (status) {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { NAME_AUTOSAVE_MS, nameStatusText, nameToSave } from "../../lib/ui/gift-name";
+import {
+  NAME_AUTOSAVE_MS,
+  nameFieldLocked,
+  nameStatusText,
+  nameToSave,
+} from "../../lib/ui/gift-name";
 
 describe("nameToSave", () => {
   it("should wait 800ms after the last key before saving", () => {
@@ -23,6 +28,20 @@ describe("nameToSave", () => {
 
   it("should not save while the gift is listed", () => {
     expect(nameToSave("Bule", "Caneca", true)).toBeNull();
+  });
+});
+
+describe("nameFieldLocked", () => {
+  it("should leave the field editable while the gift is not listed", () => {
+    expect(nameFieldLocked(false, false)).toBe(false);
+  });
+
+  it("should lock the field while the gift is listed", () => {
+    expect(nameFieldLocked(true, false)).toBe(true);
+  });
+
+  it("should lock the field while the listing is being sent", () => {
+    expect(nameFieldLocked(false, true)).toBe(true);
   });
 });
 

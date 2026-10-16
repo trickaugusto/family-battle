@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import type { MyGift } from "../../../../lib/server/read/showcase";
 import { registerGiftAction, setListingAction } from "../../../../lib/server/actions/showcase";
-import { nameStatusText } from "../../../../lib/ui/gift-name";
+import { nameFieldLocked, nameStatusText } from "../../../../lib/ui/gift-name";
 import { listButton, stepListPrice } from "../../../../lib/ui/showcase-view";
 import { useNameAutosave } from "../../../../lib/ui/use-name-autosave";
 import { ButtonSpinner } from "../../../_ui/button-spinner";
@@ -12,8 +12,9 @@ import styles from "./vitrine.module.css";
 
 /**
  * Um presente meu: "O que tinha dentro?" (salva sozinho) + preço na vitrine
- * (canvas "Meus presentes"). O campo só trava quando o presente está anunciado:
- * travar durante o salvamento derrubaria o foco de quem está digitando.
+ * (canvas "Meus presentes"). O campo trava quando o presente está anunciado
+ * ou com o anúncio/retirada a caminho (`pending`), nunca durante o salvamento
+ * automático: isso derrubaria o foco de quem está digitando.
  */
 function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift; open: boolean; onChanged: () => void }) {
   const [price, setPrice] = useState(gift.listedPrice ?? Math.max(10, gift.paid));
@@ -69,7 +70,7 @@ function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift;
         className={styles.input}
         value={name.draft}
         maxLength={40}
-        disabled={listed}
+        disabled={nameFieldLocked(listed, pending)}
         onChange={(e) => name.onType(e.target.value)}
         onBlur={() => void name.flush()}
         placeholder="Ex: Meias de rena"
