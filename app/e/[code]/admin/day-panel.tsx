@@ -8,7 +8,10 @@ import { AuctioneerPanel } from "./auctioneer/auctioneer-panel";
 import { CheckinList } from "./checkin-list";
 import { CloseEventControl } from "./close-event";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
+import { advanceCtaState, nextRevealLabel } from "../../../../lib/ui/admin-day-cta";
+import { buttonState } from "../../../../lib/ui/button-state";
 import { revealView } from "../../../../lib/ui/reveal-view";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
 import {
   advancePhaseAction,
@@ -56,6 +59,9 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
   const revealLoading = reveal.isPending;
   const revStep = reveal.data?.revealStep ?? 0;
   const rv = revealView(phase, revStep);
+
+  const advanceCta = advanceCtaState({ pending, confirmable, cta: step?.cta ?? "" });
+  const closeNowCta = buttonState({ pending, idleLabel: "Fechar apostas agora" });
 
   const advance = (confirm: boolean): void => {
     if (!step) return;
@@ -123,22 +129,43 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </ul>
       ) : null}
 
-      {showReveals && !revealLoading && rv && !rv.isLast ? (
-        <button type="button" className={styles.cta} disabled={pending} onClick={nextReveal}>
-          Mostrar: {rv.steps[revStep + 1]}
+      {showReveals && !revealLoading && rv && !rv.isLast && rv.steps[revStep + 1] ? (
+        <button
+          type="button"
+          className={`${styles.cta} ${actionButtonClass}`}
+          disabled={pending}
+          aria-busy={pending}
+          onClick={nextReveal}
+        >
+          {nextRevealLabel(rv.steps[revStep + 1]!)}
+          {pending ? <ButtonSpinner /> : null}
         </button>
       ) : null}
 
       {step && !step.final ? (
-        <button type="button" className={styles.cta} disabled={pending} onClick={() => advance(confirmable)}>
-          {confirmable ? "Avançar mesmo assim" : step.cta}
+        <button
+          type="button"
+          className={`${styles.cta} ${actionButtonClass}`}
+          disabled={advanceCta.disabled}
+          aria-busy={advanceCta.busy}
+          onClick={() => advance(confirmable)}
+        >
+          {advanceCta.label}
+          {advanceCta.busy ? <ButtonSpinner /> : null}
         </button>
       ) : null}
       {!step ? <p className={styles.done}>Evento encerrado. Obrigado por organizar!</p> : null}
 
       {step?.closeable ? (
-        <button type="button" className={styles.secondary} disabled={pending} onClick={closeNow}>
-          Fechar apostas agora
+        <button
+          type="button"
+          className={`${styles.secondary} ${actionButtonClass}`}
+          disabled={closeNowCta.disabled}
+          aria-busy={closeNowCta.busy}
+          onClick={closeNow}
+        >
+          {closeNowCta.label}
+          {closeNowCta.busy ? <ButtonSpinner /> : null}
         </button>
       ) : null}
 
