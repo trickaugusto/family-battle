@@ -105,6 +105,14 @@
   font-size: 30px;
 }
 
+.giftPhoto {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 24px;
+  background: rgba(14, 12, 22, 0.15);
+}
+
 .awards {
   display: flex;
   flex-direction: column;
