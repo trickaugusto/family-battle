@@ -207,18 +207,23 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
 
 function DishHeader({ dish, pos, total, score }: { dish: TastingDish; pos: number; total: number; score: string }) {
   return (
-    <div className={styles.dishHeader}>
-      <div>
-        <span className={styles.dishPos}>
-          Prato {pos} de {total}
-        </span>
-        <span className={styles.dishNumber}>#{dish.tastingNumber ?? pos}</span>
-        <span className={styles.dessertName}>{dish.dessertName ?? ""}</span>
+    <>
+      {dish.photoUrl ? (
+        <img className={styles.dishPhoto} src={dish.photoUrl} alt={dish.dessertName ?? `Prato ${dish.tastingNumber ?? pos}`} />
+      ) : null}
+      <div className={styles.dishHeader}>
+        <div>
+          <span className={styles.dishPos}>
+            Prato {pos} de {total}
+          </span>
+          <span className={styles.dishNumber}>#{dish.tastingNumber ?? pos}</span>
+          <span className={styles.dessertName}>{dish.dessertName ?? ""}</span>
+        </div>
+        <div className={styles.scoreBox}>
+          <span className={styles.scoreLabel}>Sua nota</span>
+          <span className={styles.scoreValue}>{score}</span>
+        </div>
       </div>
-      <div className={styles.scoreBox}>
-        <span className={styles.scoreLabel}>Sua nota</span>
-        <span className={styles.scoreValue}>{score}</span>
-      </div>
-    </div>
+    </>
   );
 }

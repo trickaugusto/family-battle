@@ -133,6 +133,13 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  object-fit: cover;
+}
+
+/* Quando é uma foto de verdade (um <img>), sem borda tracejada. */
+img.photo {
+  border-style: solid;
+  border-color: var(--border);
 }
 
 .listingText {
@@ -198,6 +205,14 @@
 .label {
   font-size: 13px;
   font-weight: 700;
+}
+
+.giftPhoto {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
 }
 
 .input {
