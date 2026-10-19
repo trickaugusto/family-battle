@@ -346,6 +346,8 @@ Artboard: `npm run artboard -- "Celular · Oferecimento master"`. Textos: "PATRO
 - [ ] Step 2: implementar o componente e ligar nas duas telas (a terceira, o logo, é da Task 18).
 - [ ] Step 3: `npx vitest run tests/ui` verde (sem regressão) + `npm run typecheck`. Commit.
 
+**Decisão de implementação (Task 20, 19/10):** a foto da sobremesa **não** fica no sorteio — o prato só nasce em `draw_closed`, e o sorteio só existe em `draw_open`. Ficou num card da home do cozinheiro (`app/e/[code]/home/dish-photo.tsx`), com o id vindo de `MeRead.ownDishId` (service, keyed pelo auth_uid, sem esperar o check-in).
+
 ### Task 21: Fluidez em `final` — Onda 3
 
 **Files:** Create `app/e/[code]/final/loading.tsx`; Modify `app/e/[code]/final/final-view.tsx`.
