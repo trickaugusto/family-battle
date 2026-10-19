@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { signMediaUrls } from "../media/sign";
 import { resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
@@ -45,13 +46,13 @@ type Row = {
   price_cents: number | null;
 };
 
-function toSponsor(row: Row): Sponsor {
+function toSponsor(row: Row, urls: ReadonlyMap<string, string>): Sponsor {
   return {
     id: row.id,
     name: row.name,
     slogan: row.slogan,
-    // O bucket é privado: a URL assinada entra na Task 6 (mídia).
-    logoUrl: null,
+    // O bucket é privado: só a URL assinada serve a imagem.
+    logoUrl: row.logo_path ? urls.get(row.logo_path) ?? null : null,
     tier: row.tier,
     paid: row.paid,
     priceCents: row.price_cents,
@@ -81,7 +82,8 @@ export async function readSponsors(client: SupabaseClient, code: string): Promis
       "sponsors",
     ) ?? [];
 
-  const all = rows.map(toSponsor);
+  const urls = await signMediaUrls(rows.map((r) => r.logo_path));
+  const all = rows.map((r) => toSponsor(r, urls));
   const paidOf = (tier: SponsorTier): Sponsor[] => all.filter((s) => s.paid && s.tier === tier);
   return {
     phase: ev.phase,

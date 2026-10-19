@@ -80,6 +80,19 @@ describe("readSponsors", () => {
     expect(await readSponsors(client, "ZZZZ")).toBeNull();
   });
 
+  it("should sign the logo url, because the bucket is private", async () => {
+    const client = await authedClient();
+    const { code, eventId } = await seed(client, "guest");
+    const path = `${eventId}/sponsor-logo/${eventId}.jpg`;
+    await queryTestDb(
+      `update sponsors set logo_path = '${path}' where event_id = '${eventId}' and tier = 'gold' and paid`,
+    );
+    const read = await readSponsors(client, code);
+    const gold = read?.golds[0];
+    expect(gold?.logoUrl).toContain("/storage/v1/object/sign/event-media/");
+    expect(gold?.logoUrl).toContain("token=");
+  });
+
   it("should leave the logo url null while there is no logo", async () => {
     const client = await authedClient();
     const { code } = await seed(client, "guest");
