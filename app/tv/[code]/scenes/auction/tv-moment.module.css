@@ -1,0 +1,87 @@
+/* Animações grandes do leilão na TV ("VENDIDO!"/"SEM LANCE..."), 1920×1080. */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.soldLayer {
+  background: radial-gradient(circle at center, rgba(212, 255, 58, 0.26), rgba(14, 12, 22, 0.82) 68%);
+}
+
+.passLayer {
+  background: radial-gradient(circle at center, rgba(164, 159, 191, 0.16), rgba(14, 12, 22, 0.86) 68%);
+}
+
+.stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 56px 96px;
+  border-radius: 48px;
+  background: #0e0c16;
+}
+
+.soldStamp {
+  border: 12px solid #d4ff3a;
+  box-shadow: 0 0 0 8px #0e0c16, 0 40px 120px rgba(212, 255, 58, 0.4);
+}
+
+.passStamp {
+  border: 10px solid #a49fbf;
+  background: #1a1726;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+}
+
+.headline {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: #d4ff3a;
+}
+
+.passHeadline {
+  font-size: 160px;
+  color: #a49fbf;
+}
+
+.sub {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  color: #f5f3ff;
+  text-align: center;
+  max-width: 1100px;
+}
+
+.face {
+  width: 160px;
+  height: 160px;
+}
+
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 34px;
+  border-radius: 6px;
+}
+
+.drop {
+  position: absolute;
+  top: -80px;
+  width: 6px;
+  height: 44px;
+  border-radius: 6px;
+  background: linear-gradient(to bottom, rgba(164, 159, 191, 0), rgba(164, 159, 191, 0.7));
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuction, useSponsors } from "../../../../../lib/realtime/hooks";
+import { momentAnnouncement } from "../../../../../lib/ui/auction-moment";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
 import {
   blockPosition,
@@ -11,6 +12,8 @@ import {
 } from "../../../../../lib/ui/tv/auction-view";
 import { Skeleton } from "../../../../_ui/skeleton";
 import styles from "./auction.module.css";
+import { TvAuctionMoment } from "./tv-moment";
+import { useTvMoment } from "./use-tv-moment";
 
 /** Cofre do presente no martelo — mesma silhueta do artboard, sem animação. */
 function MysteryIcon() {
@@ -55,6 +58,7 @@ function SaleRow({ row }: { row: SalesFeedRow }) {
 export default function AuctionScene({ code, identity }: TvSceneProps) {
   const auction = useAuction(code, identity);
   const sponsors = useSponsors(code, identity);
+  const { moment, dismiss } = useTvMoment(code, identity);
 
   if (auction.isPending) {
     return (
@@ -74,6 +78,10 @@ export default function AuctionScene({ code, identity }: TvSceneProps) {
 
   return (
     <div className={styles.screen}>
+      <div className={styles.srOnly} role="status" aria-atomic="true">
+        {moment ? momentAnnouncement(moment) : ""}
+      </div>
+      <TvAuctionMoment moment={moment} onDone={dismiss} />
       <header className={styles.topBar}>
         <div className={styles.brandCol}>
           <div className={styles.brand}>FAMILY BATTLE</div>
