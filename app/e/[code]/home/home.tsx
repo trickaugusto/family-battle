@@ -12,6 +12,7 @@ import { readMe } from "../../../../lib/server/read/me";
 import { readOdds } from "../../../../lib/server/read/odds";
 import { WalletPill } from "../../../_ui/wallet-pill";
 import { DrawReveal } from "./draw-reveal";
+import { DishPhoto } from "./dish-photo";
 import { BetTicket } from "./bet-ticket";
 import { RoleToggleButton } from "./role-toggle";
 import { SwitchPersonButton } from "./switch-person-button";
@@ -134,6 +135,8 @@ export async function Home({
       ) : null}
 
       {ticket.length > 0 ? <BetTicket code={code} rows={ticket} /> : null}
+
+      {role === "cook" ? <DishPhoto code={code} identity={participantId} phase={phase} /> : null}
 
       {isCook && drawComplete && myDraw ? (
         <DrawReveal

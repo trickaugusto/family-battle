@@ -8,6 +8,7 @@ import { nameFieldLocked, nameStatusText } from "../../../../lib/ui/gift-name";
 import { listButton, stepListPrice } from "../../../../lib/ui/showcase-view";
 import { useNameAutosave } from "../../../../lib/ui/use-name-autosave";
 import { ButtonSpinner } from "../../../_ui/button-spinner";
+import { PhotoInput } from "../../../_ui/photo-input";
 import styles from "./vitrine.module.css";
 
 /**
@@ -81,6 +82,9 @@ function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift;
       <span className={styles.muted}>
         {listed ? "Pra mudar o nome, tire da vitrine antes." : "Aparece no encerramento da TV. Pra revender, o nome é obrigatório."}
       </span>
+
+      <span className={styles.label}>Foto do presente aberto</span>
+      <PhotoInput code={code} kind="gift" targetId={gift.itemId} onUploaded={() => onChanged()} />
 
       {open ? (
         <>
