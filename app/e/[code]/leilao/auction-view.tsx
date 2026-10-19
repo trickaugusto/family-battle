@@ -4,56 +4,62 @@ import Link from "next/link";
 
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useAuction, useWallet } from "../../../../lib/realtime/hooks";
+import type { AuctionRead } from "../../../../lib/server/read/auction";
 import { richList } from "../../../../lib/ui/auction-view";
-import { useSoldCelebration } from "../../../../lib/ui/use-sold-celebration";
+import { AuctionMoments } from "../../../_ui/auction-moments";
+import { BackButton } from "../../../_ui/back-button";
 import { Skeleton } from "../../../_ui/skeleton";
-import { SoldCelebration } from "../../../_ui/sold-celebration";
+import { WalletPill } from "../../../_ui/wallet-pill";
 import styles from "./leilao.module.css";
 
 function Header({ code, balance }: { code: string; balance: number | null }) {
   return (
     <header className={styles.header}>
-      <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
-        ‹
-      </Link>
+      <div className={styles.topRow}>
+        <BackButton href={`/e/${code}`} ariaLabel="Voltar ao início" />
+        <WalletPill code={code} balance={balance} />
+      </div>
       <span className={styles.kicker}>LEILÃO · NATAL 2026</span>
-      <Link href={`/e/${code}/carteira`} className={styles.coins} aria-label="Meu saldo">
-        <span aria-hidden>◉</span>
-        {balance ?? "—"}
-      </Link>
     </header>
   );
 }
 
 /**
  * Leilão no celular: presente no martelo, meu saldo, últimas vendas e "Mais
- * ricos agora". Toda venda da casa toca o "VENDIDO!" pra todo mundo (D13).
+ * ricos agora". Toda venda da casa toca o "VENDIDO!" e todo "Sem lance" toca
+ * o "SEM LANCE..." pra todo mundo (D13).
  */
 export function AuctionView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
   const auction = useAuction(code, participantId);
   const wallet = useWallet(code, participantId);
-  const celebration = useSoldCelebration(code, participantId);
   const balance = wallet.data?.balance ?? null;
 
-  if (auction.isPending) {
-    return (
-      <main className={styles.screen}>
-        <Header code={code} balance={balance} />
-        <Skeleton variant="card" />
-        <Skeleton variant="line" count={4} />
-      </main>
-    );
-  }
+  // Os momentos ficam fora do `isPending`: a região viva é persistente e o
+  // hook não remonta entre o carregando e o carregado.
+  return (
+    <>
+      <AuctionMoments code={code} identity={participantId} />
+      {auction.isPending ? (
+        <main className={styles.screen}>
+          <Header code={code} balance={balance} />
+          <Skeleton variant="card" />
+          <Skeleton variant="line" count={4} />
+        </main>
+      ) : (
+        <AuctionBody code={code} data={auction.data} balance={balance} />
+      )}
+    </>
+  );
+}
 
-  const data = auction.data;
+function AuctionBody({ code, data, balance }: { code: string; data: AuctionRead | null | undefined; balance: number | null }) {
   const phase = data?.phase ?? "";
   const rich = data ? richList(data.ranking, data.meId) : [];
 
   return (
     <main className={styles.screen}>
       <Header code={code} balance={balance} />
-      <SoldCelebration sale={celebration.sale} onDone={celebration.dismiss} />
 
       {phase === "auction" && data?.current ? (
         <section className={styles.hammer}>

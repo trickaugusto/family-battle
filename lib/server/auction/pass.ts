@@ -18,6 +18,7 @@ export type PassItemResult =
  * passes que o leiloeiro viu: o último presente da fila volta a ser o atual
  * depois de passar, então uma retentativa com chave nova cairia nele de novo
  * e o removeria. Item velho ou passe já aplicado → `not_current`.
+ * Grava `passed_at` (relógio da ação) pra animação "SEM LANCE..." nos celulares.
  * Idempotente por `idempotencyKey`.
  */
 export function passCurrentItem(input: {
@@ -25,6 +26,7 @@ export function passCurrentItem(input: {
   itemId: string;
   expectedPassCount: number;
   idempotencyKey: string;
+  nowMs: number;
 }): Promise<PassItemResult> {
   return withTx(async (tx): Promise<PassItemResult> => {
     const auction = await adminAuction(tx, input.adminAuthUid);
@@ -47,7 +49,8 @@ export function passCurrentItem(input: {
       await tx.execute(sql`
         update auction_items
         set pass_count = ${next.passCount}, status = ${next.status}::auction_status,
-            queue_pos = coalesce(${next.queuePos}::int, queue_pos)
+            queue_pos = coalesce(${next.queuePos}::int, queue_pos),
+            passed_at = to_timestamp(${input.nowMs} / 1000.0)
         where id = ${current.id}
       `);
       return { ok: true, status: next.status };

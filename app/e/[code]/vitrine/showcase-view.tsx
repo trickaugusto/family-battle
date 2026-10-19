@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import type { ShowcaseListing } from "../../../../lib/server/read/showcase";
@@ -8,9 +7,10 @@ import { buyListingAction } from "../../../../lib/server/actions/showcase";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useShowcase, useWallet } from "../../../../lib/realtime/hooks";
 import { buyButton, buyErrorText } from "../../../../lib/ui/showcase-view";
-import { useSoldCelebration } from "../../../../lib/ui/use-sold-celebration";
+import { AuctionMoments } from "../../../_ui/auction-moments";
+import { BackButton } from "../../../_ui/back-button";
 import { Skeleton } from "../../../_ui/skeleton";
-import { SoldCelebration } from "../../../_ui/sold-celebration";
+import { WalletPill } from "../../../_ui/wallet-pill";
 import { ListingSheet, type SheetTarget } from "./listing-sheet";
 import { MyGifts } from "./my-gifts";
 import styles from "./vitrine.module.css";
@@ -24,13 +24,13 @@ function toTarget(l: ShowcaseListing): SheetTarget {
 /**
  * Vitrine de revenda (canvas "Celular · Vitrine de revenda"): anúncios com
  * "Comprar" + confirmação, e "Meus presentes" pra registrar e anunciar. A
- * revenda não anima; o "VENDIDO!" aqui é só das vendas da casa (leilão).
+ * revenda não anima; o "VENDIDO!" e o "SEM LANCE..." aqui são só do leilão
+ * da casa.
  */
 export function ShowcaseView({ code, participantId, initialTab }: { code: string; participantId: string; initialTab: Tab }) {
   useEventChannel(code);
   const showcase = useShowcase(code, participantId);
   const wallet = useWallet(code, participantId);
-  const celebration = useSoldCelebration(code, participantId);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [target, setTarget] = useState<SheetTarget | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -67,18 +67,16 @@ export function ShowcaseView({ code, participantId, initialTab }: { code: string
 
   return (
     <main className={styles.screen}>
-      <SoldCelebration sale={celebration.sale} onDone={celebration.dismiss} />
+      <AuctionMoments code={code} identity={participantId} />
       <header className={styles.header}>
+        <div className={styles.topRow}>
+          <BackButton href={`/e/${code}/leilao`} ariaLabel="Voltar ao leilão" />
+          <WalletPill code={code} balance={wallet.data ? balance : null} />
+        </div>
         <div className={styles.titleBlock}>
-          <Link href={`/e/${code}/leilao`} className={styles.kicker}>
-            ‹ LEILÃO · VITRINE
-          </Link>
+          <span className={styles.kicker}>LEILÃO · VITRINE</span>
           <h1 className={styles.title}>Revenda de presentes</h1>
         </div>
-        <Link href={`/e/${code}/carteira`} className={styles.coins} aria-label="Meu saldo">
-          <span aria-hidden>◉</span>
-          {wallet.data ? balance : "—"}
-        </Link>
       </header>
 
       <nav className={styles.tabs}>

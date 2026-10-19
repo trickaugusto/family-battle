@@ -28,8 +28,8 @@ const CONFETTI = Array.from({ length: PIECES }, (_, i) => {
 /**
  * Animação "VENDIDO!" de venda da casa: carimbo que entra girando e
  * encolhendo, com tremida e confete, e some sozinho. Camada fixa sem
- * `pointer-events` (não é modal, não rouba foco). Com `prefers-reduced-motion`
- * vira um fade simples.
+ * `pointer-events` (não é modal, não rouba foco); quem anuncia é a região
+ * viva do `AuctionMoments`. Com `prefers-reduced-motion` vira um fade simples.
  */
 export function SoldCelebration({ sale, onDone }: { sale: AuctionSale | null; onDone: () => void }) {
   const reduce = useReducedMotion() ?? false;
@@ -48,8 +48,7 @@ export function SoldCelebration({ sale, onDone }: { sale: AuctionSale | null; on
         <motion.div
           key={sale.itemId}
           className={`${styles.layer} ${sale.toMe ? styles.mine : ""}`}
-          role="status"
-          aria-live="assertive"
+          aria-hidden="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

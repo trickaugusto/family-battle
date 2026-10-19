@@ -17,6 +17,15 @@ export interface AuctionSale {
   toAdmin: boolean;
 }
 
+/** Último "Sem lance": base da animação "SEM LANCE..." (R12, como a venda). */
+export interface AuctionPass {
+  itemId: string;
+  number: number;
+  passCount: number;
+  removed: boolean;
+  passedAtMs: number;
+}
+
 export interface RankingRow {
   participantId: string;
   name: string;
@@ -31,6 +40,7 @@ export interface AuctionRead {
   counts: { total: number; queued: number; sold: number; removed: number; unsold: number };
   lastSale: AuctionSale | null;
   recentSales: AuctionSale[];
+  lastPass: AuctionPass | null;
   ranking: RankingRow[];
 }
 
@@ -71,9 +81,22 @@ function sales(items: ItemRow[], people: Map<string, { name: string; role: strin
     .sort((a, b) => b.soldAtMs - a.soldAtMs);
 }
 
+/** Passe mais recente (`passed_at` é sobrescrito a cada "Sem lance"). */
+function lastPass(items: ItemRow[]): AuctionPass | null {
+  let latest: AuctionPass | null = null;
+  for (const i of items) {
+    if (i.passed_at === null) continue;
+    const passedAtMs = new Date(i.passed_at).getTime();
+    if (latest && latest.passedAtMs >= passedAtMs) continue;
+    latest = { itemId: i.id, number: i.number, passCount: i.pass_count, removed: i.status === "removed", passedAtMs };
+  }
+  return latest;
+}
+
 /**
  * Estado público do leilão (RLS `read_in_event`): presente no martelo,
- * contadores, últimas vendas (base da animação "VENDIDO!") e o ranking de
+ * contadores, últimas vendas (base da animação "VENDIDO!"), o último
+ * "Sem lance" (base da animação "SEM LANCE...") e o ranking de
  * saldos (`balance_ranking`, vazio antes de `auction`).
  */
 export async function readAuction(client: SupabaseClient, code: string): Promise<AuctionRead | null> {
@@ -94,6 +117,7 @@ export async function readAuction(client: SupabaseClient, code: string): Promise
     counts: counts(items),
     lastSale: sold[0] ?? null,
     recentSales: sold.slice(0, RECENT),
+    lastPass: lastPass(items),
     ranking: (ranking ?? []).map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance })),
   };
 }

@@ -10,35 +10,22 @@
 
 .header {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
 
-.back {
-  font-size: 24px;
-  color: var(--muted);
-}
-
 .kicker {
-  flex-grow: 1;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
   color: var(--gold);
-}
-
-.coins {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--pill-gold-bg);
-  color: var(--gold);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
 }
 
 .hammer {

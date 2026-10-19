@@ -50,20 +50,6 @@
   font-size: 12px;
 }
 
-.coinPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--pill-gold-bg);
-  color: var(--gold);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 18px;
-  text-decoration: none;
-}
 
 .nowCard {
   border-radius: 28px;

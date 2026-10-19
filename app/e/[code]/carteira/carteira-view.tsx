@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import { keepEntry, ledgerLabel, type LedgerFilter } from "../../../../lib/ui/ledger-view";
+import { BackButton } from "../../../_ui/back-button";
 import { Skeleton } from "../../../_ui/skeleton";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useWallet } from "../../../../lib/realtime/hooks";
@@ -14,6 +14,15 @@ const FILTERS: { key: LedgerFilter; label: string }[] = [
   { key: "gains", label: "Ganhos" },
   { key: "spends", label: "Gastos" },
 ];
+
+function Header({ code }: { code: string }) {
+  return (
+    <header className={styles.header}>
+      <BackButton href={`/e/${code}`} ariaLabel="Voltar ao início" />
+      <span className={styles.kicker}>CARTEIRA · NATAL 2026</span>
+    </header>
+  );
+}
 
 export function CarteiraView({ code, participantId }: { code: string; participantId: string }) {
   useEventChannel(code);
@@ -28,12 +37,7 @@ export function CarteiraView({ code, participantId }: { code: string; participan
   if (wallet.isPending) {
     return (
       <main className={styles.screen}>
-        <header className={styles.header}>
-          <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
-            ‹
-          </Link>
-          <span className={styles.kicker}>CARTEIRA · NATAL 2026</span>
-        </header>
+        <Header code={code} />
         <Skeleton variant="card" />
         <Skeleton variant="line" count={3} />
       </main>
@@ -42,12 +46,7 @@ export function CarteiraView({ code, participantId }: { code: string; participan
 
   return (
     <main className={styles.screen}>
-      <header className={styles.header}>
-        <Link href={`/e/${code}`} className={styles.back} aria-label="Voltar ao início">
-          ‹
-        </Link>
-        <span className={styles.kicker}>CARTEIRA · NATAL 2026</span>
-      </header>
+      <Header code={code} />
 
       <section className={styles.balanceCard}>
         <span className={styles.balanceLabel}>◉ SALDO</span>

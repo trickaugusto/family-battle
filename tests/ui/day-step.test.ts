@@ -40,11 +40,24 @@ describe("dayStep", () => {
       cta: "Iniciar leilão",
       to: "auction",
       closeable: false,
+      final: false,
     });
   });
 
   it("should offer closing the event during the auction", () => {
-    expect(dayStep("auction")).toEqual({ chip: "LEILÃO", cta: "Encerrar evento", to: "closed", closeable: false });
+    expect(dayStep("auction")).toEqual({
+      chip: "LEILÃO",
+      cta: "Encerrar leilão e evento",
+      to: "closed",
+      closeable: false,
+      final: true,
+    });
+  });
+
+  it("should mark only closing the event as the final step", () => {
+    expect(dayStep("tasting")?.final).toBe(false);
+    expect(dayStep("final_betting")?.final).toBe(false);
+    expect(dayStep("auction")?.final).toBe(true);
   });
 
   it("should offer nothing once closed", () => {

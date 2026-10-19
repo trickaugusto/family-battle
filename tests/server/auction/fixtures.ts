@@ -132,12 +132,13 @@ export type ItemRow = {
   opened_name: string | null;
   listed_price: number | null;
   sold_at: Date | null;
+  passed_at: Date | null;
 };
 
 export async function items(env: AuctionEnv): Promise<ItemRow[]> {
   return [
     ...(await queryTestDb<ItemRow>(
-      `select id, number, queue_pos, start_bid, status, pass_count, buyer_id, owner_id, price, opened_name, listed_price, sold_at
+      `select id, number, queue_pos, start_bid, status, pass_count, buyer_id, owner_id, price, opened_name, listed_price, sold_at, passed_at
        from auction_items where game_id = '${env.auctionId}' order by number`,
     )),
   ];

@@ -9,13 +9,20 @@ export interface DayStep {
   to: Phase;
   /** Fase de aposta: o painel mostra "fechar agora". */
   closeable: boolean;
+  /**
+   * Encerra o evento: o painel não mostra o botão grande, e sim um controle
+   * discreto no fim, longe do "Vendido!", sempre com confirmação.
+   */
+  final: boolean;
 }
 
 /**
  * Próxima transição do painel do organizador no dia do evento, de
  * `draw_closed` até o leilão (`auction → closed`). Em `closed` devolve null.
  */
-const STEPS: Partial<Record<Phase, Omit<DayStep, "closeable"> & { closeable?: boolean }>> = {
+const STEPS: Partial<
+  Record<Phase, Omit<DayStep, "closeable" | "final"> & { closeable?: boolean; final?: boolean }>
+> = {
   draw_closed: { chip: "SORTEIO FECHADO", cta: "Abrir check-in", to: "checkin" },
   checkin: { chip: "CHECK-IN", cta: "Sortear numeração e começar a degustação", to: "tasting" },
   tasting: { chip: "DEGUSTAÇÃO E NOTAS", cta: "Fechar notas e abrir apostas", to: "qualif_betting" },
@@ -34,13 +41,19 @@ const STEPS: Partial<Record<Phase, Omit<DayStep, "closeable"> & { closeable?: bo
     closeable: true,
   },
   grand_reveal: { chip: "GRANDE REVELAÇÃO", cta: "Iniciar leilão", to: "auction" },
-  auction: { chip: "LEILÃO", cta: "Encerrar evento", to: "closed" },
+  auction: { chip: "LEILÃO", cta: "Encerrar leilão e evento", to: "closed", final: true },
 };
 
 export function dayStep(phase: Phase): DayStep | null {
   const step = STEPS[phase];
   if (!step) return null;
-  return { chip: step.chip, cta: step.cta, to: step.to, closeable: step.closeable ?? false };
+  return {
+    chip: step.chip,
+    cta: step.cta,
+    to: step.to,
+    closeable: step.closeable ?? false,
+    final: step.final ?? false,
+  };
 }
 
 /** Fases de revelação, onde o painel mostra os sub-passos de suspense (reveal_step). */

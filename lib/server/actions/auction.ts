@@ -77,7 +77,7 @@ export async function passItemAction(code: string, input: unknown): Promise<Pass
   const parsed = passSchema.parse(input);
   const uid = await adminUid();
   if (!uid) return { ok: false, reason: "forbidden" };
-  const result = await passCurrentItem({ adminAuthUid: uid, ...parsed });
+  const result = await passCurrentItem({ adminAuthUid: uid, ...parsed, nowMs: Date.now() });
   if (result.ok) {
     revalidatePath(`/e/${code}/admin`);
     await emitTopic(code, "auction");
