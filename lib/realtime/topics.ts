@@ -16,6 +16,8 @@ export const QUERY_KEYS = [
   "auction",
   "showcase",
   "gifts",
+  "sponsors",
+  "closing",
 ] as const;
 
 export type QueryKey = (typeof QUERY_KEYS)[number];
@@ -46,8 +48,9 @@ const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
   // Venda, sem lance, registro, vitrine e cadastro de presentes: martelo,
   // vitrine, painel de presentes e o saldo (venda/compra mexem nele).
   auction: ["auction", "showcase", "gifts", "wallet"],
-  // Patrocínio é do Plano 7.
-  sponsors: [],
+  // Patrocinador cadastrado, pago ou com logo novo: só a lista de patrocínio
+  // (a TV e o celular leem dela pro chrome e pro oferecimento master).
+  sponsors: ["sponsors"],
 };
 
 /** Queries a invalidar quando chega um aviso de `topic`. */

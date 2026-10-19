@@ -27,8 +27,18 @@ describe("queryKeysForTopic", () => {
     expect(queryKeysForTopic("auction").sort()).toEqual(["auction", "gifts", "showcase", "wallet"]);
   });
 
-  it("should ignore topics with no query to refresh", () => {
-    const idle: RealtimeTopic[] = ["sponsors"];
-    for (const t of idle) expect(queryKeysForTopic(t)).toEqual([]);
+  it("should reload the sponsors query on a sponsors notice", () => {
+    expect(queryKeysForTopic("sponsors")).toEqual(["sponsors"]);
+  });
+
+  it("should reload the closing query on a phase notice", () => {
+    expect(queryKeysForTopic("phase")).toContain("closing");
+  });
+
+  it("should map every topic to known queries only", () => {
+    const topics: RealtimeTopic[] = ["phase", "bets", "wallet", "votes", "people", "auction", "sponsors"];
+    for (const t of topics) {
+      for (const key of queryKeysForTopic(t)) expect(QUERY_KEYS).toContain(key);
+    }
   });
 });

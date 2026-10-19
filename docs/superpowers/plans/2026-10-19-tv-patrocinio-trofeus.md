@@ -77,7 +77,7 @@ Branch de integração `plano-7` a partir da `main`; um worktree filho por worke
 
 - [x] Criar a branch `plano-7` a partir da `main` e salvar este plano.
 - [x] ROADMAP: Plano 7 "em andamento", arquivo na tabela, Histórico, ensaio movido pro Plano 8. Commit.
-- [ ] `npm run test:run && npm run lint && npm run typecheck` verdes (baseline 681).
+- [x] `npm run test:run && npm run lint && npm run typecheck` verdes (baseline confirmada: **683** testes em 116 arquivos — 681 da `main` + os 2 novos da Task 2).
 
 ### Task 1: Extrator de artboard e dependência do QR
 
@@ -96,19 +96,19 @@ Receita do extrator (o canvas guarda cada artboard duas vezes comprimido): achar
 
 **Files:** Create `lib/server/read/sponsors.ts`, `lib/server/read/closing.ts`; Modify `lib/realtime/hooks.ts`, `lib/realtime/topics.ts`, `lib/server/read/auction.ts`, `tests/ui/realtime-topics.test.ts`.
 
-Esta task escreve **só tipos e assinaturas**; os corpos lançam `new Error("não implementado")` e são preenchidos nas Tasks 5, 8 e 9. É o que deixa os workers compilarem contra servidor que ainda não existe. **Depois desta task, estes arquivos são read-only pros workers.**
+Esta task escreve **só tipos** — nenhum corpo de função. As pistas de UI só importam tipos, então é isso que elas precisam pra compilar em paralelo com a espinha do servidor; as funções de leitura nascem já implementadas e testadas nas Tasks 5, 8 e 9 (`AuctionRead` é a exceção: os dois campos novos entram aqui devolvendo `[]`, porque `readAuction` já existe e precisa continuar compilando). **Depois desta task, estes arquivos são read-only pros workers.**
 
 **Produces:**
-- `lib/server/read/sponsors.ts`: `type SponsorTier = "entrance" | "master" | "gold" | "silver"`; `interface Sponsor { id: string; name: string; slogan: string | null; tier: SponsorTier; logoUrl: string | null; paid: boolean; priceCents: number | null }`; `interface SponsorsRead { phase: string; entrance: Sponsor | null; masters: Sponsor[]; golds: Sponsor[]; silvers: Sponsor[]; all: Sponsor[] }` — `all` já traz os não-pagos quando quem lê é o admin (a policy decide), então não há flag de admin na leitura. `readSponsors(client: SupabaseClient, code: string): Promise<SponsorsRead | null>`.
-- `lib/server/read/closing.ts`: `interface AwardRow { kind: AwardKind; title: string; winnerName: string | null; sponsorName: string | null; prizeText: string | null }`; `interface ClosingRead { phase: string; counts: { sold: number; resales: number }; richest: { name: string; balance: number } | null; poorest: { name: string; balance: number } | null; topGift: { number: number; price: number; buyerName: string; openedName: string | null; photoUrl: string | null } | null; awards: AwardRow[]; balances: { participantId: string; name: string; balance: number }[]; pot: { potCents: number; firstCents: number; secondCents: number } | null }`; `readClosing(client, code): Promise<ClosingRead | null>`. `AwardKind` vem de `lib/game/awards.ts`; `title` são os nomes oficiais ("Paladar de ouro", "Rei/rainha da aposta", "Jurado justo").
+- `lib/server/read/sponsors.ts` (tipos só): `type SponsorTier = "entrance" | "master" | "gold" | "silver"`; `interface Sponsor { id: string; name: string; slogan: string | null; tier: SponsorTier; logoUrl: string | null; paid: boolean; priceCents: number | null }`; `interface SponsorsRead { phase: string; entrance: Sponsor | null; masters: Sponsor[]; golds: Sponsor[]; silvers: Sponsor[]; all: Sponsor[] }` — `all` já traz os não-pagos quando quem lê é o admin (a policy decide), então não há flag de admin na leitura. A função `readSponsors(client: SupabaseClient, code: string): Promise<SponsorsRead | null>` é da Task 5.
+- `lib/server/read/closing.ts` (tipos só): `interface AwardRow { kind: AwardKind; title: string; winnerName: string | null; sponsorName: string | null; prizeText: string | null }`; `interface ClosingRead { phase: string; counts: { sold: number; resales: number }; richest: { name: string; balance: number } | null; poorest: { name: string; balance: number } | null; topGift: { number: number; price: number; buyerName: string; openedName: string | null; photoUrl: string | null } | null; awards: AwardRow[]; balances: { participantId: string; name: string; balance: number }[]; pot: { potCents: number; firstCents: number; secondCents: number } | null }`; A função `readClosing(client, code): Promise<ClosingRead | null>` é da Task 8. `AwardKind` vem de `lib/game/awards.ts`; `title` são os nomes oficiais ("Paladar de ouro", "Rei/rainha da aposta", "Jurado justo").
 - `AuctionRead` ganha `upcoming: { itemId: string; number: number }[]` (os próximos 6 da fila, em `queue_pos`) e `resales: { itemId: string; number: number; name: string | null; sellerName: string; buyerName: string; price: number; atMs: number }[]` (mais recentes primeiro).
 - `hooks.ts`: `useSponsors(code, identity): UseQueryResult<SponsorsRead>` → `/api/e/${code}/sponsors`; `useClosing(code, identity): UseQueryResult<ClosingRead>` → `/api/e/${code}/closing`.
 - `topics.ts`: `QUERY_KEYS` ganha `"sponsors"` e `"closing"`; o mapa passa a ter `sponsors: ["sponsors"]` (hoje vazio). `phase` já é `QUERY_KEYS`, então o encerramento chega sozinho; `auction` não muda (revendas já estão sob ele).
 
-- [ ] Step 1: RED em `tests/ui/realtime-topics.test.ts` — `should reload the sponsors query on a sponsors notice`; `should reload the closing query on a phase notice`.
-- [ ] Step 2: rodar e ver FAIL.
-- [ ] Step 3: escrever os tipos, os stubs e o mapa.
-- [ ] Step 4: `npx vitest run tests/ui` PASS + `npm run typecheck` limpo. Commit. **Dispara as Ondas 1 e 2.**
+- [x] Step 1: RED em `tests/ui/realtime-topics.test.ts` — `should reload the sponsors query on a sponsors notice`; `should reload the closing query on a phase notice`.
+- [x] Step 2: rodar e ver FAIL.
+- [x] Step 3: escrever os tipos e o mapa (sem stub de função: o lint recusa parâmetro não usado, e tipo é o que a UI precisa).
+- [x] Step 4: `npx vitest run tests/ui` PASS + `npm run typecheck` limpo. Commit. **Dispara as Ondas 1 e 2.**
 
 ### Task 3: Migration `0013_tv_media.sql` e espelho no Drizzle
 

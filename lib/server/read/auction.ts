@@ -26,6 +26,24 @@ export interface AuctionPass {
   passedAtMs: number;
 }
 
+/** Próximo da fila, pro "A seguir" da TV. */
+export interface AuctionUpcoming {
+  itemId: string;
+  number: number;
+}
+
+/** Revenda entre participantes, pra lista "VENDAS E REVENDAS" da TV. */
+export interface AuctionResale {
+  itemId: string;
+  number: number;
+  /** Nome registrado do presente, se o comprador registrou. */
+  name: string | null;
+  sellerName: string;
+  buyerName: string;
+  price: number;
+  atMs: number;
+}
+
 export interface RankingRow {
   participantId: string;
   name: string;
@@ -42,6 +60,10 @@ export interface AuctionRead {
   recentSales: AuctionSale[];
   lastPass: AuctionPass | null;
   ranking: RankingRow[];
+  /** Os próximos da fila, depois do que está no martelo. */
+  upcoming: AuctionUpcoming[];
+  /** Revendas da vitrine, mais recentes primeiro. */
+  resales: AuctionResale[];
 }
 
 const RECENT = 5;
@@ -119,5 +141,8 @@ export async function readAuction(client: SupabaseClient, code: string): Promise
     recentSales: sold.slice(0, RECENT),
     lastPass: lastPass(items),
     ranking: (ranking ?? []).map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance })),
+    // Contratos declarados na Task 2 do Plano 7; a Task 9 os preenche.
+    upcoming: [],
+    resales: [],
   };
 }
