@@ -75,8 +75,8 @@ Branch de integração `plano-7` a partir da `main`; um worktree filho por worke
 
 ### Preparação
 
-- [ ] Criar a branch `plano-7` a partir da `main` e salvar este plano.
-- [ ] ROADMAP: Plano 7 "em andamento", arquivo na tabela, Histórico, ensaio movido pro Plano 8. Commit.
+- [x] Criar a branch `plano-7` a partir da `main` e salvar este plano.
+- [x] ROADMAP: Plano 7 "em andamento", arquivo na tabela, Histórico, ensaio movido pro Plano 8. Commit.
 - [ ] `npm run test:run && npm run lint && npm run typecheck` verdes (baseline 681).
 
 ### Task 1: Extrator de artboard e dependência do QR
@@ -87,10 +87,10 @@ Branch de integração `plano-7` a partir da `main`; um worktree filho por worke
 
 Receita do extrator (o canvas guarda cada artboard duas vezes comprimido): achar `about:blank#<uuid>\" title=\"<título>` pra resolver o título → uuid; achar `"<uuid>":{"mime":"text/html","compressed":true,"data":"<b64>"`; `gunzip(base64)`; do HTML resultante pegar o conteúdo de `<script type="__bundler/template">` e desescapar (`\"`, `\n`, `/`). Os 7 títulos deste plano: `TV · QR de entrada`, `TV · Odds ao vivo`, `TV · Revelação dos finalistas`, `TV · Grande revelação`, `TV · Leilão`, `TV · Encerramento`, `Celular · Oferecimento master`.
 
-- [ ] Step 1: escrever o script (padrão dos scripts de dev existentes, ex. `scripts/create-event.ts`: `tsx`, sem teste automatizado).
-- [ ] Step 2: rodar pros 7 títulos e conferir que cada arquivo tem o markup da cena (e não o loader "Unpacking...").
-- [ ] Step 3: `.artboards/` no `.gitignore`; nota no AGENTS.md ("como ler o canvas"); `npm pkg set scripts.artboard=...`; `npm i -E qrcode @types/qrcode`.
-- [ ] Step 4: `npm run typecheck` limpo. Commit.
+- [x] Step 1: escrever o script (padrão dos scripts de dev existentes, ex. `scripts/create-event.ts`: `tsx`, sem teste automatizado).
+- [x] Step 2: rodar pros 7 títulos e conferir que cada arquivo tem o markup da cena (e não o loader "Unpacking...").
+- [x] Step 3: `.artboards/` no `.gitignore`; nota no AGENTS.md ("como ler o canvas"); `npm pkg set scripts.artboard=...`; `npm i -E qrcode @types/qrcode`.
+- [x] Step 4: `npm run typecheck` limpo. Commit.
 
 ### Task 2: Contratos e stubs (destrava os workers)
 
