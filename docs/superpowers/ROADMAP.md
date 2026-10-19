@@ -26,7 +26,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 >
 > | Pista | Tasks | Dispatch | Worktree | Estado |
 > | --- | --- | --- | --- | --- |
-> | W4 | 16 (cena `auction`) | `ctx_54cb65fe021d` | `tv-leilao` | em andamento |
+> | W4 | 16 (cena `auction`) | `ctx_54cb65fe021d` | `tv-leilao` | **mergeado** (`506b2c5`) |
 > | W5 | 17 (cena `closing`) | `ctx_6692448cf4c5` | `tv-encerramento` | em andamento |
 > | W6 | 18 (aba Patrocinadores + troféus) | `ctx_a0f7b41fcfcf` | `admin-patrocinio` | em andamento |
 > | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_797582716f64` | `master-foto` | em andamento |

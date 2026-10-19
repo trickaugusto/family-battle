@@ -294,10 +294,10 @@ Artboard: `npm run artboard -- "TV · Leilão"`. Textos: "LEILÃO AO VIVO · tod
 
 **Produces:** `blockPosition(counts: AuctionRead["counts"]): string` ("presente 7 de 24"); `salesFeed(sales: readonly AuctionSale[], resales: AuctionRead["resales"], limit?: number): { item: string; tag: "VENDA" | "REVENDA" | "CASA" | null; buyer: string; price: string }[]` (uma lista só, intercalada por tempo, `tag: "CASA"` quando `toAdmin`); `upcomingLabels(upcoming: AuctionRead["upcoming"]): string[]` ("Presente nº 8"); `richestRows(ranking: readonly RankingRow[], n?: number)`. Reusa `useAuction` e `useSponsors`. **Sem animação** nesta cena: "VENDIDO!" e "SEM LANCE..." são dos celulares (R12) e a TV só mostra o estado.
 
-- [ ] Step 1: RED — `should describe the position of the gift on the block`; `should merge sales and resales newest first`; `should tag a sale to the admin as a house sale`; `should label the next gifts in the queue`; `should cap the richest list`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should describe the position of the gift on the block`; `should merge sales and resales newest first`; `should tag a sale to the admin as a house sale`; `should label the next gifts in the queue`; `should cap the richest list`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 17: Cena `closing` — ranking de diversão, troféus e saldo final — W5
 
