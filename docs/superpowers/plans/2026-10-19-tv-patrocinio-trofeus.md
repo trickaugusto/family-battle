@@ -110,6 +110,17 @@ Esta task escreve **só tipos** — nenhum corpo de função. As pistas de UI s�
 - [x] Step 3: escrever os tipos e o mapa (sem stub de função: o lint recusa parâmetro não usado, e tipo é o que a UI precisa).
 - [x] Step 4: `npx vitest run tests/ui` PASS + `npm run typecheck` limpo. Commit. **Dispara as Ondas 1 e 2.**
 
+### Task 2b: Contrato de arquivos das cenas (evita colisão entre workers)
+
+**Files:** Create `lib/ui/tv/props.ts`, `app/tv/[code]/scenes/{entrance,odds,finalists,grand,auction,closing}/<cena>-scene.tsx`.
+
+Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos arquivos: o shell precisa importar as cenas pra compilar, e cada cena precisa do shell pra existir. O coordenador fixa o contrato antes de despachar, e aí cada worker tem dono único e ninguém espera ninguém.
+
+**Produces:** `TV_IDENTITY = "tv"` e `interface TvSceneProps { code: string; identity: string; phase: string; revealStep: number }` (a TV não tem participante, então usa um balde de cache próprio no `personKey` e nunca compartilha cache com a tela de uma pessoa no mesmo navegador); seis placeholders `export default function <Cena>Scene({ phase }: TvSceneProps)` que mostram qual cena o shell escolheu. **W1 nunca mexe em `scenes/**`; cada worker de cena só reescreve o arquivo da sua pasta.**
+
+- [x] Step 1: escrever o contrato e os seis placeholders.
+- [x] Step 2: `npm run lint` e `npm run typecheck` limpos (placeholder usa `phase`, porque o lint recusa parâmetro não usado). Commit. **Agora sim dispara as Ondas 1 e 2.**
+
 ### Task 3: Migration `0013_tv_media.sql` e espelho no Drizzle
 
 **Files:** Create `supabase/migrations/0013_tv_media.sql`, `tests/rls/tv-media.test.ts`; Modify `lib/db/schema/battle.ts`.
@@ -208,7 +219,7 @@ Esta task escreve **só tipos** — nenhum corpo de função. As pistas de UI s�
 
 **Files:** Create `lib/ui/tv/scene.ts`, `tests/ui/tv-scene.test.ts`, `app/tv/[code]/page.tsx`, `app/tv/[code]/layout.tsx`, `app/tv/[code]/tv-shell.tsx`, `app/tv/[code]/connect-tv.tsx`, `app/tv/[code]/tv.module.css`, `app/tv/[code]/_chrome/silver-band.tsx`, `app/tv/[code]/_chrome/gold-carousel.tsx`, `app/tv/[code]/_chrome/chrome.module.css`, `app/tv/[code]/_chrome/use-wake-lock.ts`.
 
-**Produces:** `type TvSceneName = "entrance" | "odds" | "finalists" | "grand" | "auction" | "closing"`; `tvScene(phase: Phase): TvSceneName` (`setup|draw_open|draw_closed|checkin` → `entrance`; `tasting|qualif_betting|final_voting|final_betting` → `odds`; `qualif_revealed` → `finalists`; `grand_reveal` → `grand`; `auction` → `auction`; `closed` → `closing`); `showsSponsorChrome(scene: TvSceneName): boolean` (false em `finalists` e `grand`, spec §6.11); `<TvShell>` client (assina `useEventChannel(code)`, Wake Lock, `useSponsors`, renderiza a cena e o chrome); `<ConnectTv>` (um botão, chama `connectTvAction`). O `page.tsx` usa `tvStatus` (Task 4): `unbound` → `<ConnectTv>`; `connected` → `<TvShell>`. Cenas ainda não escritas entram como placeholder tipado que as Tasks 12–17 substituem — **cada uma só toca a própria pasta**.
+**Produces:** `type TvSceneName = "entrance" | "odds" | "finalists" | "grand" | "auction" | "closing"`; `tvScene(phase: Phase): TvSceneName` (`setup|draw_open|draw_closed|checkin` → `entrance`; `tasting|qualif_betting|final_voting|final_betting` → `odds`; `qualif_revealed` → `finalists`; `grand_reveal` → `grand`; `auction` → `auction`; `closed` → `closing`); `showsSponsorChrome(scene: TvSceneName): boolean` (false em `finalists` e `grand`, spec §6.11); `<TvShell>` client (assina `useEventChannel(code)`, Wake Lock, `useSponsors`, renderiza a cena e o chrome); `<ConnectTv>` (um botão, chama `connectTvAction`). O `page.tsx` usa `tvStatus` (Task 4): `unbound` → `<ConnectTv>`; `connected` → `<TvShell>`. Os placeholders das cenas e o `TvSceneProps` vêm da Task 2b: **W1 não cria nem edita nada em `scenes/**`**, só importa.
 
 - [ ] Step 1: RED — `should map every phase to a scene`; `should hide the sponsor chrome during the two reveals`; `should show the sponsor chrome in every other scene`.
 - [ ] Step 2: FAIL.
