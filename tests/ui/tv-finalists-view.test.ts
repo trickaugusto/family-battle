@@ -4,7 +4,16 @@ import type { ResultRow } from "../../lib/server/read/reveal";
 import { finalistCards, finalistsHeadline, potLines } from "../../lib/ui/tv/finalists-view";
 
 function qualif(rank: number | null, dishNumber: number | null, score: number | null): ResultRow {
-  return { dishId: `d${rank}`, dishNumber, stage: "qualif", rank, score };
+  return {
+    dishId: `d${rank}`,
+    dishNumber,
+    stage: "qualif",
+    rank,
+    score,
+    votes: null,
+    authorName: null,
+    dessert: null,
+  };
 }
 
 describe("finalistsHeadline", () => {
