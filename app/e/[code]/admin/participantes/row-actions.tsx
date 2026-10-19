@@ -5,6 +5,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { Role } from "../../../../../lib/game/types";
 import { removeAction, setPaidAction } from "../../../../../lib/server/actions/participants";
 import { resetPinAction } from "../../../../../lib/server/actions/identity";
+import { removeConfirmButton } from "../../../../../lib/ui/admin-forms-cta";
+import { buttonState } from "../../../../../lib/ui/button-state";
+import { actionButtonClass, ButtonSpinner } from "../../../../_ui/button-spinner";
 import { RenameModal } from "./rename-modal";
 import styles from "./participants.module.css";
 
@@ -12,7 +15,9 @@ import styles from "./participants.module.css";
  * Ações do organizador sobre um participante, num menu "..." pra não estourar
  * a largura da linha (antes eram 4 botões lado a lado espremendo o nome).
  * Marcar/desmarcar pago, renomear, remover e resetar PIN entram no menu; o
- * selo "Pago" fica fora, como status de leitura.
+ * selo "Pago" fica fora, como status de leitura. O kebab apenas abre/fecha o
+ * menu (não é botão de ação), então não leva spinner nem `aria-busy`; os itens
+ * do menu disparam server actions e carregam o feedback.
  */
 export function RowActions({
   code,
@@ -35,6 +40,15 @@ export function RowActions({
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pinReset, setPinReset] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const payButton = buttonState({
+    pending,
+    idleLabel: paid ? "Desmarcar pago" : "Marcar pago",
+    pendingLabel: paid ? "Desmarcando…" : "Marcando…",
+  });
+  const renameButton = buttonState({ pending, idleLabel: "Renomear" });
+  const resetButton = buttonState({ pending, idleLabel: "Resetar PIN", pendingLabel: "Resetando…" });
+  const remove = removeConfirmButton({ pending, confirming: confirmRemove });
 
   // Fecha o menu ao clicar fora ou apertar Esc.
   useEffect(() => {
@@ -65,7 +79,7 @@ export function RowActions({
     });
   }
 
-  function remove(): void {
+  function removeParticipant(): void {
     if (!confirmRemove) {
       setConfirmRemove(true);
       return;
@@ -103,35 +117,54 @@ export function RowActions({
       {open ? (
         <div className={styles.menu} role="menu">
           {role === "cook" ? (
-            <button type="button" role="menuitem" className={styles.menuItem} disabled={pending} onClick={() => markPaid(!paid)}>
-              {paid ? "Desmarcar pago" : "Marcar pago"}
+            <button
+              type="button"
+              role="menuitem"
+              className={`${styles.menuItem} ${actionButtonClass}`}
+              disabled={payButton.disabled}
+              aria-busy={payButton.busy}
+              onClick={() => markPaid(!paid)}
+            >
+              {payButton.busy ? <ButtonSpinner /> : null}
+              {payButton.label}
             </button>
           ) : null}
           <button
             type="button"
             role="menuitem"
-            className={styles.menuItem}
-            disabled={pending}
+            className={`${styles.menuItem} ${actionButtonClass}`}
+            disabled={renameButton.disabled}
+            aria-busy={renameButton.busy}
             onClick={() => {
               setRenaming(true);
               close();
             }}
           >
-            Renomear
+            {renameButton.label}
           </button>
           {hasPin ? (
-            <button type="button" role="menuitem" className={styles.menuItem} disabled={pending} onClick={resetPin}>
-              Resetar PIN
+            <button
+              type="button"
+              role="menuitem"
+              className={`${styles.menuItem} ${actionButtonClass}`}
+              disabled={resetButton.disabled}
+              aria-busy={resetButton.busy}
+              onClick={resetPin}
+            >
+              {resetButton.busy ? <ButtonSpinner /> : null}
+              {resetButton.label}
             </button>
           ) : null}
           <button
             type="button"
             role="menuitem"
-            className={`${styles.menuItem} ${styles.menuItemDanger}`}
-            disabled={pending}
-            onClick={remove}
+            className={`${styles.menuItem} ${styles.menuItemDanger} ${actionButtonClass}`}
+            disabled={remove.disabled}
+            aria-busy={remove.busy}
+            onClick={removeParticipant}
           >
-            {confirmRemove ? "Confirmar remoção" : "Remover"}
+            {remove.busy ? <ButtonSpinner /> : null}
+            {remove.label}
           </button>
         </div>
       ) : null}
