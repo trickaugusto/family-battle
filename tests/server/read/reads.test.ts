@@ -163,4 +163,41 @@ describe("readReveal", () => {
     const reveal = await readReveal(client, env.code);
     expect(reveal!.results[0]!.score).toBeCloseTo(4.62, 2);
   });
+
+  it("should count the final duel votes per dish without exposing a single vote", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    // Dois finalistas e três eleitores: 2 votos num prato, 1 no outro.
+    const [dishA] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 1) returning id`,
+    );
+    const [dishB] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 2) returning id`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank) values
+        ('${env.battleId}', '${dishA!.id}', 'final', 1),
+        ('${env.battleId}', '${dishB!.id}', 'final', 2)`,
+    );
+    const [fam] = await queryTestDb<{ id: string }>(
+      `select family_id as id from events where id = '${env.eventId}'`,
+    );
+    for (let i = 0; i < 3; i++) {
+      const [m] = await queryTestDb<{ id: string }>(
+        `insert into members (family_id, name) values ('${fam!.id}', 'V${i}') returning id`,
+      );
+      const [v] = await queryTestDb<{ id: string }>(
+        `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${m!.id}', 'guest') returning id`,
+      );
+      const dish = i < 2 ? dishA : dishB;
+      await queryTestDb(
+        `insert into final_votes (game_id, voter_id, dish_id) values ('${env.battleId}', '${v!.id}', '${dish!.id}')`,
+      );
+    }
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    const byDish = new Map(reveal!.results.map((r) => [r.dishId, r.votes]));
+    expect(byDish.get(dishA!.id)).toBe(2);
+    expect(byDish.get(dishB!.id)).toBe(1);
+  });
 });

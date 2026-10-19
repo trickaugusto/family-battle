@@ -1,7 +1,9 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sql } from "drizzle-orm";
 
+import { withTx } from "../db";
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
@@ -12,6 +14,12 @@ export interface ResultRow {
   rank: number | null;
   /** Nota média da classificatória (`results.score`), pra TV mostrar "4,62". */
   score: number | null;
+  /**
+   * Votos do duelo da final, agregados por prato. Null fora da final. A
+   * contagem vem da conexão de service (não da RLS, que esconde voto
+   * individual — e a TV não lê `final_votes`), igual `readVotes`.
+   */
+  votes: number | null;
 }
 
 export interface RevealRead {
@@ -31,6 +39,23 @@ type Row = { dish_id: string; stage: string; rank: number | null; score: string 
 function resultsVisible(phase: string, revealStep: number): boolean {
   if (phase === "qualif_revealed" || phase === "grand_reveal") return revealStep >= 1;
   return true;
+}
+
+/**
+ * Contagem de votos do duelo da final por prato, pela conexão de service (sem
+ * RLS): a policy `read_own` de `final_votes` só mostra o próprio voto e a TV
+ * não lê a tabela, então a agregação precisa rodar no servidor. Devolve um
+ * mapa dish_id → votos; só é chamada quando há linha de `final` a revelar.
+ */
+async function finalVotesByDish(gameId: string): Promise<Map<string, number>> {
+  return withTx(async (tx) => {
+    const rows = await tx.execute<{ dish_id: string; votes: number }>(sql`
+      select dish_id, count(*)::int as votes
+      from final_votes where game_id = ${gameId}
+      group by dish_id
+    `);
+    return new Map(rows.map((r) => [r.dish_id, r.votes]));
+  });
 }
 
 /**
@@ -64,6 +89,10 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
     : [];
   const numberByDish = new Map((dishNums ?? []).map((d) => [d.id, d.tasting_number]));
 
+  // Votos só existem no duelo da final; evita round-trip fora dela.
+  const hasFinal = (results ?? []).some((r) => r.stage === "final");
+  const votesByDish = hasFinal ? await finalVotesByDish(gameId) : new Map<string, number>();
+
   return {
     phase: ev.phase,
     revealStep: ev.revealStep,
@@ -74,6 +103,7 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
       rank: r.rank,
       // `numeric` volta como string do Postgres; a TV usa o número.
       score: r.score === null ? null : Number(r.score),
+      votes: r.stage === "final" ? votesByDish.get(r.dish_id) ?? 0 : null,
     })),
   };
 }
