@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { authedClient, authUid } from "../../rls/helpers";
 import { readTasting } from "../../../lib/server/read/tasting";
+import { uploadMedia } from "../media/upload";
 
 interface Env {
   code: string;
@@ -95,5 +96,17 @@ describe("readTasting", () => {
     const mine = data!.myRatings.find((r) => r.dishId === env.otherDishId)!;
     expect(mine.tasty).toBe(5);
     expect(mine.ingredientGuess).toBe(1);
+  });
+
+  it("should sign the dessert photo of the dishes to rate", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client);
+    const [ev] = await queryTestDb<{ event_id: string }>(`select event_id from games where id = '${env.battleId}'`);
+    const path = `${ev!.event_id}/dish/${env.otherDishId}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${env.otherDishId}'`);
+    await uploadMedia(path);
+    const read = await readTasting(client, env.code, await authUid(client));
+    const other = read!.dishes.find((d) => d.dishId === env.otherDishId);
+    expect(other!.photoUrl).toContain("/storage/v1/object/sign/event-media/");
   });
 });

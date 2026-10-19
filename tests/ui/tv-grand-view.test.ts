@@ -23,7 +23,7 @@ function row(
   authorName: string | null,
   dessert: string | null,
 ): ResultRow {
-  return { dishId: `${stage}-${rank}`, dishNumber, stage, rank, score, votes, authorName, dessert };
+  return { dishId: `${stage}-${rank}`, dishNumber, stage, rank, score, votes, authorName, dessert, photoUrl: null };
 }
 
 // Final: campeão (rank 1) e vice (rank 2) com votes = contagem do duelo.

@@ -6,6 +6,7 @@ import { readAuction } from "../../../lib/server/read/auction";
 import { readGifts } from "../../../lib/server/read/gifts";
 import { readShowcase } from "../../../lib/server/read/showcase";
 import { addItems, addPerson, addSoldItem, seedAuctionEvent } from "../auction/fixtures";
+import { uploadMedia } from "../media/upload";
 
 beforeEach(async () => {
   await resetDb();
@@ -113,6 +114,28 @@ describe("readAuction", () => {
 });
 
 describe("readShowcase", () => {
+  it("should sign the photo of an opened gift for its owner and in the listing", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    const item = await addSoldItem(env, 1, me.id, { name: "Caneca", listedPrice: 40 });
+    const path = `${env.eventId}/gift/${item}.jpg`;
+    await testSql`update auction_items set opened_photo_path = ${path} where id = ${item}`;
+    await uploadMedia(path);
+    const read = await readShowcase(client, await codeOf(env.eventId));
+    expect(read!.mine[0]!.photoUrl).toContain("/storage/v1/object/sign/event-media/");
+    expect(read!.listings[0]!.photoUrl).toContain("token=");
+  });
+
+  it("should leave the gift photo null while nobody uploaded it", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    await addSoldItem(env, 1, me.id, { name: "Caneca" });
+    const read = await readShowcase(client, await codeOf(env.eventId));
+    expect(read!.mine[0]!.photoUrl).toBeNull();
+  });
+
   it("should list only listed gifts and flag mine", async () => {
     const client = await authedClient();
     const env = await seedAuctionEvent("auction");

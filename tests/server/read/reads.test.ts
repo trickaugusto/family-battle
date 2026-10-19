@@ -8,6 +8,7 @@ import { readWallet } from "../../../lib/server/read/wallet";
 import { readVotes } from "../../../lib/server/read/votes";
 import { readMe } from "../../../lib/server/read/me";
 import { readReveal } from "../../../lib/server/read/reveal";
+import { uploadMedia } from "../media/upload";
 
 interface Env {
   code: string;
@@ -262,5 +263,20 @@ describe("readReveal", () => {
     const row = reveal!.results.find((r) => r.dishId === dish!.id);
     expect(row!.authorName).toBe("Tia Lu");
     expect(row!.dessert).toBe("Pavlova");
+  });
+
+  it("should sign the dessert photo of a revealed dish", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 4) returning id`,
+    );
+    const path = `${env.eventId}/dish/${dish!.id}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${dish!.id}'`);
+    await uploadMedia(path);
+    await queryTestDb(`insert into results (game_id, dish_id, stage, rank) values ('${env.battleId}', '${dish!.id}', 'final', 1)`);
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    expect(reveal!.results.find((r) => r.dishId === dish!.id)!.photoUrl).toContain("token=");
   });
 });

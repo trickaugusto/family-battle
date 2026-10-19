@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sql } from "drizzle-orm";
 
 import { withTx } from "../db";
+import { signMediaUrls } from "../media/sign";
 import { loadPeople } from "./auction-common";
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
@@ -28,6 +29,8 @@ export interface ResultRow {
    */
   authorName: string | null;
   dessert: string | null;
+  /** Foto da sobremesa (URL assinada), se o cozinheiro subiu. */
+  photoUrl: string | null;
 }
 
 export interface RevealRead {
@@ -90,13 +93,15 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
   );
   const dishIds = [...new Set((results ?? []).map((r) => r.dish_id))];
   const dishRows = dishIds.length
-    ? unwrap<{ id: string; tasting_number: number | null; dessert_name: string | null }[]>(
-        await client.from("dishes").select("id, tasting_number, dessert_name").in("id", dishIds),
+    ? unwrap<{ id: string; tasting_number: number | null; dessert_name: string | null; photo_path: string | null }[]>(
+        await client.from("dishes").select("id, tasting_number, dessert_name, photo_path").in("id", dishIds),
         "dishes",
       )
     : [];
   const numberByDish = new Map((dishRows ?? []).map((d) => [d.id, d.tasting_number]));
   const dessertByDish = new Map((dishRows ?? []).map((d) => [d.id, d.dessert_name]));
+  const photoUrls = await signMediaUrls((dishRows ?? []).map((d) => d.photo_path));
+  const photoByDish = new Map((dishRows ?? []).map((d) => [d.id, d.photo_path ? photoUrls.get(d.photo_path) ?? null : null]));
 
   // Votos só existem no duelo da final; evita round-trip fora dela.
   const hasFinal = (results ?? []).some((r) => r.stage === "final");
@@ -129,6 +134,7 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
         votes: r.stage === "final" ? votesByDish.get(r.dish_id) ?? 0 : null,
         authorName: cookId ? people.get(cookId)?.name ?? null : null,
         dessert: dessertByDish.get(r.dish_id) ?? null,
+        photoUrl: photoByDish.get(r.dish_id) ?? null,
       };
     }),
   };

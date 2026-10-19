@@ -13,6 +13,7 @@ function qualif(rank: number | null, dishNumber: number | null, score: number | 
     votes: null,
     authorName: null,
     dessert: null,
+    photoUrl: null,
   };
 }
 
