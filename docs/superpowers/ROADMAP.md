@@ -55,7 +55,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 >
 > | Pista | Escopo | Dispatch | Worktree | Estado |
 > | --- | --- | --- | --- | --- |
-> | W13 | TV `odds`: telas de espera com progresso, flick na troca de fase, rótulo do mercado margem, tela "APOSTAS FECHADAS" | `ctx_e3cf4c178878` | `ajuste-tv-odds` | em andamento |
+> | W13 | TV `odds`: telas de espera com progresso, flick na troca de fase, rótulo do mercado margem, tela "APOSTAS FECHADAS" | `ctx_e3cf4c178878` | `ajuste-tv-odds` | **mergeado** |
 > | W14 | TV `finalists`/`grand`: drama + comemoração, tirar "QUEM FEZ CADA PRATO", foto no pódio | `ctx_0ef2ed0f5c2e` | `ajuste-tv-revelacoes` | em andamento |
 > | W15 | TV `auction`/`closing`: "VENDIDO!"/"SEM LANCE..." na TV, saldo final separado, foto do presente mais caro | `ctx_7d1a1254f2d9` | `ajuste-tv-leilao-fim` | em andamento |
 > | W16 | Celular: hover que apaga o texto, skeletons em cascata (carteira e demais) | `ctx_cc054952f060` | `ajuste-ui-geral` | em andamento |
