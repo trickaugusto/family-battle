@@ -1,5 +1,5 @@
 import { displayOdd, formatOdd } from "../odds-view";
-import type { OddsMarket } from "../../server/read/odds";
+import type { OddsMarket, OddsOption } from "../../server/read/odds";
 import type { Phase, Stage } from "../../game/types";
 
 /**
@@ -89,4 +89,48 @@ const WAITING_LABELS: Partial<Record<Phase, string>> = {
  */
 export function waitingLabel(phase: Phase): string | null {
   return WAITING_LABELS[phase] ?? null;
+}
+
+/**
+ * Contador de progresso das telas de espera: quantos já responderam, de
+ * quantos, e quantos faltam. "faltam" nunca é negativo (se `voted` passar do
+ * `total`, por corrida de contagem, cai pra zero).
+ */
+export function progressLine(voted: number, total: number): string {
+  const missing = Math.max(0, total - voted);
+  return `${voted} de ${total} já responderam · faltam ${missing}`;
+}
+
+/** Rótulos das chaves do mercado de margem (ver `TIGHT_MAX_DIFF` em `lib/game/final.ts`). */
+const MARGIN_LABELS: Record<string, string> = {
+  tight: "Apertada",
+  blowout: "Lavada",
+};
+
+/**
+ * Rótulo de uma opção na grade. Opção de prato vira o número da degustação
+ * ("#3", "#—" sem número); opção de margem vira o nome da chave
+ * ("Apertada"/"Lavada"), já que `margin` não tem prato.
+ */
+export function optionLabel(option: OddsOption): string {
+  if (option.key !== null) {
+    return MARGIN_LABELS[option.key] ?? option.key;
+  }
+  return `#${option.dishNumber ?? "—"}`;
+}
+
+const BETTING_PHASES: Partial<Record<Phase, true>> = {
+  qualif_betting: true,
+  final_betting: true,
+};
+
+/**
+ * A janela de apostas fechou mas a fase ainda é de aposta: a TV troca pra tela
+ * "APOSTAS FECHADAS". Só vale nas fases de aposta e com um `closesAtMs`
+ * conhecido já no passado.
+ */
+export function bettingClosed(phase: Phase, closesAtMs: number | null, nowMs: number): boolean {
+  if (!BETTING_PHASES[phase]) return false;
+  if (closesAtMs === null) return false;
+  return nowMs >= closesAtMs;
 }

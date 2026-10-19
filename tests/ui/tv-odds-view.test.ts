@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import type { OddsMarket } from "../../lib/server/read/odds";
-import { countdown, potLine, tvTopOptions, waitingLabel } from "../../lib/ui/tv/odds-view";
+import type { OddsMarket, OddsOption } from "../../lib/server/read/odds";
+import {
+  bettingClosed,
+  countdown,
+  optionLabel,
+  potLine,
+  progressLine,
+  tvTopOptions,
+  waitingLabel,
+} from "../../lib/ui/tv/odds-view";
 
 function option(dishNumber: number | null, stakedTotal: number, boosted = false) {
   return {
@@ -80,5 +88,83 @@ describe("waitingLabel", () => {
   it("should return null during the betting windows", () => {
     expect(waitingLabel("qualif_betting")).toBeNull();
     expect(waitingLabel("final_betting")).toBeNull();
+  });
+});
+
+describe("progressLine", () => {
+  it("should count who answered and who is missing", () => {
+    expect(progressLine(3, 8)).toBe("3 de 8 já responderam · faltam 5");
+  });
+
+  it("should say everyone answered when none are missing", () => {
+    expect(progressLine(8, 8)).toBe("8 de 8 já responderam · faltam 0");
+  });
+
+  it("should never report a negative missing count", () => {
+    expect(progressLine(9, 8)).toBe("9 de 8 já responderam · faltam 0");
+  });
+
+  it("should handle an empty universe", () => {
+    expect(progressLine(0, 0)).toBe("0 de 0 já responderam · faltam 0");
+  });
+});
+
+describe("optionLabel", () => {
+  function dishOption(dishNumber: number | null): OddsOption {
+    return {
+      optionId: "o",
+      dishId: dishNumber === null ? null : `d${dishNumber}`,
+      dishNumber,
+      key: null,
+      stakedTotal: 0,
+      realStaked: 0,
+      boosted: false,
+    };
+  }
+
+  function marginOption(key: string): OddsOption {
+    return {
+      optionId: "o",
+      dishId: null,
+      dishNumber: null,
+      key,
+      stakedTotal: 0,
+      realStaked: 0,
+      boosted: false,
+    };
+  }
+
+  it("should label a dish option by its tasting number", () => {
+    expect(optionLabel(dishOption(3))).toBe("#3");
+  });
+
+  it("should label the margin keys by name", () => {
+    expect(optionLabel(marginOption("tight"))).toBe("Apertada");
+    expect(optionLabel(marginOption("blowout"))).toBe("Lavada");
+  });
+
+  it("should fall back to a dash when a dish has no tasting number", () => {
+    expect(optionLabel(dishOption(null))).toBe("#—");
+  });
+});
+
+describe("bettingClosed", () => {
+  it("should be closed when a betting window has elapsed", () => {
+    expect(bettingClosed("qualif_betting", 1_000, 2_000)).toBe(true);
+    expect(bettingClosed("final_betting", 1_000, 2_000)).toBe(true);
+  });
+
+  it("should be open while the window still runs", () => {
+    expect(bettingClosed("qualif_betting", 5_000, 2_000)).toBe(false);
+    expect(bettingClosed("final_betting", 5_000, 2_000)).toBe(false);
+  });
+
+  it("should never close outside a betting phase", () => {
+    expect(bettingClosed("tasting", 1_000, 2_000)).toBe(false);
+    expect(bettingClosed("final_voting", 1_000, 2_000)).toBe(false);
+  });
+
+  it("should stay open without a known close time", () => {
+    expect(bettingClosed("qualif_betting", null, 2_000)).toBe(false);
   });
 });
