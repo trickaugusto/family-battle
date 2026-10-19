@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { actionButtonClass } from "../../../_ui/button-spinner";
+import { copyButtonLabel } from "./copy-button-label";
 import styles from "./pix.module.css";
 
 export function PixView({
@@ -23,8 +25,12 @@ export function PixView({
     <>
       <div className={styles.codeBox}>{payload}</div>
       <div className={styles.stack}>
-        <button type="button" className={styles.primary} onClick={() => void copy()}>
-          {copied ? "Código copiado" : "Copiar código Pix"}
+        <button
+          type="button"
+          className={`${styles.primary} ${actionButtonClass}`}
+          onClick={() => void copy()}
+        >
+          {copyButtonLabel(copied)}
         </button>
         {whatsappUrl ? (
           <a className={styles.secondary} href={whatsappUrl} target="_blank" rel="noreferrer">
