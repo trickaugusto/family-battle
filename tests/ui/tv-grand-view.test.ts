@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { Sponsor } from "../../lib/server/read/sponsors";
 import type { ResultRow } from "../../lib/server/read/reveal";
 import {
-  authorRows,
   duelCards,
   grandSponsorLine,
   marginLabel,
@@ -22,19 +21,20 @@ function row(
   votes: number | null,
   authorName: string | null,
   dessert: string | null,
+  photoUrl: string | null = null,
 ): ResultRow {
-  return { dishId: `${stage}-${rank}`, dishNumber, stage, rank, score, votes, authorName, dessert, photoUrl: null };
+  return { dishId: `${stage}-${rank}`, dishNumber, stage, rank, score, votes, authorName, dessert, photoUrl };
 }
 
 // Final: campeão (rank 1) e vice (rank 2) com votes = contagem do duelo.
 // Classificatória: rank 3 pro bronze do pódio. authorName/dessert/votes saem a
 // partir do grand_reveal (votes é null fora da final).
 const results: ResultRow[] = [
-  row("final", 1, 3, null, 9, "Tia Lu", "Pavlova de frutas vermelhas"),
-  row("final", 2, 6, null, 5, "Tio Rafa", "Banoffee"),
-  row("qualif", 1, 3, 4.62, null, "Tia Lu", "Pavlova de frutas vermelhas"),
-  row("qualif", 2, 6, 4.48, null, "Tio Rafa", "Banoffee"),
-  row("qualif", 3, 5, 4.1, null, "Vô Zé", "Quindim"),
+  row("final", 1, 3, null, 9, "Tia Lu", "Pavlova de frutas vermelhas", "https://signed/f1.jpg"),
+  row("final", 2, 6, null, 5, "Tio Rafa", "Banoffee", "https://signed/f2.jpg"),
+  row("qualif", 1, 3, 4.62, null, "Tia Lu", "Pavlova de frutas vermelhas", "https://signed/f1.jpg"),
+  row("qualif", 2, 6, 4.48, null, "Tio Rafa", "Banoffee", "https://signed/f2.jpg"),
+  row("qualif", 3, 5, 4.1, null, "Vô Zé", "Quindim", "https://signed/q3.jpg"),
   row("qualif", 4, 1, 3.9, null, "Prima Bia", "Pudim de leite"),
 ];
 
@@ -110,17 +110,22 @@ describe("podiumRows", () => {
     const rows = podiumRows(results, null, COINS);
     expect(rows.map((r) => r.money)).toEqual(["—", "—", "—"]);
   });
-});
 
-describe("authorRows", () => {
-  it("should reveal every author with number, name and dessert", () => {
-    const rows = authorRows(results);
-    expect(rows).toContainEqual({ number: 3, name: "Tia Lu", dessert: "Pavlova de frutas vermelhas" });
-    expect(rows).toContainEqual({ number: 1, name: "Prima Bia", dessert: "Pudim de leite" });
+  it("should carry each dish photo down the podium when present", () => {
+    const rows = podiumRows(results, pot, COINS);
+    expect(rows.map((r) => r.photoUrl)).toEqual([
+      "https://signed/f1.jpg",
+      "https://signed/f2.jpg",
+      "https://signed/q3.jpg",
+    ]);
   });
 
-  it("should list one row per distinct dish ordered by number", () => {
-    const rows = authorRows(results);
-    expect(rows.map((r) => r.number)).toEqual([1, 3, 5, 6]);
+  it("should carry a null photo when a podium dish has none", () => {
+    const noPhotos: ResultRow[] = [
+      row("final", 1, 3, null, 9, "Tia Lu", "Pavlova"),
+      row("final", 2, 6, null, 5, "Tio Rafa", "Banoffee"),
+      row("qualif", 3, 5, 4.1, null, "Vô Zé", "Quindim"),
+    ];
+    expect(podiumRows(noPhotos, pot, COINS).map((r) => r.photoUrl)).toEqual([null, null, null]);
   });
 });
