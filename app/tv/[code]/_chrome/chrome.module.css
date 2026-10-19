@@ -1,0 +1,112 @@
+/* Chrome de patrocínio da TV (1920×1080): faixa prata no rodapé e carrossel
+   ouro na lateral. Nada clicável — a TV não tem botão. */
+
+.silverBand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 96px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+}
+
+.silverTrack {
+  display: flex;
+  align-items: center;
+  gap: 72px;
+  padding: 0 48px;
+  white-space: nowrap;
+  animation: fb-silver-marquee 40s linear infinite;
+}
+
+.silverLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+}
+
+.silverImg {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.6);
+  opacity: 0.85;
+}
+
+.silverName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+@keyframes fb-silver-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* O track é a fila duplicada; -50% recomeça sem corte visível. */
+    transform: translateX(-50%);
+  }
+}
+
+.goldCarousel {
+  position: absolute;
+  top: 96px;
+  right: 48px;
+  width: 360px;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: var(--pill-gold-bg);
+  border: 1px solid var(--gold);
+  border-radius: 24px;
+  text-align: center;
+}
+
+.goldKicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.goldImg {
+  max-width: 240px;
+  max-height: 160px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.goldName {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.goldSlogan {
+  font-size: 24px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Troca seca: sem a marquee rolando, os logos prata ficam parados. */
+  .silverTrack {
+    animation: none;
+    justify-content: center;
+    width: 100%;
+  }
+}
