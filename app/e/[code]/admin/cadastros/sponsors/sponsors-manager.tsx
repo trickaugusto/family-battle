@@ -126,17 +126,22 @@ export function SponsorsManager({ code, identity }: { code: string; identity: st
 
       <p className={styles.hint}>Só patrocinador pago aparece na TV e no celular.</p>
 
-      {all.length === 0 ? (
-        <p className={styles.empty}>Nenhum patrocinador ainda.</p>
-      ) : (
-        <div className={styles.list}>
-          {all.map((s) => (
-            <SponsorRow key={s.id} code={code} sponsor={s} pending={pending} run={run} />
-          ))}
+      <section className={styles.listSection}>
+        <div className={styles.sectionHead}>
+          <h2 className={styles.sectionTitle}>Patrocinadores</h2>
+          <span className={styles.summary}>{sponsorsSummaryLine(all)}</span>
         </div>
-      )}
 
-      <p className={styles.summary}>{sponsorsSummaryLine(all)}</p>
+        {all.length === 0 ? (
+          <p className={styles.empty}>Nenhum patrocinador ainda.</p>
+        ) : (
+          <div className={styles.list}>
+            {all.map((s) => (
+              <SponsorRow key={s.id} code={code} sponsor={s} pending={pending} run={run} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <AwardConfig code={code} sponsors={all} awards={awards} />
     </div>
@@ -163,31 +168,35 @@ function SponsorRow({
 
   return (
     <div className={styles.sponsor}>
-      <span className={`${styles.pill} ${PILL_CLASS[sponsor.tier]}`}>{TIER_LABELS[sponsor.tier]}</span>
-      <span className={styles.name}>
-        {sponsor.name}
-        {sponsor.slogan ? <span className={styles.slogan}>{sponsor.slogan}</span> : null}
-      </span>
-      <PhotoInput code={code} kind="sponsor-logo" targetId={sponsor.id} />
-      <button
-        type="button"
-        className={`${styles.pay} ${sponsor.paid ? styles.payOn : ""}`}
-        aria-pressed={sponsor.paid}
-        disabled={pay.disabled}
-        onClick={() => run(() => setSponsorPaidAction(code, { sponsorId: sponsor.id, paid: !sponsor.paid }))}
-      >
-        {pay.busy ? <ButtonSpinner /> : null}
-        {pay.label}
-      </button>
-      <button
-        type="button"
-        className={styles.remove}
-        disabled={remove.disabled}
-        onClick={() => run(() => removeSponsorAction(code, { sponsorId: sponsor.id }))}
-      >
-        {remove.busy ? <ButtonSpinner /> : null}
-        {remove.label}
-      </button>
+      <div className={styles.sponsorHead}>
+        <span className={`${styles.pill} ${PILL_CLASS[sponsor.tier]}`}>{TIER_LABELS[sponsor.tier]}</span>
+        <span className={styles.name}>
+          {sponsor.name}
+          {sponsor.slogan ? <span className={styles.slogan}>{sponsor.slogan}</span> : null}
+        </span>
+      </div>
+      <div className={styles.sponsorActions}>
+        <PhotoInput code={code} kind="sponsor-logo" targetId={sponsor.id} />
+        <button
+          type="button"
+          className={`${styles.pay} ${sponsor.paid ? styles.payOn : ""}`}
+          aria-pressed={sponsor.paid}
+          disabled={pay.disabled}
+          onClick={() => run(() => setSponsorPaidAction(code, { sponsorId: sponsor.id, paid: !sponsor.paid }))}
+        >
+          {pay.busy ? <ButtonSpinner /> : null}
+          {pay.label}
+        </button>
+        <button
+          type="button"
+          className={styles.remove}
+          disabled={remove.disabled}
+          onClick={() => run(() => removeSponsorAction(code, { sponsorId: sponsor.id }))}
+        >
+          {remove.busy ? <ButtonSpinner /> : null}
+          {remove.label}
+        </button>
+      </div>
     </div>
   );
 }

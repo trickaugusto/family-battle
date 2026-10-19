@@ -2,15 +2,18 @@
 .sponsors {
   /* Prata do canvas; não há token global pra essa cota. */
   --silver: #c9c4de;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .card {
   border-radius: 18px;
   background: var(--surface);
-  padding: 12px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .formLabel {
@@ -89,25 +92,15 @@
   font-weight: 700;
 }
 
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.logo {
-  flex: 1 1 0;
-  min-height: 44px;
-}
-
 .add {
-  flex: 1 1 0;
-  min-height: 44px;
+  width: 100%;
+  min-height: 48px;
   border: 0;
   border-radius: 12px;
   background: var(--accent);
   color: var(--bg);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   cursor: pointer;
   display: inline-flex;
@@ -130,20 +123,61 @@
   line-height: 1.4;
 }
 
+.listSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .sponsor {
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
-  padding: 6px 6px 6px 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sponsorHead {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-width: 0;
+}
+
+.sponsorActions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* Logo (PhotoInput), Pago e Remover dividem a linha de ações por igual. */
+.sponsorActions > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .pill {
@@ -155,6 +189,7 @@
   color: var(--bg);
   text-transform: uppercase;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pillEntrance {
@@ -172,19 +207,20 @@
 
 .name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15px;
   flex-grow: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .slogan {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+  line-height: 1.3;
 }
 
 .pay,
@@ -213,12 +249,10 @@
 .remove {
   color: var(--error);
   border-color: var(--pink);
-  padding: 0 10px;
 }
 
 .pay:disabled,
-.remove:disabled,
-.logo:disabled {
+.remove:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -227,7 +261,6 @@
   margin: 0;
   font-size: 12px;
   color: var(--muted);
-  padding: 0 4px;
   font-weight: 700;
 }
 
@@ -242,11 +275,10 @@
 .awards {
   border-radius: 18px;
   background: var(--surface);
-  padding: 12px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 16px;
 }
 
 .awardsTitle {
@@ -256,12 +288,20 @@
   letter-spacing: 0.04em;
   color: var(--text);
   text-transform: uppercase;
+  line-height: 1.3;
 }
 
 .award {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.award:first-of-type {
+  padding-top: 0;
+  border-top: none;
 }
 
 .awardName {
