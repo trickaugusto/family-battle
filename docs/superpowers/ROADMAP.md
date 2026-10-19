@@ -37,6 +37,15 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > **Falta:** Tasks 21–23 (fluidez em `final`, `admin`, `entry`) — combinado esperar o **teste manual do usuário no PR #8**; e Task 24 (fecho: `db:reset` do zero, suíte, build, teste à mão da TV e das fotos, DECISOES D14–D17, nota do spec §2.2, revisão independente, PR).
 > **Pro teste manual (Task 24):** o "JÁ ENTRARAM" da TV é renderizado no servidor e só se atualiza na troca de fase ou no cadastro novo (que emite `people`, mas o `router.refresh()` do canal só roda em `phase`). Quem só **cria o PIN** não emite nada. Conferir no teste e, se incomodar, emitir `people` no `enterWithPin` + `router.refresh()` também em `people` na TV.
 >
+> **Onda 3 (fluidez) despachada (19/10 16h55)** — usuário confirmou que o PR #8 já foi testado à mão; padrão mantido. Run `run_38b3a79ee674`, worktrees filhos, `kiro-cli` confirmado nos 4:
+>
+> | Pista | Task | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W8 | 21 (`final`) | `ctx_8b3152a34d2a` | `fluidez-final` | em andamento |
+> | W9 | 22, painel do admin (`advance-button`, `checkin-list`, `day-panel`, `switch-person-link`, `admin/loading.tsx`) | `ctx_2a099effde78` | `fluidez-admin-dia` | em andamento |
+> | W10 | 22, cadastros + participantes (`pool-form`, `rename-modal`, `row-actions`, 2 `loading.tsx`) | `ctx_4e1a55924cb7` | `fluidez-admin-cadastros` | em andamento |
+> | W11 | 23, investigação **read-only** do `entry` (relatório no `worker_done`; escopo decidido com o usuário depois) | `ctx_fff0d7e42478` | `entry-investigacao` | em andamento |
+>
 > **Lição de orquestração:** a caixa do coordenador é *pull* — o `send` do worker só enfileira, e o aviso não interrompe o agente no meio do turno. Rodar `orca-watch <run_id>` (script em `~/.local/bin`) **entre cada passo** e, quando estiver só esperando, `orca-watch <run_id> 600000` (bloqueia até chegar algo). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
 >
 > **Já pronto pra Onda 2 (contratos commitados):** `app/_ui/photo-input.tsx` (assinatura fixa do `<PhotoInput>`), `SponsorsRead.awards` + `setAwardConfigAction` (`lib/server/awards/config.ts`, `lib/server/actions/awards.ts`). Specs das pistas W4–W7 (Tasks 16–20) ainda servem de referência — o conteúdo está no próprio plano.
