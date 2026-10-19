@@ -127,10 +127,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `dishes.photo_path text` (espelho `photoPath`); bucket privado `event-media` criado por `insert into storage.buckets (id, name, public) values ('event-media','event-media',false) on conflict (id) do nothing`. Nada mais: `sponsors`, `awards` (com `unique(game_id, kind)` e `tiebreak_seed`) e `auction_items.opened_photo_path` já existem desde a `0003`.
 
-- [ ] Step 1: RED — `should expose dishes.photo_path to a participant from tasting on`; `should refuse any write to sponsors and awards from authenticated`; `should keep the event-media bucket private`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: migration + espelho; `npm run db:reset`.
-- [ ] Step 4: PASS (`tests/rls tests/db`). Commit.
+- [x] Step 1: RED — `should expose the dish photo path from tasting on`; `should hide the dish photo path before tasting`; `should create the event-media bucket as private`; `should give anon and authenticated no policy on storage objects`. (A recusa de escrita em `sponsors`/`awards` **já é coberta** por `tests/rls/no-writes.test.ts`, que varre todas as tabelas públicas — não vale duplicar.)
+- [x] Step 2: FAIL.
+- [x] Step 3: migration + espelho; `npm run db:reset`.
+- [x] Step 4: PASS — `tests/rls tests/db` com 64 testes em 15 arquivos. Commit.
 
 ### Task 4: Device `kind='tv'` sem pareamento (D14)
 

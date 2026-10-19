@@ -48,6 +48,8 @@ export const dishes = pgTable("dishes", {
   tastingNumber: integer("tasting_number"),
   dessertName: text("dessert_name"),
   checkin: checkinStatus("checkin").notNull().default("pending"),
+  /** Caminho no bucket `event-media` (privado); a URL é assinada no servidor. */
+  photoPath: text("photo_path"),
 });
 
 export const dishSecrets = pgTable("dish_secrets", {
