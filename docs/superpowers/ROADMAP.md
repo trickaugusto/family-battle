@@ -18,6 +18,17 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > - **`ResultRow` estendido** pro W3 (`score`, `votes`, `authorName`, `dessert`) — ver nota nas Tasks 14–15 do plano.
 > - **Próximo:** contrato do `<PhotoInput>` (pra W6 e W7 não colidirem), despachar a **Onda 2** (W4 Task 16, W5 Task 17, W6 Task 18, W7 Tasks 19–20) e, em paralelo, a espinha serial do coordenador: **Tasks 7, 8, 9**.
 >
+> **Onda 2 despachada (19/10 ~14h50), Run `run_38b3a79ee674`, worktrees em `~/orca/workspaces/family-battle/`:**
+>
+> | Pista | Tasks | Dispatch | Worktree / branch | Estado |
+> | --- | --- | --- | --- | --- |
+> | W4 | 16 (cena `auction`) | `ctx_f97edaba9e19` | `tv-leilao` | em andamento |
+> | W5 | 17 (cena `closing`) | `ctx_f1287520f938` | `tv-encerramento` | em andamento |
+> | W6 | 18 (aba Patrocinadores + troféus) | `ctx_9fcbc0f7bdce` | `admin-patrocinio` | em andamento |
+> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_056f74f721fe` | `master-foto` | em andamento |
+>
+> **Espinha do coordenador (em série, no banco), nesta ordem:** (a) contrato dos troféus pro W6 — `SponsorsRead.awards` + `setAwardConfigAction` em `lib/server/actions/awards.ts`; (b) Task 7; (c) Task 8; (d) Task 9. Vigiar perguntas: `orca orchestration check --wait --types "worker_done,escalation,question"`.
+>
 > *(texto original do handoff abaixo, mantido como histórico)*
 >
 > **Primeira coisa a fazer (RESOLVIDO em `ba12410`):** existe **1 teste RED commitado de propósito** — `tests/server/sponsors/read.test.ts > should sign the logo url`.
