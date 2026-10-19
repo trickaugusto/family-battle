@@ -366,9 +366,9 @@ Padrão já estabelecido (PR #8): `loading.tsx` **próprio** da rota (sem ele a 
 
 Referências já feitas no repo: `auctioneer/sell-form.tsx`, `auctioneer/sale-confirm.tsx`, `cadastros/gifts-manager.tsx`. **Filtro e toggle de estado local não é botão de ação:** não leva `ButtonSpinner` nem `aria-busy` (no repo `aria-busy` significa o `pending` do `useTransition`, isto é, ação em voo).
 
-- [ ] Step 1: RED pros rótulos derivados que virarem módulo puro.
-- [ ] Step 2: FAIL → implementar os 7 componentes + 3 `loading.tsx` → PASS.
-- [ ] Step 3: `npx vitest run tests/ui` PASS. Commit (um por frente: `loading.tsx`, dia, cadastros, participantes).
+- [x] Step 1: RED pros rótulos derivados que virarem módulo puro.
+- [x] Step 2: FAIL → implementar os 7 componentes + 3 `loading.tsx` → PASS.
+- [x] Step 3: `npx vitest run tests/ui` PASS. Commit (um por frente: `loading.tsx`, dia, cadastros, participantes).
 
 ### Task 23: Fluidez em `entry` — investigação primeiro — Onda 3
 
