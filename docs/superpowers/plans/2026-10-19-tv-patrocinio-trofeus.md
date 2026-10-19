@@ -307,10 +307,10 @@ Artboard: `npm run artboard -- "TV · Encerramento"`. Textos: "Ranking de divers
 
 **Produces:** `closingSubtitle(counts: ClosingRead["counts"]): string` (com plural correto de presente/revenda); `giftLine(topGift: ClosingRead["topGift"]): string` ("120 moedas · Tia Lu · era um kit de canetas"; sem registro, só "120 moedas · Tia Lu"); `awardLines(awards: readonly AwardRow[]): { title: string; winner: string; why: string }[]` (`why` = motivo oficial + " · oferecido por {sponsor}" quando houver patrocinador; vencedor nulo ⇒ "Ninguém levou"); `balanceRows(balances): { name: string; coins: string }[]`.
 
-- [ ] Step 1: RED — `should pluralize the sold gifts and the resales`; `should describe the most expensive gift with and without a registered name`; `should credit the sponsor of a trophy`; `should say nobody won when a trophy has no winner`; `should format the final balances`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should pluralize the sold gifts and the resales`; `should describe the most expensive gift with and without a registered name`; `should credit the sponsor of a trophy`; `should say nobody won when a trophy has no winner`; `should format the final balances`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 18: Admin — aba "Patrocinadores" e configuração dos troféus — W6
 
