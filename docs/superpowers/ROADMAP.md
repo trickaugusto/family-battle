@@ -18,16 +18,11 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > - **`ResultRow` estendido** pro W3 (`score`, `votes`, `authorName`, `dessert`) — ver nota nas Tasks 14–15 do plano.
 > - **Próximo:** contrato do `<PhotoInput>` (pra W6 e W7 não colidirem), despachar a **Onda 2** (W4 Task 16, W5 Task 17, W6 Task 18, W7 Tasks 19–20) e, em paralelo, a espinha serial do coordenador: **Tasks 7, 8, 9**.
 >
-> **Onda 2 despachada (19/10 ~14h50), Run `run_38b3a79ee674`, worktrees em `~/orca/workspaces/family-battle/`:**
+> **Onda 2 via Orca CANCELADA (19/10 15h40).** Os workers subiram como worktree top-level e sem o agente rodando (terminal zsh puro); o retry como `new-child` ficou 45 min sem produzir nada. Todos parados, liberados e removidos (nenhum trabalho perdido: 0 arquivos, 0 commits). **A execução voltou a ser centralizada nesta sessão**, sem Orca.
 >
-> | Pista | Tasks | Dispatch | Worktree / branch | Estado |
-> | --- | --- | --- | --- | --- |
-> | W4 | 16 (cena `auction`) | `ctx_f97edaba9e19` | `tv-leilao` | em andamento |
-> | W5 | 17 (cena `closing`) | `ctx_f1287520f938` | `tv-encerramento` | em andamento |
-> | W6 | 18 (aba Patrocinadores + troféus) | `ctx_9fcbc0f7bdce` | `admin-patrocinio` | em andamento |
-> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_056f74f721fe` | `master-foto` | em andamento |
+> **Já pronto pra Onda 2 (contratos commitados):** `app/_ui/photo-input.tsx` (assinatura fixa do `<PhotoInput>`), `SponsorsRead.awards` + `setAwardConfigAction` (`lib/server/awards/config.ts`, `lib/server/actions/awards.ts`). Specs das pistas W4–W7 (Tasks 16–20) ainda servem de referência — o conteúdo está no próprio plano.
 >
-> **Espinha do coordenador (em série, no banco), nesta ordem:** (a) contrato dos troféus pro W6 — `SponsorsRead.awards` + `setAwardConfigAction` em `lib/server/actions/awards.ts`; (b) Task 7; (c) Task 8; (d) Task 9. Vigiar perguntas: `orca orchestration check --wait --types "worker_done,escalation,question"`.
+> **Falta, nesta ordem:** Tasks 7, 8, 9 (servidor, banco — em série) → Tasks 16–20 (UI) → Tasks 21–23 (fluidez, depois do teste manual do PR #8) → Task 24 (fecho).
 >
 > *(texto original do handoff abaixo, mantido como histórico)*
 >
