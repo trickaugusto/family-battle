@@ -59,7 +59,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > | W14 | TV `finalists`/`grand`: drama + comemoração, tirar "QUEM FEZ CADA PRATO", foto no pódio | `ctx_0ef2ed0f5c2e` | `ajuste-tv-revelacoes` | em andamento |
 > | W15 | TV `auction`/`closing`: "VENDIDO!"/"SEM LANCE..." na TV, saldo final separado, foto do presente mais caro | `ctx_7d1a1254f2d9` | `ajuste-tv-leilao-fim` | **mergeado** |
 > | W16 | Celular: hover que apaga o texto, skeletons em cascata (carteira e demais) | `ctx_cc054952f060` | `ajuste-ui-geral` | **mergeado** |
-> | W17 | Celular: aposta com 0 moedas, clareza da odd no slip, fotos na vitrine/degustação, orientação da foto da sobremesa | `ctx_bf9ecb4e659e` | `ajuste-apostas-fotos` | em andamento |
+> | W17 | Celular: aposta com 0 moedas, clareza da odd no slip, fotos na vitrine/degustação, orientação da foto da sobremesa | `ctx_bf9ecb4e659e` | `ajuste-apostas-fotos` | **mergeado** |
 > | W18 | Admin: UX de todas as abas dos Cadastros | `ctx_2d8fcb64f626` | `ajuste-cadastros` | **mergeado** |
 >
 > **Lição de orquestração:** a caixa do coordenador é *pull* — o `send` do worker só enfileira, e o aviso não interrompe o agente no meio do turno. Rodar `orca-watch <run_id>` (script em `~/.local/bin`) **entre cada passo** e, quando estiver só esperando, `orca-watch <run_id> 600000` (bloqueia até chegar algo). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
