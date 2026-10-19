@@ -26,12 +26,15 @@ export interface FinalistCard {
   label: string;
   number: number | null;
   score: string;
+  /** Foto da sobremesa (URL assinada) quando revelada; null no suspense. */
+  photoUrl: string | null;
 }
 
 /**
  * Os dois finalistas (rank 1 e 2 da classificatória), rotulados "FINALISTA 1/2".
- * No passo de suspense (step 0) o número e a nota **não** saem no HTML — a TV é
- * uma tela só, então esconder não basta: o dado nem é renderizado antes da hora.
+ * No passo de suspense (step 0) o número, a nota e a foto **não** saem no HTML —
+ * a TV é uma tela só, então esconder não basta: o dado nem é renderizado antes
+ * da hora.
  */
 export function finalistCards(results: readonly ResultRow[], step: number): FinalistCard[] {
   const revealed = step >= 1;
@@ -45,6 +48,7 @@ export function finalistCards(results: readonly ResultRow[], step: number): Fina
       label: `FINALISTA ${i + 1}`,
       number: revealed ? (r?.dishNumber ?? null) : null,
       score: revealed ? `nota ${formatScore(r?.score ?? null)}` : "nota secreta",
+      photoUrl: revealed ? (r?.photoUrl ?? null) : null,
     };
   });
 }

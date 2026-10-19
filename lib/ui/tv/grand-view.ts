@@ -64,12 +64,15 @@ export interface PodiumRow {
   dessert: string | null;
   money: string;
   coins: string;
+  /** Foto da sobremesa (URL assinada) quando o cozinheiro subiu; senão null. */
+  photoUrl: string | null;
 }
 
 /**
  * Pódio: 1º e 2º da final, 3º da classificatória (regras de negócio). Dinheiro
  * só pro 1º e 2º (do `splitPot`); o 3º leva "—". As moedas vêm da tabela do
- * chamador (500/300/150). Sem pote, dinheiro vira em dash.
+ * chamador (500/300/150). Sem pote, dinheiro vira em dash. A foto da sobremesa
+ * acompanha cada linha quando existe.
  */
 export function podiumRows(
   results: readonly ResultRow[],
@@ -87,32 +90,8 @@ export function podiumRows(
     dessert: row?.dessert ?? null,
     money: money[i]!,
     coins: `+${coins[i] ?? 0} moedas`,
+    photoUrl: row?.photoUrl ?? null,
   }));
-}
-
-export interface AuthorRow {
-  number: number | null;
-  name: string;
-  dessert: string | null;
-}
-
-/**
- * Quem fez cada prato (só no último sub-passo). Uma linha por prato distinto,
- * ordenada pelo número de degustação; nome e sobremesa saem de `dish_secrets`
- * + `dishes`, públicos a partir de `grand_reveal`.
- */
-export function authorRows(results: readonly ResultRow[]): AuthorRow[] {
-  const byDish = new Map<string, AuthorRow>();
-  for (const r of results) {
-    if (r.authorName === null) continue;
-    // Um prato aparece em duas etapas (classificatória e final); junta por
-    // número de degustação pra não listar o mesmo autor duas vezes.
-    const key = r.dishNumber === null ? `d:${r.dishId}` : `n:${r.dishNumber}`;
-    if (!byDish.has(key)) {
-      byDish.set(key, { number: r.dishNumber, name: r.authorName, dessert: r.dessert });
-    }
-  }
-  return [...byDish.values()].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
 }
 
 function finalRow(results: readonly ResultRow[], rank: number): ResultRow | undefined {
