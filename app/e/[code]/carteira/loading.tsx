@@ -1,0 +1,41 @@
+import { Skeleton } from "../../../_ui/skeleton";
+import styles from "./carteira.module.css";
+
+/**
+ * Esqueleto no shape da própria carteira (cabeçalho + cartão de saldo + a nav
+ * de filtros + as linhas do extrato), para a navegação não herdar o skeleton
+ * da home. Só formas; respeita `prefers-reduced-motion` via <Skeleton>.
+ */
+export default function CarteiraLoading() {
+  return (
+    <main className={styles.screen}>
+      <header className={styles.header}>
+        <Skeleton variant="line" width="40px" height="40px" />
+        <Skeleton variant="line" width="55%" height="14px" />
+      </header>
+
+      <Skeleton variant="card" height="128px" />
+
+      <nav className={styles.filters}>
+        <Skeleton variant="line" height="34px" />
+        <Skeleton variant="line" height="34px" />
+        <Skeleton variant="line" height="34px" />
+      </nav>
+
+      <ul className={styles.ledger}>
+        <li className={styles.row}>
+          <Skeleton variant="line" width="60%" height="15px" />
+          <Skeleton variant="line" width="48px" height="20px" />
+        </li>
+        <li className={styles.row}>
+          <Skeleton variant="line" width="50%" height="15px" />
+          <Skeleton variant="line" width="48px" height="20px" />
+        </li>
+        <li className={styles.row}>
+          <Skeleton variant="line" width="65%" height="15px" />
+          <Skeleton variant="line" width="48px" height="20px" />
+        </li>
+      </ul>
+    </main>
+  );
+}

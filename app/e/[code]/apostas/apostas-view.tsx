@@ -7,7 +7,9 @@ import { quoteOdd } from "../../../../lib/game/odds";
 import type { Stage } from "../../../../lib/game/types";
 import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../../../lib/ui/odds-view";
 import { MARKET_LABEL, optionLabel } from "../../../../lib/ui/bet-ticket-view";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
+import { apostasCtaState } from "./apostas-cta";
 import { placeBetAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useOdds, useWallet } from "../../../../lib/realtime/hooks";
@@ -88,6 +90,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
     : null;
   const maxStake = Math.min(100, wallet.data?.balance ?? 100);
   const insufficient = !canPlaceBet({ stake, balance: wallet.data?.balance ?? null });
+  const cta = apostasCtaState({ pending, selectedOption, insufficient, slipOddBp, stake });
 
   const submit = (): void => {
     if (!selectedOption || slipOddBp === null) return;
@@ -198,17 +201,13 @@ export function ApostasView({ code, participantId }: { code: string; participant
           </div>
           <button
             type="button"
-            className={styles.cta}
-            disabled={pending || !selectedOption || insufficient}
+            className={`${styles.cta} ${actionButtonClass}`}
+            disabled={cta.disabled}
+            aria-busy={cta.busy}
             onClick={submit}
           >
-            {!selectedOption
-              ? "Toque numa opção"
-              : insufficient
-                ? "Saldo insuficiente"
-                : slipOddBp !== null
-                  ? `Travar aposta · paga ${Math.floor((stake * slipOddBp) / 10_000)}`
-                  : "Toque numa opção"}
+            {cta.label}
+            {cta.busy ? <ButtonSpinner /> : null}
           </button>
         </div>
       )}
