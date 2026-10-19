@@ -1,22 +1,29 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
 import { setCheckinAction } from "../../../../lib/server/actions/battle";
 import { useCheckinDishes } from "../../../../lib/realtime/hooks";
 import styles from "./admin.module.css";
 
+/** Qual botão está no ar: o prato e qual das duas ações. */
+type Busy = { dishId: string; action: "confirm" | "absent" } | null;
+
 /** Lista de pratos do check-in: o organizador confirma ou marca ausente. */
 export function CheckinList({ code, identity }: { code: string; identity: string }) {
   const checkin = useCheckinDishes(code, identity);
   const [pending, startTransition] = useTransition();
+  const [busy, setBusy] = useState<Busy>(null);
   const dishes = checkin.data?.dishes ?? [];
 
-  const set = (dishId: string, status: "confirmed" | "absent" | "pending"): void => {
+  const set = (dishId: string, status: "confirmed" | "absent" | "pending", action: "confirm" | "absent"): void => {
+    setBusy({ dishId, action });
     startTransition(async () => {
       await setCheckinAction(code, { dishId, status });
-      void checkin.refetch();
+      await checkin.refetch();
+      setBusy(null);
     });
   };
 
@@ -36,32 +43,40 @@ export function CheckinList({ code, identity }: { code: string; identity: string
       <p className={styles.statusLabel}>
         {confirmed} de {dishes.length} confirmados
       </p>
-      {dishes.map((d) => (
-        <div key={d.dishId} className={styles.checkinRow}>
-          <span className={styles.checkinName}>
-            {d.cookName}
-            <small>{d.dessertName}</small>
-          </span>
-          <span className={styles.checkinActions}>
-            <button
-              type="button"
-              disabled={pending}
-              className={d.checkin === "confirmed" ? styles.checkinOn : styles.checkinOff}
-              onClick={() => set(d.dishId, d.checkin === "confirmed" ? "pending" : "confirmed")}
-            >
-              {d.checkin === "confirmed" ? "Chegou ✓" : "Confirmar"}
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              className={d.checkin === "absent" ? styles.checkinAbsentOn : styles.checkinOff}
-              onClick={() => set(d.dishId, d.checkin === "absent" ? "pending" : "absent")}
-            >
-              Ausente
-            </button>
-          </span>
-        </div>
-      ))}
+      {dishes.map((d) => {
+        const confirmBusy = pending && busy?.dishId === d.dishId && busy.action === "confirm";
+        const absentBusy = pending && busy?.dishId === d.dishId && busy.action === "absent";
+        return (
+          <div key={d.dishId} className={styles.checkinRow}>
+            <span className={styles.checkinName}>
+              {d.cookName}
+              <small>{d.dessertName}</small>
+            </span>
+            <span className={styles.checkinActions}>
+              <button
+                type="button"
+                disabled={pending}
+                aria-busy={confirmBusy}
+                className={`${d.checkin === "confirmed" ? styles.checkinOn : styles.checkinOff} ${actionButtonClass}`}
+                onClick={() => set(d.dishId, d.checkin === "confirmed" ? "pending" : "confirmed", "confirm")}
+              >
+                {d.checkin === "confirmed" ? "Chegou ✓" : "Confirmar"}
+                {confirmBusy ? <ButtonSpinner /> : null}
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                aria-busy={absentBusy}
+                className={`${d.checkin === "absent" ? styles.checkinAbsentOn : styles.checkinOff} ${actionButtonClass}`}
+                onClick={() => set(d.dishId, d.checkin === "absent" ? "pending" : "absent", "absent")}
+              >
+                Ausente
+                {absentBusy ? <ButtonSpinner /> : null}
+              </button>
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
