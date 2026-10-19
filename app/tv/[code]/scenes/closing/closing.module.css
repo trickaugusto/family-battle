@@ -1,0 +1,212 @@
+.screen {
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  background: #0e0c16;
+  color: #f5f3ff;
+  font-family: "Manrope", system-ui, sans-serif;
+  padding: 56px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #a49fbf;
+}
+
+.headlineRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.headline {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+}
+
+.pot {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 36px;
+  color: #ffc53d;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.rankCard {
+  border-radius: 40px;
+  color: #0e0c16;
+  padding: 26px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rich {
+  background: #ffc53d;
+}
+.poor {
+  background: #ff3d7f;
+}
+.gift {
+  background: #d4ff3a;
+}
+
+.rankLabel {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.rankName {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+}
+
+.rankValue {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 36px;
+  font-variant-numeric: tabular-nums;
+}
+
+.giftDetail {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+}
+
+.awards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #a49fbf;
+}
+
+.awardCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.awardCard {
+  border-radius: 32px;
+  background: #1a1726;
+  border: 2px solid #ffc53d;
+  padding: 22px 32px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.trophy {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2a2208;
+  color: #ffc53d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.awardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.awardTitle {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffc53d;
+  text-transform: uppercase;
+}
+
+.awardWinner {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.awardWhy {
+  font-size: 20px;
+  color: #a49fbf;
+}
+
+.balances {
+  flex-grow: 1;
+  border-radius: 40px;
+  background: #1a1726;
+  padding: 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.balanceGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 40px;
+}
+
+.balanceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid #2c2840;
+}
+
+.balanceName {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.balanceCoins {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  color: #ffc53d;
+  font-variant-numeric: tabular-nums;
+}
