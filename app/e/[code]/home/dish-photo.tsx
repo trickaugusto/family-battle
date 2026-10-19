@@ -28,6 +28,9 @@ export function DishPhoto({
     <section className={styles.actionCard}>
       <p className={styles.actionTitle}>Foto da sua sobremesa</p>
       <p className={styles.actionDone}>Tira uma foto do prato pronto. Aparece no encerramento da TV.</p>
+      <p className={styles.actionDone}>
+        Fundo neutro: nada que mostre a sua casa ou diga quem é você. A foto aparece na degustação sem revelar o cozinheiro.
+      </p>
       <PhotoInput code={code} kind="dish" targetId={dishId} />
     </section>
   );
