@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import type { ResultRow } from "../../lib/server/read/reveal";
 import { finalistCards, finalistsHeadline, potLines } from "../../lib/ui/tv/finalists-view";
 
-function qualif(rank: number | null, dishNumber: number | null, score: number | null): ResultRow {
+function qualif(
+  rank: number | null,
+  dishNumber: number | null,
+  score: number | null,
+  photoUrl: string | null = null,
+): ResultRow {
   return {
     dishId: `d${rank}`,
     dishNumber,
@@ -13,7 +18,7 @@ function qualif(rank: number | null, dishNumber: number | null, score: number | 
     votes: null,
     authorName: null,
     dessert: null,
-    photoUrl: null,
+    photoUrl,
   };
 }
 
@@ -30,23 +35,23 @@ describe("finalistsHeadline", () => {
 
 describe("finalistCards", () => {
   const results: ResultRow[] = [
-    qualif(1, 3, 4.62),
-    qualif(2, 6, 4.48),
+    qualif(1, 3, 4.62, "https://signed/d1.jpg"),
+    qualif(2, 6, 4.48, "https://signed/d2.jpg"),
     qualif(3, 8, 4.1),
     qualif(null, 1, null),
   ];
 
   it("should hide the finalists on the suspense step", () => {
     expect(finalistCards(results, 0)).toEqual([
-      { label: "FINALISTA 1", number: null, score: "nota secreta" },
-      { label: "FINALISTA 2", number: null, score: "nota secreta" },
+      { label: "FINALISTA 1", number: null, score: "nota secreta", photoUrl: null },
+      { label: "FINALISTA 2", number: null, score: "nota secreta", photoUrl: null },
     ]);
   });
 
   it("should show both finalists with their scores on the finalists step", () => {
     expect(finalistCards(results, 1)).toEqual([
-      { label: "FINALISTA 1", number: 3, score: "nota 4,62" },
-      { label: "FINALISTA 2", number: 6, score: "nota 4,48" },
+      { label: "FINALISTA 1", number: 3, score: "nota 4,62", photoUrl: "https://signed/d1.jpg" },
+      { label: "FINALISTA 2", number: 6, score: "nota 4,48", photoUrl: "https://signed/d2.jpg" },
     ]);
   });
 
@@ -57,6 +62,14 @@ describe("finalistCards", () => {
 
   it("should render a dash for a missing score", () => {
     expect(finalistCards([qualif(1, 3, null), qualif(2, 6, 4.48)], 1)[0]!.score).toBe("nota —");
+  });
+
+  it("should keep the photo null on the suspense step even when the finalist has one", () => {
+    expect(finalistCards([qualif(1, 3, 4.62, "https://signed/d1.jpg")], 0)[0]!.photoUrl).toBeNull();
+  });
+
+  it("should carry a null photo when the finalist has none", () => {
+    expect(finalistCards([qualif(1, 3, 4.62)], 1)[0]!.photoUrl).toBeNull();
   });
 });
 
