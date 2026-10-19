@@ -4,6 +4,23 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { authedClient, authUid } from "../../rls/helpers";
 import { readSponsors } from "../../../lib/server/read/sponsors";
+import { createUploadUrl } from "../../../lib/server/media/sign";
+
+/** O bucket é privado: assinar só gera URL pra um objeto que existe de fato. */
+const PNG = Uint8Array.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+]);
+
+async function uploadLogo(path: string): Promise<void> {
+  const ticket = await createUploadUrl(path);
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const res = await fetch(`${base}/storage/v1/object/upload/sign/event-media/${ticket.path}?token=${ticket.token}`, {
+    method: "PUT",
+    headers: { "content-type": "image/jpeg" },
+    body: PNG,
+  });
+  if (!res.ok) throw new Error(`upload falhou: ${res.status} ${await res.text()}`);
+}
 
 /**
  * `readSponsors` pela RLS real: a policy entrega pago pra todos e não-pago só
@@ -87,6 +104,7 @@ describe("readSponsors", () => {
     await queryTestDb(
       `update sponsors set logo_path = '${path}' where event_id = '${eventId}' and tier = 'gold' and paid`,
     );
+    await uploadLogo(path);
     const read = await readSponsors(client, code);
     const gold = read?.golds[0];
     expect(gold?.logoUrl).toContain("/storage/v1/object/sign/event-media/");
