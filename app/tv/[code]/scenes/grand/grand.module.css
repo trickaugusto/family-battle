@@ -1,4 +1,5 @@
 .screen {
+  position: relative;
   width: 1920px;
   height: 1080px;
   box-sizing: border-box;
@@ -10,6 +11,23 @@
   flex-direction: column;
   gap: 36px;
   overflow: hidden;
+}
+
+.confettiLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 18px;
+  height: 28px;
+  border-radius: 4px;
 }
 
 .top {
@@ -54,6 +72,8 @@
   font-weight: 700;
   color: #ffc53d;
   letter-spacing: 0.02em;
+  position: relative;
+  z-index: 10;
 }
 
 .title {
@@ -61,6 +81,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  position: relative;
+  z-index: 10;
 }
 
 .kicker {
@@ -84,6 +106,8 @@
   gap: 48px;
   flex-grow: 1;
   padding: 0 160px;
+  position: relative;
+  z-index: 10;
 }
 
 .duelCard,
@@ -133,6 +157,8 @@
   display: flex;
   justify-content: center;
   gap: 24px;
+  position: relative;
+  z-index: 10;
 }
 
 .verdictChip {
@@ -147,19 +173,14 @@
   color: #d4ff3a;
 }
 
-.authorsLayout {
-  display: flex;
-  gap: 40px;
-  flex-grow: 1;
-  min-height: 0;
-}
-
-.podium {
-  width: 760px;
-  flex-shrink: 0;
+.podiumFull {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+  flex-grow: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 10;
 }
 
 .sectionTitle {
@@ -169,16 +190,15 @@
   color: #a49fbf;
 }
 
-.podiumRow,
 .podium1,
 .podium2,
 .podium3 {
   flex: 1 1 0;
   border-radius: 36px;
-  padding: 28px 36px;
+  padding: 24px 44px;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 36px;
   color: #0e0c16;
 }
 
@@ -191,10 +211,6 @@
 .podium3 {
   background: #ffc53d;
 }
-.podiumRow {
-  background: #1a1726;
-  color: #f5f3ff;
-}
 
 .podiumPos {
   font-family: "Bricolage Grotesque", "Manrope", sans-serif;
@@ -202,6 +218,16 @@
   font-size: 120px;
   line-height: 0.9;
   min-width: 150px;
+}
+
+.podiumPhoto {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 24px;
+  border: 3px solid rgba(14, 12, 22, 0.2);
+  box-shadow: 0 12px 32px rgba(14, 12, 22, 0.3);
+  flex-shrink: 0;
 }
 
 .podiumWho {
@@ -241,51 +267,4 @@
   font-size: 24px;
   font-weight: 800;
   opacity: 0.85;
-}
-
-.authors {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.authorsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  flex-grow: 1;
-}
-
-.authorCard {
-  border-radius: 24px;
-  background: #1a1726;
-  border: 2px solid #1a1726;
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.authorNumber {
-  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
-  font-weight: 800;
-  font-size: 56px;
-  min-width: 90px;
-}
-
-.authorWho {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.authorName {
-  font-size: 30px;
-  font-weight: 800;
-}
-
-.authorDish {
-  font-size: 20px;
-  color: #a49fbf;
 }
