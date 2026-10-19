@@ -138,11 +138,15 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `type TvBindResult = { ok: true; eventId: string } | { ok: false; reason: "not_found" | "device_is_participant" }`; `bindTvDevice(tx: Tx, authUid: string, eventCode: string): Promise<TvBindResult>` (insert `kind='tv'`, `participant_id = null`, `on conflict (auth_uid) do update` **só** quando a linha existente já é `kind='tv'`; se tem `participant_id`, recusa com `device_is_participant`); `tvStatus(client: SupabaseClient, code: string): Promise<"connected" | "unbound">` (lê `devices` pela RLS: sem vínculo, nenhuma linha); action `connectTvAction(code: string): Promise<TvBindResult>` (`ensureAuthUid()` — só pode ser chamado de action, nunca de leitura — e `withTx`).
 
-- [ ] Step 1: RED servidor — `should bind a tv device without a participant`; `should be idempotent for the same device`; `should refuse to bind a tv on a device that already belongs to a participant`; `should refuse an unknown event code`.
-- [ ] Step 2: RED RLS (`tests/rls/tv-read.test.ts`) — `should let a tv device read the event roster, dishes, results, awards and auction items`; `should hide wallets, ledger, bets, ratings and final votes from a tv device`; `should hide unpaid sponsors from a tv device`; `should expose balance_ranking to a tv device only from auction on`.
-- [ ] Step 3: FAIL nos dois.
-- [ ] Step 4: implementar.
-- [ ] Step 5: PASS + suíte. Commit.
+- [x] Step 1: RED servidor — `should bind a tv device without a participant`; `should be idempotent for the same device`; `should refuse to bind a tv on a device that already belongs to a participant`; `should refuse an unknown event code`.
+- [x] Step 2: RED RLS (`tests/rls/tv-read.test.ts`) — `should let a tv device read the event roster, dishes, results, awards and auction items`; `should hide wallets, ledger, bets, ratings and final votes from a tv device`; `should hide unpaid sponsors from a tv device`; `should expose balance_ranking to a tv device only from auction on`.
+- [x] Step 3: FAIL nos dois.
+- [x] Step 4: implementar.
+- [x] Step 5: PASS (9 testes de servidor + 8 de RLS). Commit.
+
+**Achado que vale pros workers e pra Task 8:** três tabelas têm **grant por coluna**, não por tabela — `participants` (sem `pin_hash`, migration `0006`) e `games`/`bet_windows` (sem as sementes, migration `0010`). Nelas `select("*")` é **negado por desenho**, inclusive pra um participante: toda leitura precisa nomear as colunas. O teste de RLS da TV cobre isso explicitamente.
+
+**Decisão de implementação:** `tvStatus` responde pela **ausência de linha** em `devices` (a policy `read_in_event` não devolve nada sem device), em vez de uma leitura privilegiada. E `bindTvDevice` trava a linha com `for update` antes de decidir, pra duas abas da TV não se atropelarem.
 
 ### Task 5: Patrocinadores no servidor e `readSponsors`
 
