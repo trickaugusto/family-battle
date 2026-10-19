@@ -318,10 +318,10 @@ Artboard: `npm run artboard -- "TV · Encerramento"`. Textos: "Ranking de divers
 
 **Produces:** `TIER_LABELS: Record<SponsorTier, string>` ("Entrada", "Master", "Ouro", "Prata"); `tierHint(tier: SponsorTier): string` (onde aquela cota aparece, no texto das regras de negócio); `tierSlots(tier: SponsorTier, current: number): { full: boolean; hint: string }` (entrada é exclusiva: 1 por evento); `sponsorsSummaryLine(all: readonly Sponsor[]): string` ("4 patrocinadores · 3 pagos"); `awardTitle(kind: AwardKind): string`. A UI usa `buttonState` + `<ButtonSpinner>` nos botões de ação (criar, pagar, remover), `<PhotoInput>` (Task 20) pro logo, e um `<select>` de patrocinador + campo de prêmio por troféu.
 
-- [ ] Step 1: RED — `should label every tier`; `should mark the entrance tier as full with one sponsor`; `should keep the other tiers open`; `should summarize how many sponsors are paid`; `should title the three trophies`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should label every tier`; `should mark the entrance tier as full with one sponsor`; `should keep the other tiers open`; `should summarize how many sponsors are paid`; `should title the three trophies`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 19: "Oferecimento master" no celular e home reativa ao canal — W7
 

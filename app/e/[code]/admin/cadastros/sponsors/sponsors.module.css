@@ -1,0 +1,321 @@
+/* Aba "Patrocínio" dos Cadastros — tokens do canvas "Admin · Cadastros". */
+.sponsors {
+  /* Prata do canvas; não há token global pra essa cota. */
+  --silver: #c9c4de;
+}
+
+.card {
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.input {
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  padding: 0 12px;
+  font-family: inherit;
+}
+
+.input::placeholder {
+  color: var(--placeholder);
+}
+
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tier {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 0 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tier:disabled {
+  color: var(--dim);
+  cursor: not-allowed;
+}
+
+.tierOn {
+  color: var(--bg);
+}
+
+.tierEntrance.tierOn {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tierMaster.tierOn {
+  background: var(--error);
+  border-color: var(--error);
+}
+.tierGold.tierOn {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.tierSilver.tierOn {
+  background: var(--silver);
+  border-color: var(--silver);
+}
+
+.tierPrice {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.logo {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+.add {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.add:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+  line-height: 1.4;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sponsor {
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 6px 6px 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+
+.pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  color: var(--bg);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pillEntrance {
+  background: var(--accent);
+}
+.pillMaster {
+  background: var(--error);
+}
+.pillGold {
+  background: var(--gold);
+}
+.pillSilver {
+  background: var(--silver);
+}
+
+.name {
+  font-weight: 700;
+  font-size: 14px;
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slogan {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pay,
+.remove {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.payOn {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.remove {
+  color: var(--error);
+  border-color: var(--pink);
+  padding: 0 10px;
+}
+
+.pay:disabled,
+.remove:disabled,
+.logo:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.summary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 4px;
+}
+
+/* --- Troféus oficiais --- */
+.awards {
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.awardsTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.award {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.awardName {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.select {
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  padding: 0 10px;
+  font-family: inherit;
+}
+
+.prizeRow {
+  display: flex;
+  gap: 8px;
+}
+
+.prizeInput {
+  flex-grow: 1;
+}
+
+.save {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.save:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--error);
+  padding: 0 4px;
+}
