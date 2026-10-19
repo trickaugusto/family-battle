@@ -84,6 +84,7 @@ function GiftCard({ code, gift, open, onChanged }: { code: string; gift: MyGift;
       </span>
 
       <span className={styles.label}>Foto do presente aberto</span>
+      {gift.photoUrl ? <img className={styles.giftPhoto} src={gift.photoUrl} alt={gift.name ?? `Presente nº ${gift.number}`} /> : null}
       <PhotoInput code={code} kind="gift" targetId={gift.itemId} onUploaded={() => onChanged()} />
 
       {open ? (

@@ -115,7 +115,11 @@ export function ShowcaseView({ code, participantId, initialTab }: { code: string
               const btn = buyButton(l, balance, phase);
               return (
                 <div key={l.itemId} className={styles.listing}>
-                  <div className={styles.photo}>sem foto</div>
+                  {l.photoUrl ? (
+                    <img className={styles.photo} src={l.photoUrl} alt={l.name} />
+                  ) : (
+                    <div className={styles.photo}>sem foto</div>
+                  )}
                   <div className={styles.listingText}>
                     <span className={styles.listingName}>{l.name}</span>
                     <span className={styles.muted}>
