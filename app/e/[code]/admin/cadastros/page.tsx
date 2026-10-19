@@ -9,15 +9,17 @@ import { createSessionClient } from "../../../../../lib/server/supabase/session-
 import { getAuthUid } from "../../../../../lib/server/session";
 import { DessertForm, IngredientForm } from "./pool-form";
 import { GiftsManager } from "./gifts-manager";
+import { SponsorsManager } from "./sponsors/sponsors-manager";
 import styles from "../admin.module.css";
 
 type EventRow = { id: string; code: string };
-type Tab = "sobremesas" | "ingredientes" | "presentes";
+type Tab = "sobremesas" | "ingredientes" | "presentes" | "patrocinio";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "sobremesas", label: "Sobremesas" },
   { id: "ingredientes", label: "Ingredientes" },
   { id: "presentes", label: "Presentes" },
+  { id: "patrocinio", label: "Patrocínio" },
 ];
 
 function parseTab(raw: string | undefined): Tab {
@@ -87,6 +89,8 @@ export default async function CadastrosPage({
 
       {tab === "presentes" ? (
         <GiftsManager code={ev.code} identity={authUid} />
+      ) : tab === "patrocinio" ? (
+        <SponsorsManager code={ev.code} identity={authUid} />
       ) : (
         <PoolTab code={ev.code} tab={tab} pools={pools} status={activeStatus} count={activeCount} />
       )}
