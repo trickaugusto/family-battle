@@ -56,6 +56,26 @@ describe("tvTopOptions", () => {
     const top = tvTopOptions(tied, 3);
     expect(top.map((o) => o.number)).toEqual([3, 5, 9]);
   });
+
+  it("should label dish rows by tasting number", () => {
+    const top = tvTopOptions(market);
+    expect(top.map((o) => o.label)).toEqual(["#2", "#3", "#4"]);
+  });
+
+  it("should label margin rows by the key name", () => {
+    const marginMarket: OddsMarket = {
+      marketId: "m2",
+      kind: "margin",
+      stage: "final",
+      slots: 1,
+      options: [
+        { optionId: "ot", dishId: null, dishNumber: null, key: "tight", stakedTotal: 10, realStaked: 10, boosted: false },
+        { optionId: "ob", dishId: null, dishNumber: null, key: "blowout", stakedTotal: 40, realStaked: 40, boosted: false },
+      ],
+    };
+    const top = tvTopOptions(marginMarket, 2);
+    expect(top.map((o) => o.label).sort()).toEqual(["Apertada", "Lavada"]);
+  });
 });
 
 describe("potLine", () => {
