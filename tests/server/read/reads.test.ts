@@ -200,4 +200,40 @@ describe("readReveal", () => {
     expect(byDish.get(dishA!.id)).toBe(2);
     expect(byDish.get(dishB!.id)).toBe(1);
   });
+
+  it("should expose the author name and dessert from grand_reveal", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    const [fam] = await queryTestDb<{ id: string }>(
+      `select family_id as id from events where id = '${env.eventId}'`,
+    );
+    const [cookMember] = await queryTestDb<{ id: string }>(
+      `insert into members (family_id, name) values ('${fam!.id}', 'Tia Lu') returning id`,
+    );
+    const [cook] = await queryTestDb<{ id: string }>(
+      `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${cookMember!.id}', 'cook') returning id`,
+    );
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number, dessert_name)
+       values ('${env.battleId}', 'confirmed', 1, 'Pavlova') returning id`,
+    );
+    const [dessert] = await queryTestDb<{ id: string }>(
+      `insert into desserts (game_id, name) values ('${env.battleId}', 'Pavlova') returning id`,
+    );
+    const [ingredient] = await queryTestDb<{ id: string }>(
+      `insert into ingredients (game_id, name) values ('${env.battleId}', 'Morango') returning id`,
+    );
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id)
+       values ('${dish!.id}', '${cook!.id}', '${dessert!.id}', '${ingredient!.id}')`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank) values ('${env.battleId}', '${dish!.id}', 'final', 1)`,
+    );
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    const row = reveal!.results.find((r) => r.dishId === dish!.id);
+    expect(row!.authorName).toBe("Tia Lu");
+    expect(row!.dessert).toBe("Pavlova");
+  });
 });

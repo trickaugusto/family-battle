@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sql } from "drizzle-orm";
 
 import { withTx } from "../db";
+import { loadPeople } from "./auction-common";
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
@@ -20,6 +21,13 @@ export interface ResultRow {
    * individual — e a TV não lê `final_votes`), igual `readVotes`.
    */
   votes: number | null;
+  /**
+   * Nome do cozinheiro e sobremesa do prato. `dish_secrets` só fica legível a
+   * partir de `grand_reveal` (policy `read_secrets`), então ambos saem nulos
+   * antes disso — a TV mostra "quem fez cada prato" só na grande revelação.
+   */
+  authorName: string | null;
+  dessert: string | null;
 }
 
 export interface RevealRead {
@@ -81,29 +89,47 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
     "results",
   );
   const dishIds = [...new Set((results ?? []).map((r) => r.dish_id))];
-  const dishNums = dishIds.length
-    ? unwrap<{ id: string; tasting_number: number | null }[]>(
-        await client.from("dishes").select("id, tasting_number").in("id", dishIds),
+  const dishRows = dishIds.length
+    ? unwrap<{ id: string; tasting_number: number | null; dessert_name: string | null }[]>(
+        await client.from("dishes").select("id, tasting_number, dessert_name").in("id", dishIds),
         "dishes",
       )
     : [];
-  const numberByDish = new Map((dishNums ?? []).map((d) => [d.id, d.tasting_number]));
+  const numberByDish = new Map((dishRows ?? []).map((d) => [d.id, d.tasting_number]));
+  const dessertByDish = new Map((dishRows ?? []).map((d) => [d.id, d.dessert_name]));
 
   // Votos só existem no duelo da final; evita round-trip fora dela.
   const hasFinal = (results ?? []).some((r) => r.stage === "final");
   const votesByDish = hasFinal ? await finalVotesByDish(gameId) : new Map<string, number>();
 
+  // Autor: `dish_secrets` só é legível a partir de grand_reveal (RLS). Antes
+  // disso a leitura devolve vazio e authorName fica null, sem round-trip ao
+  // roster.
+  const secrets = dishIds.length
+    ? unwrap<{ dish_id: string; cook_id: string }[]>(
+        await client.from("dish_secrets").select("dish_id, cook_id").in("dish_id", dishIds),
+        "dish_secrets",
+      )
+    : [];
+  const cookByDish = new Map((secrets ?? []).map((s) => [s.dish_id, s.cook_id]));
+  const people = (secrets ?? []).length ? await loadPeople(client) : new Map<string, { name: string; role: string }>();
+
   return {
     phase: ev.phase,
     revealStep: ev.revealStep,
-    results: (results ?? []).map((r) => ({
-      dishId: r.dish_id,
-      dishNumber: numberByDish.get(r.dish_id) ?? null,
-      stage: r.stage,
-      rank: r.rank,
-      // `numeric` volta como string do Postgres; a TV usa o número.
-      score: r.score === null ? null : Number(r.score),
-      votes: r.stage === "final" ? votesByDish.get(r.dish_id) ?? 0 : null,
-    })),
+    results: (results ?? []).map((r) => {
+      const cookId = cookByDish.get(r.dish_id);
+      return {
+        dishId: r.dish_id,
+        dishNumber: numberByDish.get(r.dish_id) ?? null,
+        stage: r.stage,
+        rank: r.rank,
+        // `numeric` volta como string do Postgres; a TV usa o número.
+        score: r.score === null ? null : Number(r.score),
+        votes: r.stage === "final" ? votesByDish.get(r.dish_id) ?? 0 : null,
+        authorName: cookId ? people.get(cookId)?.name ?? null : null,
+        dessert: dessertByDish.get(r.dish_id) ?? null,
+      };
+    }),
   };
 }
