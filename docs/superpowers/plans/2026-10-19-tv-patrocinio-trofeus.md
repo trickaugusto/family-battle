@@ -376,7 +376,9 @@ Referências já feitas no repo: `auctioneer/sell-form.tsx`, `auctioneer/sale-co
 
 `entry` tem 9 arquivos e **nenhum** `useTransition` — é o fluxo de cadastro em passos (`entry-flow.tsx` + `welcome/name/pin/signup/confirm-step`), onde o `loading.tsx` de rota pode nem se aplicar. Despachar às cegas aqui repetiria o erro que aconteceu com a carteira.
 
-- [ ] Step 1: investigação **read-only**: mapear onde há espera de verdade (server action do PIN, criação de participante), o que o usuário vê hoje nesse intervalo, e se o gap é `loading.tsx`, estado de botão ou nenhum dos dois.
+- [x] Step 1: investigação **read-only**: mapear onde há espera de verdade (server action do PIN, criação de participante), o que o usuário vê hoje nesse intervalo, e se o gap é `loading.tsx`, estado de botão ou nenhum dos dois.
+**Achado do Step 1 (W11, 19/10):** não existe rota `entry` — `EntryFlow` é renderizado pela própria `app/e/[code]/page.tsx` quando o aparelho não tem participante, então um `loading.tsx` próprio quebraria o skeleton da home (fica de fora). Duplo envio já está protegido nos dois pontos. O gap real é **feedback de espera**: (1) cadastro — o "Continuar" só fica `disabled`, sem spinner (encaixa direto no padrão, sem módulo novo); (2) PIN — depois do último dígito o envio é automático (`setTimeout` 250 ms + `useRef`) e não há sinal nenhum até o redirect. Opções levadas ao usuário: (i) só o cadastro; (ii) cadastro + indicador leve no PIN (`useState inFlight` espelhando o `useRef`, sem mexer no debounce); (iii) refator do PIN com módulo puro.
+
 - [ ] Step 2: escrever o achado no ROADMAP e **só então** decidir o escopo com o usuário (pode ser "nada a fazer").
 - [ ] Step 3: se houver escopo, implementar no padrão das Tasks 21/22. Commit.
 
