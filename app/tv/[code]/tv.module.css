@@ -1,0 +1,85 @@
+/* Moldura e cena da TV: 1920×1080, não responsiva, sem scroll. */
+
+.viewport {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* A cena ocupa a moldura inteira; o chrome de patrocínio (faixa prata e
+   carrossel ouro) é posicionado por cima dela. */
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Tela sóbria de vínculo (D14): um botão só, centralizado. */
+.connect {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+  padding: 64px;
+}
+
+.connectKicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+.connectCode {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.connectHint {
+  margin: 0;
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.connectButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 24px 56px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #0e0c16;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+}
+
+.connectButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.connectButton:disabled {
+  background: var(--disabled);
+  color: var(--muted);
+}
+
+.connectError {
+  margin: 0;
+  font-size: 26px;
+  color: var(--error);
+}
