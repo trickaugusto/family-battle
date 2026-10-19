@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { canPlaceBet, courageBanner, displayOdd, formatOdd } from "../../lib/ui/odds-view";
+import {
+  betReasonText,
+  canPlaceBet,
+  courageBanner,
+  displayOdd,
+  formatOdd,
+  slipOddComparison,
+} from "../../lib/ui/odds-view";
 
 describe("formatOdd", () => {
   it("should format basis points as a comma odd with an x suffix", () => {
@@ -70,5 +77,41 @@ describe("courageBanner", () => {
     expect(courageBanner(40_000, "final")!.pct).toBe(20);
     expect(courageBanner(40_000, "final")!.dropsInMs).toBe(20_000); // cutoff at 60_000ms
     expect(courageBanner(95_000, "final")).toBeNull();
+  });
+});
+
+describe("slipOddComparison", () => {
+  const base = { marketTotal: 100, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false } as const;
+
+  it("should expose the list odd (stake zero) and the staked odd side by side", () => {
+    // Opção pequena (10) num pote de 100: odd de lista alta; apostar 100 derruba
+    // a sua odd porque a sua aposta entra no pote e na opção.
+    const cmp = slipOddComparison({ ...base, stake: 100 });
+    expect(cmp.listOddBp).toBe(displayOdd(base));
+    expect(cmp.stakedOddBp).toBeLessThan(cmp.listOddBp);
+  });
+
+  it("should barely move the odd when the stake is negligible against the pot", () => {
+    const big = { marketTotal: 1_000_000, optionTotal: 500_000, slots: 1, elapsedMs: 200_000, boosted: false } as const;
+    const cmp = slipOddComparison({ ...big, stake: 10 });
+    expect(cmp.listOddBp - cmp.stakedOddBp).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("betReasonText", () => {
+  it("should explain insufficient balance", () => {
+    expect(betReasonText("insufficient_balance")).toBe("Saldo insuficiente pra essa aposta.");
+  });
+
+  it("should explain a closed window", () => {
+    expect(betReasonText("window_closed")).toBe("A janela de apostas fechou.");
+  });
+
+  it("should explain an already placed bet", () => {
+    expect(betReasonText("already_bet")).toBe("Você já tem um bilhete nesse mercado.");
+  });
+
+  it("should fall back to a generic message for unknown reasons", () => {
+    expect(betReasonText("whatever")).toBe("Não deu pra travar a aposta.");
   });
 });
