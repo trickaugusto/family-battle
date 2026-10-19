@@ -11,6 +11,7 @@ import type { RosterPerson } from "./entry/entry-flow";
 import { EntryHeader } from "./entry/entry-header";
 import { WelcomeStep } from "./entry/welcome-step";
 import { Home } from "./home/home";
+import { HomeLive } from "./home/home-live";
 import styles from "./entry/entry.module.css";
 
 type EventRow = { id: string; code: string; name: string; phase: string };
@@ -84,7 +85,12 @@ export default async function EventPage({
         </main>
       );
     }
-    return <Home code={ev.code} phase={ev.phase} participantId={participantId} />;
+    return (
+      <>
+        <HomeLive code={ev.code} />
+        <Home code={ev.code} phase={ev.phase} participantId={participantId} />
+      </>
+    );
   }
 
   const roster = ((await client.rpc("event_roster", { p_code: ev.code })).data ?? []) as RosterRow[];
