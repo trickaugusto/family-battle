@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+
+import type { Sponsor } from "../../lib/server/read/sponsors";
+import type { ResultRow } from "../../lib/server/read/reveal";
+import {
+  authorRows,
+  duelCards,
+  grandSponsorLine,
+  marginLabel,
+  podiumRows,
+} from "../../lib/ui/tv/grand-view";
+
+function sponsor(name: string, paid: boolean): Sponsor {
+  return { id: name, name, slogan: null, logoUrl: null, tier: "master", paid, priceCents: null };
+}
+
+function row(
+  stage: string,
+  rank: number | null,
+  dishNumber: number | null,
+  score: number | null,
+  votes: number | null,
+  authorName: string | null,
+  dessert: string | null,
+): ResultRow {
+  return { dishId: `${stage}-${rank}`, dishNumber, stage, rank, score, votes, authorName, dessert };
+}
+
+// Final: campeão (rank 1) e vice (rank 2) com votes = contagem do duelo.
+// Classificatória: rank 3 pro bronze do pódio. authorName/dessert/votes saem a
+// partir do grand_reveal (votes é null fora da final).
+const results: ResultRow[] = [
+  row("final", 1, 3, null, 9, "Tia Lu", "Pavlova de frutas vermelhas"),
+  row("final", 2, 6, null, 5, "Tio Rafa", "Banoffee"),
+  row("qualif", 1, 3, 4.62, null, "Tia Lu", "Pavlova de frutas vermelhas"),
+  row("qualif", 2, 6, 4.48, null, "Tio Rafa", "Banoffee"),
+  row("qualif", 3, 5, 4.1, null, "Vô Zé", "Quindim"),
+  row("qualif", 4, 1, 3.9, null, "Prima Bia", "Pudim de leite"),
+];
+
+const COINS = [500, 300, 150] as const;
+
+describe("grandSponsorLine", () => {
+  it("should credit the master sponsor of the grand reveal", () => {
+    expect(grandSponsorLine(sponsor("Padaria da Vó", true))).toBe(
+      "A grande revelação é oferecida por Padaria da Vó",
+    );
+  });
+
+  it("should omit the sponsor line without a paid master", () => {
+    expect(grandSponsorLine(null)).toBeNull();
+    expect(grandSponsorLine(sponsor("Padaria da Vó", false))).toBeNull();
+  });
+});
+
+describe("duelCards", () => {
+  it("should keep the champion hidden on the suspense step", () => {
+    const cards = duelCards(results, 0);
+    expect(cards).toEqual([
+      { kicker: "FINALISTA", number: null, votes: null },
+      { kicker: "FINALISTA", number: null, votes: null },
+    ]);
+  });
+
+  it("should name the champion and the runner-up once revealed", () => {
+    const cards = duelCards(results, 1);
+    expect(cards).toEqual([
+      { kicker: "CAMPEÃO", number: 3, votes: 9 },
+      { kicker: "VICE", number: 6, votes: 5 },
+    ]);
+  });
+});
+
+describe("marginLabel", () => {
+  it("should label a wide margin as a landslide", () => {
+    expect(marginLabel(4)).toBe("LAVADA");
+    expect(marginLabel(3)).toBe("LAVADA");
+  });
+
+  it("should not label a narrow margin", () => {
+    expect(marginLabel(2)).toBeNull();
+    expect(marginLabel(1)).toBeNull();
+    expect(marginLabel(0)).toBeNull();
+  });
+});
+
+describe("podiumRows", () => {
+  const pot = { potCents: 9000, firstCents: 8000, secondCents: 1000 };
+
+  it("should pay money only to the first two of the podium", () => {
+    const rows = podiumRows(results, pot, COINS);
+    expect(rows.map((r) => r.money)).toEqual(["R$ 80", "R$ 10", "—"]);
+  });
+
+  it("should award 500, 300 and 150 coins down the podium", () => {
+    const rows = podiumRows(results, pot, COINS);
+    expect(rows.map((r) => r.coins)).toEqual(["+500 moedas", "+300 moedas", "+150 moedas"]);
+  });
+
+  it("should place final first and second then the qualifier third", () => {
+    const rows = podiumRows(results, pot, COINS);
+    expect(rows.map((r) => [r.pos, r.name, r.number])).toEqual([
+      [1, "Tia Lu", 3],
+      [2, "Tio Rafa", 6],
+      [3, "Vô Zé", 5],
+    ]);
+  });
+
+  it("should show dashes for money when there is no pot", () => {
+    const rows = podiumRows(results, null, COINS);
+    expect(rows.map((r) => r.money)).toEqual(["—", "—", "—"]);
+  });
+});
+
+describe("authorRows", () => {
+  it("should reveal every author with number, name and dessert", () => {
+    const rows = authorRows(results);
+    expect(rows).toContainEqual({ number: 3, name: "Tia Lu", dessert: "Pavlova de frutas vermelhas" });
+    expect(rows).toContainEqual({ number: 1, name: "Prima Bia", dessert: "Pudim de leite" });
+  });
+
+  it("should list one row per distinct dish ordered by number", () => {
+    const rows = authorRows(results);
+    expect(rows.map((r) => r.number)).toEqual([1, 3, 5, 6]);
+  });
+});
