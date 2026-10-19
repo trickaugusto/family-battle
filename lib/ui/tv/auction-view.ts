@@ -1,4 +1,5 @@
 import type { AuctionRead, AuctionResale, AuctionSale, RankingRow } from "../../server/read/auction";
+import { initialSeenKeys, nextMoment, type AuctionMoment } from "../auction-moment";
 
 /**
  * Cena `auction` da TV (lógica derivada pura). Posição do presente no martelo,
@@ -6,8 +7,10 @@ import type { AuctionRead, AuctionResale, AuctionSale, RankingRow } from "../../
  * intercaladas por tempo), os próximos da fila ("A seguir:") e os mais ricos
  * agora. Sem I/O; testada em `tests/ui/tv-auction-view.test.ts`.
  *
- * Esta cena **não anima**: "VENDIDO!" e "SEM LANCE..." são dos celulares (R12).
- * A TV só mostra o estado presente.
+ * As animações "VENDIDO!" e "SEM LANCE..." também tocam na TV (versão grande),
+ * pelo diff da leitura (`lastSale`/`lastPass`), sem replay ao recarregar — a
+ * detecção reaproveita o módulo puro `../auction-moment` (`nextMoment` +
+ * `initialSeenKeys`), aqui empacotada como `tvAuctionMoment`, pura e testável.
  */
 
 /** "Presente nº {number}", o rótulo que o artboard usa pro item sem nome. */
@@ -98,4 +101,30 @@ export function richestRows(ranking: readonly RankingRow[], n = DEFAULT_RICHEST)
     name: r.name,
     coins: String(r.balance),
   }));
+}
+
+/** Leitura mínima que a detecção do momento consome. */
+type MomentRead = Pick<AuctionRead, "lastSale" | "lastPass" | "recentSales" | "serverNowMs">;
+
+/** Resultado da detecção: o momento a tocar agora (ou null) e os vistos atualizados. */
+export interface TvMomentResult {
+  moment: AuctionMoment | null;
+  seen: Set<string>;
+}
+
+/**
+ * Detecção pura do "VENDIDO!"/"SEM LANCE..." pra TV, sem replay. Reaproveita
+ * `nextMoment`/`initialSeenKeys` do celular (R12: o diff vem da leitura, não
+ * do canal), mas num balde de vistos próprio da TV — a primeira leitura
+ * (`seen` nulo) só marca o que já existia como visto e **não** anima; as
+ * seguintes tocam cada venda/passe novo uma vez, dentro da janela de 15 s.
+ */
+export function tvAuctionMoment(read: MomentRead, seen: ReadonlySet<string> | null): TvMomentResult {
+  if (seen === null) {
+    return { moment: null, seen: new Set(initialSeenKeys(read)) };
+  }
+  const next = seen instanceof Set ? seen : new Set(seen);
+  const moment = nextMoment(read, next);
+  if (moment) next.add(moment.key);
+  return { moment, seen: next };
 }

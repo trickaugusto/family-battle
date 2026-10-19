@@ -70,6 +70,13 @@ export default function ClosingScene({ code, identity }: TvSceneProps) {
         </div>
         <div className={`${styles.rankCard} ${styles.gift}`}>
           <div className={styles.rankLabel}>PRESENTE MAIS CARO</div>
+          {topGift?.photoUrl ? (
+            <img
+              className={styles.giftPhoto}
+              src={topGift.photoUrl}
+              alt={topGift.openedName ?? `Presente nº ${topGift.number}`}
+            />
+          ) : null}
           <div className={styles.rankName}>{topGift ? `Presente nº ${topGift.number}` : "—"}</div>
           <div className={styles.giftDetail}>{giftLine(topGift)}</div>
         </div>

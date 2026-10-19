@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { AuctionResale, AuctionSale, RankingRow } from "../../lib/server/read/auction";
-import { blockPosition, richestRows, salesFeed, upcomingLabels } from "../../lib/ui/tv/auction-view";
+import type { AuctionPass, AuctionRead, AuctionResale, AuctionSale, RankingRow } from "../../lib/server/read/auction";
+import {
+  blockPosition,
+  richestRows,
+  salesFeed,
+  tvAuctionMoment,
+  upcomingLabels,
+} from "../../lib/ui/tv/auction-view";
 
 function sale(number: number, atMs: number, overrides: Partial<AuctionSale> = {}): AuctionSale {
   return {
@@ -93,5 +99,63 @@ describe("richestRows", () => {
     expect(rows).toHaveLength(3);
     expect(rows[0]).toEqual({ rank: 1, name: "Tia Lu", coins: "612" });
     expect(rows[2]!.name).toBe("Vô Zé");
+  });
+});
+
+function pass(number: number, atMs: number, overrides: Partial<AuctionPass> = {}): AuctionPass {
+  return { itemId: `i${number}`, number, passCount: 1, removed: false, passedAtMs: atMs, ...overrides };
+}
+
+function read(over: Partial<AuctionRead>): Pick<AuctionRead, "lastSale" | "lastPass" | "recentSales" | "serverNowMs"> {
+  return { lastSale: null, lastPass: null, recentSales: [], serverNowMs: 10_000, ...over };
+}
+
+describe("tvAuctionMoment", () => {
+  it("should not replay the moments that already happened on the first read", () => {
+    const first = read({ lastSale: sale(3, 9_000), recentSales: [sale(3, 9_000)] });
+    const result = tvAuctionMoment(first, null);
+    expect(result.moment).toBeNull();
+    expect(result.seen.has("i3")).toBe(true);
+  });
+
+  it("should play a new sale that lands after the first read", () => {
+    const base = read({ lastSale: sale(3, 9_000), recentSales: [sale(3, 9_000)] });
+    const seeded = tvAuctionMoment(base, null).seen;
+    const next = read({
+      lastSale: sale(4, 9_900),
+      recentSales: [sale(4, 9_900), sale(3, 9_000)],
+      serverNowMs: 10_000,
+    });
+    const result = tvAuctionMoment(next, seeded);
+    expect(result.moment?.kind).toBe("sold");
+    expect(result.moment?.key).toBe("i4");
+    expect(result.seen.has("i4")).toBe(true);
+  });
+
+  it("should play a new pass that lands after the first read", () => {
+    const base = read({ lastSale: sale(3, 9_000), recentSales: [sale(3, 9_000)] });
+    const seeded = tvAuctionMoment(base, null).seen;
+    const next = read({ lastSale: sale(3, 9_000), lastPass: pass(5, 9_950), serverNowMs: 10_000 });
+    const result = tvAuctionMoment(next, seeded);
+    expect(result.moment?.kind).toBe("pass");
+    expect(result.seen.has("pass:i5:1")).toBe(true);
+  });
+
+  it("should play each moment only once", () => {
+    const base = read({});
+    const seeded = tvAuctionMoment(base, null).seen;
+    const withSale = read({ lastSale: sale(4, 9_900), serverNowMs: 10_000 });
+    const afterPlay = tvAuctionMoment(withSale, seeded);
+    expect(afterPlay.moment?.key).toBe("i4");
+    const again = tvAuctionMoment(withSale, afterPlay.seen);
+    expect(again.moment).toBeNull();
+  });
+
+  it("should not replay a stale sale beyond the window", () => {
+    const base = read({});
+    const seeded = tvAuctionMoment(base, null).seen;
+    const stale = read({ lastSale: sale(4, 1_000), serverNowMs: 100_000 });
+    const result = tvAuctionMoment(stale, seeded);
+    expect(result.moment).toBeNull();
   });
 });
