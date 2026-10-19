@@ -192,10 +192,12 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `readClosing` real: troféus (com nome do vencedor pelo roster, nome do patrocinador e prêmio), mais rico e mais pobre (extremos de `balance_ranking`), presente mais caro (maior `price` entre os `sold`, com `opened_name` e `photoUrl`), contagem de vendidos e de revendas, saldos finais de todo mundo, e `pot` por `splitPot(paidCooks)` — `null` quando há menos de 2 cozinheiros pagos (a função lança nesse caso; a leitura não propaga exceção).
 
-- [ ] Step 1: RED — `should report the richest and the poorest only once closed`; `should report the most expensive gift with its registered name`; `should list the three trophies with winner, sponsor and prize`; `should split the pot from the paid cooks`; `should return a null pot with fewer than two paid cooks`; `should hide everything before the auction`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: PASS + suíte. Commit.
+- [x] Step 1: RED — `should report the richest and the poorest only once closed`; `should report the most expensive gift with its registered name`; `should list the three trophies with winner, sponsor and prize`; `should split the pot from the paid cooks`; `should return a null pot with fewer than two paid cooks`; `should hide everything before the auction`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: PASS + suíte. Commit.
+
+**Nota (19/10):** o pote sai em **qualquer** fase (as cenas de odds, finalistas e grande revelação também leem `useClosing().pot`), então o teste virou `should hide everything but the pot before the auction`. Contagem e presente mais caro a partir de `auction`; ranking de diversão, saldos e troféus só em `closed`. Tópicos `auction` e `sponsors` passaram a recarregar `closing`.
 
 ### Task 9: `readAuction` ganha revendas e "A seguir"
 

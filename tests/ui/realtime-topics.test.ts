@@ -24,11 +24,16 @@ describe("queryKeysForTopic", () => {
   });
 
   it("should map the auction topic to auction, showcase, gifts and wallet", () => {
-    expect(queryKeysForTopic("auction").sort()).toEqual(["auction", "gifts", "showcase", "wallet"]);
+    expect(queryKeysForTopic("auction").sort()).toEqual(["auction", "closing", "gifts", "showcase", "wallet"]);
   });
 
   it("should reload the sponsors query on a sponsors notice", () => {
-    expect(queryKeysForTopic("sponsors")).toEqual(["sponsors"]);
+    expect(queryKeysForTopic("sponsors")).toEqual(["sponsors", "closing"]);
+  });
+
+  it("should reload the closing query when a sale or a trophy setting changes", () => {
+    expect(queryKeysForTopic("auction")).toContain("closing");
+    expect(queryKeysForTopic("sponsors")).toContain("closing");
   });
 
   it("should reload the closing query on a phase notice", () => {
