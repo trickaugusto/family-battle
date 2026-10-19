@@ -8,8 +8,8 @@ import type { AuctionRead } from "../../../../lib/server/read/auction";
 import { richList } from "../../../../lib/ui/auction-view";
 import { AuctionMoments } from "../../../_ui/auction-moments";
 import { BackButton } from "../../../_ui/back-button";
-import { Skeleton } from "../../../_ui/skeleton";
 import { WalletPill } from "../../../_ui/wallet-pill";
+import { AuctionSkeleton } from "./leilao-skeleton";
 import styles from "./leilao.module.css";
 
 function Header({ code, balance }: { code: string; balance: number | null }) {
@@ -41,11 +41,7 @@ export function AuctionView({ code, participantId }: { code: string; participant
     <>
       <AuctionMoments code={code} identity={participantId} />
       {auction.isPending ? (
-        <main className={styles.screen}>
-          <Header code={code} balance={balance} />
-          <Skeleton variant="card" />
-          <Skeleton variant="line" count={4} />
-        </main>
+        <AuctionSkeleton />
       ) : (
         <AuctionBody code={code} data={auction.data} balance={balance} />
       )}

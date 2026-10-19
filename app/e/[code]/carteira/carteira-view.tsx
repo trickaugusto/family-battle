@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { keepEntry, ledgerLabel, type LedgerFilter } from "../../../../lib/ui/ledger-view";
 import { BackButton } from "../../../_ui/back-button";
-import { Skeleton } from "../../../_ui/skeleton";
+import { CarteiraSkeleton } from "./carteira-skeleton";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useWallet } from "../../../../lib/realtime/hooks";
 import styles from "./carteira.module.css";
@@ -32,16 +32,11 @@ export function CarteiraView({ code, participantId }: { code: string; participan
   const balance = wallet.data?.balance ?? null;
   const ledger = (wallet.data?.ledger ?? []).filter((l) => keepEntry(l.amount, filter));
 
-  // Sem dado da pessoa atual (primeira carga ou troca de pessoa): skeleton do
-  // saldo e das linhas, nunca o saldo de outra pessoa.
+  // Sem dado da pessoa atual (primeira carga ou troca de pessoa): o mesmo
+  // skeleton do loading.tsx da rota, nunca o saldo de outra pessoa nem uma
+  // forma diferente da que já apareceu na navegação.
   if (wallet.isPending) {
-    return (
-      <main className={styles.screen}>
-        <Header code={code} />
-        <Skeleton variant="card" />
-        <Skeleton variant="line" count={3} />
-      </main>
-    );
+    return <CarteiraSkeleton />;
   }
 
   return (
