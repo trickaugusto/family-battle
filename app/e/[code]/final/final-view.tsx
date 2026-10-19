@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { saveFinalVoteAction } from "../../../../lib/server/actions/battle";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
+import { finalCtaState } from "../../../../lib/ui/final-cta";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useReveal } from "../../../../lib/realtime/hooks";
 import styles from "./final.module.css";
@@ -104,6 +106,7 @@ export function FinalView({ code, participantId }: { code: string; participantId
   }
 
   const choice = selected;
+  const cta = finalCtaState({ pending, hasChoice: Boolean(choice) });
   const submit = (): void => {
     if (!choice) return;
     setError(null);
@@ -135,8 +138,15 @@ export function FinalView({ code, participantId }: { code: string; participantId
         ))}
       </div>
       {error ? <p className={styles.error}>{error}</p> : null}
-      <button type="button" className={styles.cta} disabled={pending || !choice} onClick={submit}>
-        Confirmar voto
+      <button
+        type="button"
+        className={`${styles.cta} ${actionButtonClass}`}
+        disabled={cta.disabled}
+        aria-busy={cta.busy}
+        onClick={submit}
+      >
+        {cta.label}
+        {cta.busy ? <ButtonSpinner /> : null}
       </button>
       <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
     </main>
