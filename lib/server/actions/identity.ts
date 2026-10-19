@@ -10,6 +10,8 @@ import { enterWithPin, type EnterResult } from "../identity/enter";
 import { resetPin, type ResetResult } from "../identity/reset";
 import { switchPerson } from "../identity/switch";
 import { codeSchema, enterSchema, resetSchema } from "../identity/schemas";
+import { emitTopic } from "../../realtime/emit";
+import { noticeAfterEnter } from "../../realtime/topics";
 
 export type FindEventState = { error?: string };
 
@@ -51,6 +53,10 @@ export async function enterAction(input: unknown): Promise<EnterResult> {
     confirmPin: parsed.confirmPin,
     nowMs: Date.now(),
   });
+  // Avisa antes do redirect (que interrompe a action): PIN novo entra na
+  // lista "JÁ ENTRARAM" da TV.
+  const notice = noticeAfterEnter(result);
+  if (notice) await emitTopic(parsed.code, notice);
   if (result.ok) redirect(afterEnterPath(parsed.code, result.created));
   return result;
 }

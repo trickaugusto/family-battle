@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@supabase/supabase-js";
 
-import { QUERY_KEYS, queryKeysForTopic, type RealtimeTopic } from "./topics";
+import { DEFAULT_REFRESH_ON, QUERY_KEYS, queryKeysForTopic, shouldRefreshPage, type RealtimeTopic } from "./topics";
 
 /**
  * Assina o canal Broadcast `event:{code}` (anon key, única ligação do navegador
@@ -13,7 +13,11 @@ import { QUERY_KEYS, queryKeysForTopic, type RealtimeTopic } from "./topics";
  * socket ou a aba voltar a ficar visível, refaz todas as queries do dia — o
  * aviso só adianta a recarga (spec §5). Nenhum dado passa pelo canal.
  */
-export function useEventChannel(code: string): void {
+export function useEventChannel(
+  code: string,
+  /** Avisos que refazem a página do servidor. Passe uma constante (vai nas deps). */
+  refreshOn: readonly RealtimeTopic[] = DEFAULT_REFRESH_ON,
+): void {
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -42,7 +46,7 @@ export function useEventChannel(code: string): void {
         }
         // A fase muda o que telas renderizadas no servidor (home, painel)
         // mostram; o refresh recarrega essas partes sem o usuário dar F5.
-        if (topic === "phase") router.refresh();
+        if (shouldRefreshPage(topic, refreshOn)) router.refresh();
       })
       .subscribe((status) => {
         // Reconexão: perde avisos enquanto esteve fora, então refaz tudo.
@@ -58,5 +62,5 @@ export function useEventChannel(code: string): void {
       document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
-  }, [code, queryClient]);
+  }, [code, queryClient, refreshOn]);
 }

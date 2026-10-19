@@ -3,6 +3,7 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { useEventChannel } from "../../../lib/realtime/channel";
+import { TV_REFRESH_ON } from "../../../lib/realtime/topics";
 import { useSponsors } from "../../../lib/realtime/hooks";
 import { PHASES, type Phase } from "../../../lib/game/types";
 import { showsSponsorChrome, tvScene, type TvSceneName } from "../../../lib/ui/tv/scene";
@@ -52,7 +53,7 @@ export function TvShell({
   /** Cena de entrada já renderizada no servidor. */
   entrance: ReactNode;
 }) {
-  useEventChannel(code);
+  useEventChannel(code, TV_REFRESH_ON);
   useWakeLock();
   const sponsors = useSponsors(code, TV_IDENTITY);
 
