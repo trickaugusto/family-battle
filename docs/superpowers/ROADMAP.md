@@ -22,6 +22,17 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 >
 > **Causa achada (19/10 15h50):** às 14:12 o kiro-cli atualizou o pre block do shell (`~/.zshrc`/`~/.zprofile`), que passou a embrulhar todo shell interativo no `kiro-cli-term` (um PTY aninhado). Dentro do Orca isso engole o comando de launch do agente — por isso a Onda 1 (antes das 14:12) funcionou e tudo depois ficou num zsh vazio. Corrigido com `[[ "$TERM_PROGRAM" == "Orca" ]] && export PROCESS_LAUNCHED_BY_Q=1` no topo dos dois arquivos (backups `*.bak-orca-20261019`). Teste: **W4 (Task 16) relançado como `ctx_54cb65fe021d`**, worktree filho `tv-leilao`, `kiro-cli chat --tui` rodando.
 >
+> **Onda 2 relançada (19/10 15h52), Run `run_38b3a79ee674`, worktrees filhos em `~/orca/workspaces/family-battle/`, `kiro-cli` confirmado nos 4:**
+>
+> | Pista | Tasks | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W4 | 16 (cena `auction`) | `ctx_54cb65fe021d` | `tv-leilao` | em andamento |
+> | W5 | 17 (cena `closing`) | `ctx_6692448cf4c5` | `tv-encerramento` | em andamento |
+> | W6 | 18 (aba Patrocinadores + troféus) | `ctx_a0f7b41fcfcf` | `admin-patrocinio` | em andamento |
+> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_797582716f64` | `master-foto` | em andamento |
+>
+> Coordenador em paralelo: Tasks 7 → 8 → 9 (banco). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
+>
 > **Já pronto pra Onda 2 (contratos commitados):** `app/_ui/photo-input.tsx` (assinatura fixa do `<PhotoInput>`), `SponsorsRead.awards` + `setAwardConfigAction` (`lib/server/awards/config.ts`, `lib/server/actions/awards.ts`). Specs das pistas W4–W7 (Tasks 16–20) ainda servem de referência — o conteúdo está no próprio plano.
 >
 > **Falta, nesta ordem:** Tasks 7, 8, 9 (servidor, banco — em série) → Tasks 16–20 (UI) → Tasks 21–23 (fluidez, depois do teste manual do PR #8) → Task 24 (fecho).
