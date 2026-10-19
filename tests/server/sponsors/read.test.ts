@@ -117,4 +117,25 @@ describe("readSponsors", () => {
     const read = await readSponsors(client, code);
     expect(read?.all.every((s) => s.logoUrl === null)).toBe(true);
   });
+
+  it("should list the three trophies with the sponsor and prize configured", async () => {
+    const client = await authedClient();
+    const { code, eventId } = await seed(client, "admin");
+    const [battle] = await queryTestDb<{ id: string }>(
+      `insert into games (event_id, type) values ('${eventId}', 'battle') returning id`,
+    );
+    const [gold] = await queryTestDb<{ id: string }>(
+      `select id from sponsors where event_id = '${eventId}' and tier = 'gold' and paid`,
+    );
+    await queryTestDb(
+      `insert into awards (game_id, kind, sponsor_id, prize_text)
+       values ('${battle!.id}', 'best_palate', '${gold!.id}', 'Cesta de pães')`,
+    );
+    const read = await readSponsors(client, code);
+    expect(read?.awards).toEqual([
+      { kind: "best_palate", sponsorId: gold!.id, prizeText: "Cesta de pães" },
+      { kind: "best_bettor", sponsorId: null, prizeText: null },
+      { kind: "fair_judge", sponsorId: null, prizeText: null },
+    ]);
+  });
 });

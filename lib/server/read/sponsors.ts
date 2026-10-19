@@ -2,8 +2,9 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { AwardKind } from "../../game/awards";
 import { signMediaUrls } from "../media/sign";
-import { resolveEvent } from "./event";
+import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
 /**
@@ -34,7 +35,18 @@ export interface SponsorsRead {
   silvers: Sponsor[];
   /** Todos, pro painel do organizador. */
   all: Sponsor[];
+  /** Configuração dos 3 troféus (quem banca e o prêmio), sempre nesta ordem. */
+  awards: AwardConfig[];
 }
+
+export interface AwardConfig {
+  kind: AwardKind;
+  sponsorId: string | null;
+  prizeText: string | null;
+}
+
+/** Ordem fixa dos troféus na aba e no encerramento. */
+const AWARD_KINDS: readonly AwardKind[] = ["best_palate", "best_bettor", "fair_judge"];
 
 type Row = {
   id: string;
@@ -92,5 +104,27 @@ export async function readSponsors(client: SupabaseClient, code: string): Promis
     golds: paidOf("gold"),
     silvers: paidOf("silver"),
     all,
+    awards: await readAwardConfig(client, ev.id),
   };
+}
+
+/**
+ * Configuração dos troféus pela RLS (`read_in_event`). Troféu sem linha ainda
+ * aparece, vazio: a aba mostra os três desde o primeiro dia. O vencedor fica
+ * de fora de propósito — é do encerramento (`readClosing`).
+ */
+async function readAwardConfig(client: SupabaseClient, eventId: string): Promise<AwardConfig[]> {
+  const gameId = await battleId(client, eventId);
+  const rows = gameId
+    ? unwrap<{ kind: AwardKind; sponsor_id: string | null; prize_text: string | null }[]>(
+        await client.from("awards").select("kind, sponsor_id, prize_text").eq("game_id", gameId),
+        "awards",
+      ) ?? []
+    : [];
+  const byKind = new Map(rows.map((r) => [r.kind, r]));
+  return AWARD_KINDS.map((kind) => ({
+    kind,
+    sponsorId: byKind.get(kind)?.sponsor_id ?? null,
+    prizeText: byKind.get(kind)?.prize_text ?? null,
+  }));
 }
