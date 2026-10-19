@@ -41,7 +41,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 >
 > | Pista | Task | Dispatch | Worktree | Estado |
 > | --- | --- | --- | --- | --- |
-> | W8 | 21 (`final`) | `ctx_8b3152a34d2a` | `fluidez-final` | em andamento |
+> | W8 | 21 (`final`) | `ctx_8b3152a34d2a` | `fluidez-final` | **mergeado** (`3d14e4f`) |
 > | W9 | 22, painel do admin (`advance-button`, `checkin-list`, `day-panel`, `switch-person-link`, `admin/loading.tsx`) | `ctx_2a099effde78` | `fluidez-admin-dia` | em andamento |
 > | W10 | 22, cadastros + participantes (`pool-form`, `rename-modal`, `row-actions`, 2 `loading.tsx`) | `ctx_4e1a55924cb7` | `fluidez-admin-cadastros` | em andamento |
 > | W11 | 23, investigação **read-only** do `entry` (relatório no `worker_done`; escopo decidido com o usuário depois) | `ctx_fff0d7e42478` | `entry-investigacao` | **relatório entregue**, worktree removido — aguardando escolha de escopo do usuário |

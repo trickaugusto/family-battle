@@ -356,9 +356,9 @@ Artboard: `npm run artboard -- "Celular · Oferecimento master"`. Textos: "PATRO
 
 Padrão já estabelecido (PR #8): `loading.tsx` **próprio** da rota (sem ele a rota cai no `app/e/[code]/loading.tsx`, que é o skeleton da *home* e mostra a forma errada), CTA por `buttonState` + `<ButtonSpinner>`, gate de carregamento em `isPending` com `<Skeleton>`. **Não** criar `template.tsx` por rota — o `<PageTransition>` já é herdado.
 
-- [ ] Step 1: RED — se o rótulo/estado do CTA merecer um módulo puro (`lib/ui/final-cta.ts`), teste primeiro, no padrão de `apostas-cta.ts`.
-- [ ] Step 2: FAIL → implementar → PASS.
-- [ ] Step 3: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — se o rótulo/estado do CTA merecer um módulo puro (`lib/ui/final-cta.ts`), teste primeiro, no padrão de `apostas-cta.ts`.
+- [x] Step 2: FAIL → implementar → PASS.
+- [x] Step 3: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 22: Fluidez em `admin` — Onda 3
 
