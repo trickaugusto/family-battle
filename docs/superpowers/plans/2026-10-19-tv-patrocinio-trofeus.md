@@ -181,10 +181,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `computeAndStoreAwards(tx: Tx, eventId: string): Promise<void>`, chamada no fim de `applyClose` sob a chave própria `phase:${eventId}:closed:awards` (o bloco idempotente que já existe não muda). Reúne os insumos de `AwardsInput` (participantes com papel; notas **só dos pratos confirmados**; pratos com `questionnaireMean`; `completeVoterIds`; bilhetes já liquidados com `stake`/`payout`), sorteia uma semente com `newSeed()` (`lib/server/draw/seed.ts`), chama `computeAwards` uma única vez e faz upsert em `awards` por `unique(game_id, kind)` gravando **só** `winner_id` e `tiebreak_seed` — `sponsor_id` e `prize_text` configurados pelo admin são preservados.
 
-- [ ] Step 1: RED — `should store a winner for each of the three trophies when closing`; `should never award the admin`; `should keep the sponsor and prize configured by the admin`; `should not recompute winners when closed runs twice`; `should leave the winner null when nobody is eligible`; `should break a tie deterministically from the stored seed`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: PASS + suíte. Commit.
+- [x] Step 1: RED — `should store a winner for each of the three trophies when closing`; `should never award the admin`; `should keep the sponsor and prize configured by the admin`; `should not recompute winners when closed runs twice`; `should leave the winner null when nobody is eligible`; `should break a tie deterministically from the stored seed`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: PASS + suíte. Commit.
 
 ### Task 8: `readClosing` e a rota do encerramento
 
