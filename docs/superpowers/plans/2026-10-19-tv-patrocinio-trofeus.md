@@ -379,16 +379,16 @@ Referências já feitas no repo: `auctioneer/sell-form.tsx`, `auctioneer/sale-co
 - [x] Step 1: investigação **read-only**: mapear onde há espera de verdade (server action do PIN, criação de participante), o que o usuário vê hoje nesse intervalo, e se o gap é `loading.tsx`, estado de botão ou nenhum dos dois.
 **Achado do Step 1 (W11, 19/10):** não existe rota `entry` — `EntryFlow` é renderizado pela própria `app/e/[code]/page.tsx` quando o aparelho não tem participante, então um `loading.tsx` próprio quebraria o skeleton da home (fica de fora). Duplo envio já está protegido nos dois pontos. O gap real é **feedback de espera**: (1) cadastro — o "Continuar" só fica `disabled`, sem spinner (encaixa direto no padrão, sem módulo novo); (2) PIN — depois do último dígito o envio é automático (`setTimeout` 250 ms + `useRef`) e não há sinal nenhum até o redirect. Opções levadas ao usuário: (i) só o cadastro; (ii) cadastro + indicador leve no PIN (`useState inFlight` espelhando o `useRef`, sem mexer no debounce); (iii) refator do PIN com módulo puro.
 
-- [ ] Step 2: escrever o achado no ROADMAP e **só então** decidir o escopo com o usuário (pode ser "nada a fazer").
-- [ ] Step 3: se houver escopo, implementar no padrão das Tasks 21/22. Commit.
+- [x] Step 2: escrever o achado no ROADMAP e **só então** decidir o escopo com o usuário (pode ser "nada a fazer").
+- [x] Step 3: se houver escopo, implementar no padrão das Tasks 21/22. Commit.
 
 ### Task 24: Fecho — verificação, documentação e PR
 
 **Files:** Modify `docs/superpowers/ROADMAP.md`, `docs/superpowers/DECISOES.md`, `docs/superpowers/specs/2026-10-09-family-battle-architecture-design.md`, `AGENTS.md`.
 
-- [ ] Step 1: `npm run db:reset` do zero (confere que a `0013` aplica e o bucket nasce) + `npm run seed`.
-- [ ] Step 2: `npm run test:run && npm run lint && npm run typecheck`, depois `npm run build` com o `dev` desligado. Nenhum teste da baseline (681) pode ficar vermelho.
+- [x] Step 1: `npm run db:reset` do zero (confere que a `0013` aplica e o bucket nasce) + `npm run seed`.
+- [x] Step 2: `npm run test:run && npm run lint && npm run typecheck`, depois `npm run build` com o `dev` desligado. Nenhum teste da baseline (681) pode ficar vermelho.
 - [ ] Step 3: teste à mão com `npm run dev:mock`, TV aberta em 1920×1080 noutra janela, percorrendo as fases pelo painel: as 6 cenas trocam sozinhas pelo canal; o carrossel ouro gira a 6 s; a faixa prata aparece em tudo menos nas duas revelações; o QR abre o cadastro no celular; o "Oferecimento master" aparece na troca de fase e **não** ao entrar em `qualif_betting`/`final_betting`; o encerramento mostra troféus, ranking de diversão e o pote em reais.
 - [ ] Step 4: fotos à mão — logo (admin), presente aberto (comprador), sobremesa (cozinheiro); conferir que aparecem na TV e que o bucket não serve nada sem URL assinada.
-- [ ] Step 5: D14–D17 no `DECISOES.md`; nota do spec §2.2 corrigida (a TV do MVP não pareia); ROADMAP (Plano 7 feito, histórico, ensaio no Plano 8, fotos fora das pendências, dívidas da TV / `splitPot` / home-reativa riscadas); nota do AGENTS.md sobre `npm run artboard`.
+- [x] Step 5: D14–D17 no `DECISOES.md`; nota do spec §2.2 corrigida (a TV do MVP não pareia); ROADMAP (Plano 7 feito, histórico, ensaio no Plano 8, fotos fora das pendências, dívidas da TV / `splitPot` / home-reativa riscadas); nota do AGENTS.md sobre `npm run artboard`.
 - [ ] Step 6: revisão independente da branch inteira (contexto novo), corrigir Critical/Important com TDD, e abrir o PR.
