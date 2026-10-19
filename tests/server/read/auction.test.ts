@@ -21,6 +21,47 @@ async function codeOf(eventId: string): Promise<string> {
 }
 
 describe("readAuction", () => {
+  it("should list the next six gifts in the queue after the one on the block", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await addItems(env, 9);
+    await testSql`update auction_items set queue_pos = 10 - number where game_id = ${env.auctionId}`;
+    await testSql`update auction_items set status = 'sold', buyer_id = ${me.id}, owner_id = ${me.id}, price = 20, sold_at = now()
+      where game_id = ${env.auctionId} and number = 8`;
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.current).toMatchObject({ number: 9 });
+    expect(read!.upcoming.map((u) => u.number)).toEqual([7, 6, 5, 4, 3, 2]);
+  });
+
+  it("should list resales with seller, buyer and price, newest first", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    const bia = await addPerson(env, "Bia", "guest", 0);
+    const a = await addSoldItem(env, 1, bia.id, { price: 30, name: "caneca" });
+    const b = await addSoldItem(env, 2, me.id, { price: 40 });
+    await testSql`insert into resales (item_id, seller_id, buyer_id, price, created_at) values
+      (${a}, ${bia.id}, ${me.id}, 80, now() - interval '2 minutes'),
+      (${b}, ${me.id}, ${bia.id}, 55, now())`;
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.resales).toMatchObject([
+      { itemId: b, number: 2, name: null, sellerName: "Tia Ana", buyerName: "Bia", price: 55 },
+      { itemId: a, number: 1, name: "caneca", sellerName: "Bia", buyerName: "Tia Ana", price: 80 },
+    ]);
+    expect(typeof read!.resales[0]!.atMs).toBe("number");
+  });
+
+  it("should keep both empty before the auction", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("grand_reveal");
+    await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await addItems(env, 4);
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.upcoming).toEqual([]);
+    expect(read!.resales).toEqual([]);
+  });
+
   it("should expose the current gift and the last sale with toMe", async () => {
     const client = await authedClient();
     const env = await seedAuctionEvent("auction", 300);

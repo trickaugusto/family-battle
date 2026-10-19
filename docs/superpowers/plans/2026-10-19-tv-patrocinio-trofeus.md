@@ -205,10 +205,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** os campos `upcoming` e `resales` declarados na Task 2, preenchidos: `upcoming` são os 6 próximos `queued` por `queue_pos`/`number` (sem o que está no martelo); `resales` lê a tabela `resales` pela RLS `read_in_event`, resolve vendedor e comprador pelo roster e devolve mais recentes primeiro.
 
-- [ ] Step 1: RED — `should list the next six gifts in the queue after the one on the block`; `should list resales with seller, buyer and price, newest first`; `should keep both empty before the auction`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: PASS + suíte. Commit. **Fim da espinha: a Onda 2 pode ser despachada.**
+- [x] Step 1: RED — `should list the next six gifts in the queue after the one on the block`; `should list resales with seller, buyer and price, newest first`; `should keep both empty before the auction`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: PASS + suíte. Commit. **Fim da espinha: a Onda 2 pode ser despachada.**
 
 ### Task 10: Rodízio do patrocínio (TS puro) — W1
 
