@@ -169,11 +169,11 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 - Actions: `requestUploadAction(code, input)` → valida dono e devolve `{path, token}`; `setSponsorLogoAction` (admin), `setGiftPhotoAction` (grava `auction_items.opened_photo_path`, só quando `owner_id` = eu), `setDishPhotoAction` (grava `dishes.photo_path`, só quando `dish_secrets.cook_id` = eu). Todas com zod e `emitTopic` (`sponsors` / `auction` / `votes`).
 - As três leituras passam a devolver URL assinada (`logoUrl`, `photoUrl`) em vez do caminho cru.
 
-- [ ] Step 1: RED puro — `should shrink the longest edge to 1280 keeping the ratio`; `should never upscale a small image`; `should reject a file over 4 MB`; `should reject a non-image mime`.
-- [ ] Step 2: RED servidor — `should build a path scoped to the event and kind`; `should mint a signed upload url for the admin logo`; `should refuse a gift photo from someone who does not own the gift`; `should refuse a dish photo from someone who is not the cook`; `should sign read urls for the stored paths`; `should serve nothing without a signed url` (GET direto no bucket → 400/403).
-- [ ] Step 3: FAIL nos dois.
-- [ ] Step 4: implementar.
-- [ ] Step 5: PASS + suíte. Commit.
+- [x] Step 1: RED puro — `should shrink the longest edge to 1280 keeping the ratio`; `should never upscale a small image`; `should reject a file over 4 MB`; `should reject a non-image mime`.
+- [x] Step 2: RED servidor — `should build a path scoped to the event and kind`; `should mint a signed upload url for the admin logo`; `should refuse a gift photo from someone who does not own the gift`; `should refuse a dish photo from someone who is not the cook`; `should sign read urls for the stored paths`; `should serve nothing without a signed url` (GET direto no bucket → 400/403).
+- [x] Step 3: FAIL nos dois.
+- [x] Step 4: implementar.
+- [x] Step 5: PASS + suíte. Commit.
 
 ### Task 7: Troféus no efeito de `closed`
 
@@ -214,10 +214,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `GOLD_PERIOD_MS = 6_000`; `momentIndexForPhase(phase: Phase): number` (= posição em `PHASES`, de `lib/game/types.ts`); `masterForMoment<T>(masters: readonly T[], momentIndex: number): T | null` (rodízio por módulo; lista vazia ⇒ null; índice negativo ⇒ trata como 0); `goldAt<T>(golds: readonly T[], elapsedMs: number, periodMs?: number): T | null`; `silverOrder<T extends { name: string }>(silvers: readonly T[]): T[]` (ordem estável por nome, pra faixa não pular).
 
-- [ ] Step 1: RED — `should rotate masters one per moment and wrap around`; `should return null when there is no paid master`; `should keep the same master for the same phase`; `should advance the gold carousel every six seconds`; `should hold a single gold sponsor forever`; `should order the silver band by name`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: PASS + o teste de pureza do `lib/game`. Commit.
+- [x] Step 1: RED — `should rotate masters one per moment and wrap around`; `should return null when there is no paid master`; `should keep the same master for the same phase`; `should advance the gold carousel every six seconds`; `should hold a single gold sponsor forever`; `should order the silver band by name`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: PASS + o teste de pureza do `lib/game`. Commit.
 
 ### Task 11: Shell da TV, cena por fase e chrome de patrocínio — W1
 
@@ -225,10 +225,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `type TvSceneName = "entrance" | "odds" | "finalists" | "grand" | "auction" | "closing"`; `tvScene(phase: Phase): TvSceneName` (`setup|draw_open|draw_closed|checkin` → `entrance`; `tasting|qualif_betting|final_voting|final_betting` → `odds`; `qualif_revealed` → `finalists`; `grand_reveal` → `grand`; `auction` → `auction`; `closed` → `closing`); `showsSponsorChrome(scene: TvSceneName): boolean` (false em `finalists` e `grand`, spec §6.11); `<TvShell>` client (assina `useEventChannel(code)`, Wake Lock, `useSponsors`, renderiza a cena e o chrome); `<ConnectTv>` (um botão, chama `connectTvAction`). O `page.tsx` usa `tvStatus` (Task 4): `unbound` → `<ConnectTv>`; `connected` → `<TvShell>`. Os placeholders das cenas e o `TvSceneProps` vêm da Task 2b: **W1 não cria nem edita nada em `scenes/**`**, só importa.
 
-- [ ] Step 1: RED — `should map every phase to a scene`; `should hide the sponsor chrome during the two reveals`; `should show the sponsor chrome in every other scene`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar o puro, depois shell/chrome. Carrossel ouro por `goldAt` com um `setInterval` de 1 s sobre o relógio (não um índice próprio), respeitando `prefers-reduced-motion` (sem transição, troca seca).
-- [ ] Step 4: `npx vitest run tests/ui tests/game` PASS. Commit.
+- [x] Step 1: RED — `should map every phase to a scene`; `should hide the sponsor chrome during the two reveals`; `should show the sponsor chrome in every other scene`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar o puro, depois shell/chrome. Carrossel ouro por `goldAt` com um `setInterval` de 1 s sobre o relógio (não um índice próprio), respeitando `prefers-reduced-motion` (sem transição, troca seca).
+- [x] Step 4: `npx vitest run tests/ui tests/game` PASS. Commit.
 
 ### Task 12: Cena `entrance` — QR real, selo da entrada e "já entraram" — W2
 
@@ -238,10 +238,10 @@ Artboard: `npm run artboard -- "TV · QR de entrada"`. Textos: "FAMILY BATTLE", 
 
 **Produces:** `entryUrl(origin: string, code: string): string` (`${origin}/e/${code}`, sem barra dupla); `joinedLine(joined: number, total: number): string` ("{joined} de {total}"); `rosterMarks(roster: readonly { name: string; role: string; hasPin: boolean }[]): { name: string; mark: "✓" | "" }[]` (admin fora da lista, ordem por nome). A lista vem de `event_roster(p_code)` (função `security definer` já granted pra `anon`, devolve `name`, `role`, `has_pin`); o QR é SVG gerado no servidor com `qrcode` (`toString(url, { type: "svg", margin: 0 })`); a origem vem de `NEXT_PUBLIC_SITE_URL` quando definida, senão dos headers `x-forwarded-proto`/`host`.
 
-- [ ] Step 1: RED — `should build the entry url from the origin and the code`; `should not double the slash when the origin ends with one`; `should mark who already created a pin`; `should leave the admin out of the roster`; `should format the joined counter`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar o puro, depois a cena (QR em SVG, selo do sponsor `entrance` embaixo do QR, código de 4 letras gigante).
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should build the entry url from the origin and the code`; `should not double the slash when the origin ends with one`; `should mark who already created a pin`; `should leave the admin out of the roster`; `should format the joined counter`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar o puro, depois a cena (QR em SVG, selo do sponsor `entrance` embaixo do QR, código de 4 letras gigante).
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 13: Cena `odds` — pote, turbinada, bônus de coragem e top 3 — W2
 
@@ -251,10 +251,10 @@ Artboard: `npm run artboard -- "TV · Odds ao vivo"`. Textos: "AO VIVO · Aposta
 
 **Produces:** `tvTopOptions(market: OddsMarket, n?: number): { rank: number; number: number | null; odd: string }[]` (top 3 por odd, desempate pelo número da degustação); `potLine(pot: { potCents: number } | null): string` ("R$ 90" / "—"); `countdown(closesAtMs: number, nowMs: number): string` ("4:32", nunca negativo); `waitingLabel(phase: Phase): string | null` (em `tasting` e `final_voting` a cena mostra a espera em vez da janela: "Questionário em andamento" / "Voto da final em andamento"). Reusa `useOdds` (que já repolla a 3 s enquanto a janela está aberta, pra turbinada aparecer com ≤3 s de atraso), `useClosing` pro pote e `courageBonusPct` de `lib/game/odds.ts`.
 
-- [ ] Step 1: RED — `should pick the three best odds of a market`; `should break a tie by the tasting number`; `should format the pot in reais`; `should count down to zero and stop there`; `should label the waiting phases instead of a betting window`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar o puro, depois a cena.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should pick the three best odds of a market`; `should break a tie by the tasting number`; `should format the pot in reais`; `should count down to zero and stop there`; `should label the waiting phases instead of a betting window`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar o puro, depois a cena.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 14: Cena `finalists` — fim da classificatória — W3
 
@@ -264,10 +264,10 @@ Artboard: `npm run artboard -- "TV · Revelação dos finalistas"`. Textos: "FIM
 
 **Produces:** `finalistsHeadline(step: number): string` (sub-passos do canvas, por `revealView("qualif_revealed", step)` que **já existe** em `lib/ui/reveal-view.ts` — não escrever outro); `finalistCards(results: readonly ResultRow[]): { label: string; number: number | null; score: string }[]` (só `rank` 1 e 2, rótulos "FINALISTA 1"/"FINALISTA 2"); `potLines(pot): string[]` (as três linhas do artboard, de `splitPot`). Sem suspense revelado antes da hora: com `revealStep` 0 os cartões saem borrados/ocultos, aparecendo no passo "Finalistas".
 
-- [ ] Step 1: RED — `should hide the finalists on the suspense step`; `should show both finalists with their scores on the finalists step`; `should announce the paid bets on the last step`; `should render the pot as three lines`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should hide the finalists on the suspense step`; `should show both finalists with their scores on the finalists step`; `should announce the paid bets on the last step`; `should render the pot as three lines`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 15: Cena `grand` — grande final, pódio e quem fez cada prato — W3
 
@@ -279,10 +279,12 @@ A cota **Master** tem uma chamada própria aqui ("A grande revelação é oferec
 
 **Produces:** `grandSponsorLine(master: Sponsor | null): string | null` ("A grande revelação é oferecida por Padaria da Vó"; sem master pago, null); `duelCards(results): { kicker: string; number: number | null; votes: number }[]`; `marginLabel(diff: number): string | null` ("LAVADA" a partir da margem larga do `lib/game/final.ts`; abaixo disso, null); `podiumRows(results, pot, coins): { pos: number; name: string; number: number | null; dessert: string | null; money: string; coins: string }[]` (1º/2º da final e 3º da classificatória; dinheiro só pro 1º e 2º, por `splitPot`; moedas 500/300/150); `authorRows(results): { number: number | null; name: string; dessert: string | null }[]` (só no último sub-passo). Sub-passos por `revealView("grand_reveal", step)`.
 
-- [ ] Step 1: RED — `should credit the master sponsor of the grand reveal`; `should omit the sponsor line without a paid master`; `should keep the champion hidden on the suspense step`; `should label a wide margin as a landslide`; `should not label a narrow margin`; `should pay money only to the first two of the podium`; `should reveal the authors only on the last step`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar.
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should credit the master sponsor of the grand reveal`; `should omit the sponsor line without a paid master`; `should keep the champion hidden on the suspense step`; `should label a wide margin as a landslide`; `should not label a narrow margin`; `should pay money only to the first two of the podium`; `should reveal the authors only on the last step`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar.
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
+
+**Nota de implementação (Tasks 14–15, 19/10):** o `ResultRow` do plano não tinha os dados que o artboard mostra, então o coordenador estendeu `readReveal` (TDD, `tests/server/read/reads.test.ts`): `score` (nota da classificatória, `results.score`), `votes` (votos do duelo por prato, agregados pela conexão de service porque `final_votes` é `read_own` e a TV não lê a tabela), `authorName` e `dessert` (de `dish_secrets` + roster e `dishes.dessert_name`; nulos antes de `grand_reveal`, pela policy `read_secrets`). `duelCards` ficou `duelCards(results, step)` — esconder o campeão no suspense exige o sub-passo.
 
 ### Task 16: Cena `auction` — martelo, revendas e "A seguir" — W4
 
