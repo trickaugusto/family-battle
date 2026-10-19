@@ -120,6 +120,33 @@ describe("readMe", () => {
     expect(me!.bets).toHaveLength(1);
     expect(me!.bets[0]!.stake).toBe(50);
   });
+
+  it("should expose my own dish even before the check-in confirms it", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "draw_closed");
+    const [dessert] = await queryTestDb<{ id: string }>(
+      `insert into desserts (game_id, name) values ('${env.battleId}', 'Pudim') returning id`,
+    );
+    const [ing] = await queryTestDb<{ id: string }>(
+      `insert into ingredients (game_id, name) values ('${env.battleId}', 'Coco') returning id`,
+    );
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin) values ('${env.battleId}', 'pending') returning id`,
+    );
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id)
+       values ('${dish!.id}', '${env.participantId}', '${dessert!.id}', '${ing!.id}')`,
+    );
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishId).toBe(dish!.id);
+  });
+
+  it("should leave my dish null when I do not cook", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "tasting");
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishId).toBeNull();
+  });
 });
 
 describe("readReveal", () => {
