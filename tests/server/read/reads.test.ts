@@ -148,4 +148,19 @@ describe("readReveal", () => {
     const atFinalists = await readReveal(client, env.code);
     expect(atFinalists!.results.length).toBeGreaterThan(0);
   });
+
+  it("should expose the stored score so the tv can show the nota", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "qualif_revealed");
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 3) returning id`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank, score)
+       values ('${env.battleId}', '${dish!.id}', 'qualif', 1, 4.62)`,
+    );
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    expect(reveal!.results[0]!.score).toBeCloseTo(4.62, 2);
+  });
 });

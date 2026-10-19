@@ -10,6 +10,8 @@ export interface ResultRow {
   dishNumber: number | null;
   stage: string;
   rank: number | null;
+  /** Nota média da classificatória (`results.score`), pra TV mostrar "4,62". */
+  score: number | null;
 }
 
 export interface RevealRead {
@@ -18,7 +20,7 @@ export interface RevealRead {
   results: ResultRow[];
 }
 
-type Row = { dish_id: string; stage: string; rank: number | null };
+type Row = { dish_id: string; stage: string; rank: number | null; score: string | null };
 
 /**
  * Durante uma revelação, o resultado só aparece a partir do 2º sub-passo
@@ -50,7 +52,7 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
   }
 
   const results = unwrap<Row[]>(
-    await client.from("results").select("dish_id, stage, rank").eq("game_id", gameId),
+    await client.from("results").select("dish_id, stage, rank, score").eq("game_id", gameId),
     "results",
   );
   const dishIds = [...new Set((results ?? []).map((r) => r.dish_id))];
@@ -70,6 +72,8 @@ export async function readReveal(client: SupabaseClient, code: string): Promise<
       dishNumber: numberByDish.get(r.dish_id) ?? null,
       stage: r.stage,
       rank: r.rank,
+      // `numeric` volta como string do Postgres; a TV usa o número.
+      score: r.score === null ? null : Number(r.score),
     })),
   };
 }
