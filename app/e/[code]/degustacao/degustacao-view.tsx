@@ -3,11 +3,13 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
 import { saveRatingAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useTasting } from "../../../../lib/realtime/hooks";
 import type { TastingDish } from "../../../../lib/server/read/tasting";
+import { tastingCta } from "./cta";
 import styles from "./degustacao.module.css";
 
 type Scores = { tasty: number; looks: number; creative: number; faithful: number; guess: number };
@@ -112,11 +114,12 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
     });
   };
 
-  const ctaLabel = !isLast
-    ? "Próximo prato"
-    : allDone
-      ? "Enviar notas · +20 moedas"
-      : "Faltam pratos sem nota";
+  const cta = tastingCta({
+    pending,
+    isLast,
+    allDone,
+    dishComplete: isDishComplete(scores),
+  });
 
   return (
     <main className={styles.screen}>
@@ -187,11 +190,13 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
 
       <button
         type="button"
-        className={styles.cta}
-        disabled={pending || !isDishComplete(scores) || (isLast && !allDone)}
+        className={`${styles.cta} ${actionButtonClass}`}
+        disabled={cta.disabled}
+        aria-busy={cta.busy}
         onClick={submit}
       >
-        {ctaLabel}
+        {cta.label}
+        {cta.busy ? <ButtonSpinner /> : null}
       </button>
       <Link href={`/e/${code}`} className={styles.back}>
         Voltar ao início
