@@ -43,7 +43,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > | --- | --- | --- | --- | --- |
 > | W8 | 21 (`final`) | `ctx_8b3152a34d2a` | `fluidez-final` | **mergeado** (`3d14e4f`) |
 > | W9 | 22, painel do admin (`advance-button`, `checkin-list`, `day-panel`, `switch-person-link`, `admin/loading.tsx`) | `ctx_2a099effde78` | `fluidez-admin-dia` | em andamento |
-> | W10 | 22, cadastros + participantes (`pool-form`, `rename-modal`, `row-actions`, 2 `loading.tsx`) | `ctx_4e1a55924cb7` | `fluidez-admin-cadastros` | em andamento |
+> | W10 | 22, cadastros + participantes (`pool-form`, `rename-modal`, `row-actions`, 2 `loading.tsx`) | `ctx_4e1a55924cb7` | `fluidez-admin-cadastros` | **mergeado** (`bb0d1f5`, `9b9349c`) |
 > | W11 | 23, investigação **read-only** do `entry` (relatório no `worker_done`; escopo decidido com o usuário depois) | `ctx_fff0d7e42478` | `entry-investigacao` | **relatório entregue**, worktree removido — aguardando escolha de escopo do usuário |
 >
 > **Lição de orquestração:** a caixa do coordenador é *pull* — o `send` do worker só enfileira, e o aviso não interrompe o agente no meio do turno. Rodar `orca-watch <run_id>` (script em `~/.local/bin`) **entre cada passo** e, quando estiver só esperando, `orca-watch <run_id> 600000` (bloqueia até chegar algo). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
