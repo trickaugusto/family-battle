@@ -154,10 +154,10 @@ Sem isto, W1 (dono do shell) e W2–W5 (donos das cenas) disputariam os mesmos a
 
 **Produces:** `type SponsorEditResult = { ok: true; sponsorId: string } | { ok: false; reason: "forbidden" | "entrance_taken" | "not_found" | "max_sponsors" }`; `MAX_SPONSORS = 20`; `createSponsor`, `updateSponsor`, `removeSponsor`, `setSponsorPaid` (todas com `adminEventId(tx, adminAuthUid)`); schemas `sponsorInputSchema` (`name` 1–40 trim, `slogan` ≤80 nullable, `tier` enum, `priceCents` int ≥0 nullable), `sponsorIdSchema`, `setPaidSchema`; actions `createSponsorAction`, `updateSponsorAction`, `removeSponsorAction`, `setSponsorPaidAction` (cada uma com `revalidatePath` dos cadastros + `emitTopic(code, "sponsors")`). `readSponsors` agrupa por cota e ordena por nome. **`logoUrl` sai `null` nesta task** — quem o assina é a Task 6, que já lista este arquivo em `Modify` (a ordem é de propósito: patrocinador existe antes de ter logo). Route handler fino, no padrão de `app/api/e/[code]/showcase/route.ts`.
 
-- [ ] Step 1: RED — `should create a sponsor for each tier`; `should refuse a second entrance sponsor`; `should refuse a non-admin`; `should refuse more than 20 sponsors`; `should toggle paid`; `should remove a sponsor`; `should hide unpaid sponsors from a participant and show them to the admin`; `should group sponsors by tier ordered by name`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar (a violação do índice `sponsors_entrance_unique` vira `entrance_taken`, no padrão do `name_taken` de `insertMemberUnique`).
-- [ ] Step 4: PASS + suíte. Commit.
+- [x] Step 1: RED — `should create a sponsor for each tier`; `should refuse a second entrance sponsor`; `should refuse a non-admin`; `should refuse more than 20 sponsors`; `should toggle paid`; `should remove a sponsor`; `should hide unpaid sponsors from a participant and show them to the admin`; `should group sponsors by tier ordered by name`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar. **O savepoint não era opcional:** a primeira versão capturava o 23505 e devolvia `entrance_taken`, mas o Postgres aborta a transação inteira num erro de constraint, então o retorno nunca commitava. Resolvido com transação aninhada do Drizzle (= SAVEPOINT), exatamente como `insertMemberUnique` do Plano 4 — e com a mesma checagem de código na causa, porque o Drizzle embrulha o erro.
+- [x] Step 4: PASS — 15 testes (10 de escrita + 5 da leitura). Commit.
 
 ### Task 6: Mídia no Supabase Storage (D16)
 

@@ -1,5 +1,10 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { resolveEvent } from "./event";
+import { unwrap } from "./unwrap";
+
 /**
  * Patrocínio do evento (spec §3.5). A RLS de `sponsors` já decide o que cada
  * um vê: `paid or is_admin()`, então `all` só traz não-pagos quando quem lê é
@@ -30,6 +35,60 @@ export interface SponsorsRead {
   all: Sponsor[];
 }
 
-// A função de leitura (`readSponsors`) entra na Task 5 do Plano 7, já implementada e
-// testada. Esta task declara só os tipos, que é o que as pistas de UI
-// precisam pra compilar em paralelo com a espinha do servidor.
+type Row = {
+  id: string;
+  name: string;
+  slogan: string | null;
+  logo_path: string | null;
+  tier: SponsorTier;
+  paid: boolean;
+  price_cents: number | null;
+};
+
+function toSponsor(row: Row): Sponsor {
+  return {
+    id: row.id,
+    name: row.name,
+    slogan: row.slogan,
+    // O bucket é privado: a URL assinada entra na Task 6 (mídia).
+    logoUrl: null,
+    tier: row.tier,
+    paid: row.paid,
+    priceCents: row.price_cents,
+  };
+}
+
+/**
+ * Patrocinadores do evento, agrupados por cota. A RLS já filtra o que cada um
+ * vê (`paid or is_admin()`), então aqui só agrupamos: `all` traz tudo que veio
+ * (pro painel do organizador) e os grupos por cota traz só os **pagos**, que
+ * são os que aparecem na TV e no celular.
+ *
+ * A ordem é por nome, estável de propósito: a faixa prata e o carrossel ouro
+ * giram sobre esta lista, e uma ordem instável faria o patrocínio pular.
+ */
+export async function readSponsors(client: SupabaseClient, code: string): Promise<SponsorsRead | null> {
+  const ev = await resolveEvent(client, code);
+  if (!ev) return null;
+
+  const rows =
+    unwrap<Row[]>(
+      await client
+        .from("sponsors")
+        .select("id, name, slogan, logo_path, tier, paid, price_cents")
+        .eq("event_id", ev.id)
+        .order("name"),
+      "sponsors",
+    ) ?? [];
+
+  const all = rows.map(toSponsor);
+  const paidOf = (tier: SponsorTier): Sponsor[] => all.filter((s) => s.paid && s.tier === tier);
+  return {
+    phase: ev.phase,
+    entrance: paidOf("entrance")[0] ?? null,
+    masters: paidOf("master"),
+    golds: paidOf("gold"),
+    silvers: paidOf("silver"),
+    all,
+  };
+}

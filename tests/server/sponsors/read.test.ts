@@ -1,0 +1,89 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
+import { authedClient, authUid } from "../../rls/helpers";
+import { readSponsors } from "../../../lib/server/read/sponsors";
+
+/**
+ * `readSponsors` pela RLS real: a policy entrega pago pra todos e não-pago só
+ * pro organizador, então a leitura não precisa decidir isso — ela só agrupa
+ * por cota e ordena por nome (ordem estável, pra faixa e carrossel não
+ * pularem).
+ */
+
+async function seed(client: SupabaseClient, role: string) {
+  const uid = await authUid(client);
+  const code = newCode();
+  const [fam] = await queryTestDb<{ id: string }>(`insert into families (name) values ('F') returning id`);
+  const [ev] = await queryTestDb<{ id: string }>(
+    `insert into events (family_id, name, code, phase)
+     values ('${fam!.id}', 'ev', '${code}', 'checkin') returning id`,
+  );
+  const [m] = await queryTestDb<{ id: string }>(
+    `insert into members (family_id, name) values ('${fam!.id}', 'Pessoa') returning id`,
+  );
+  const [p] = await queryTestDb<{ id: string }>(
+    `insert into participants (event_id, member_id, role)
+     values ('${ev!.id}', '${m!.id}', '${role}') returning id`,
+  );
+  await queryTestDb(
+    `insert into devices (auth_uid, event_id, participant_id, kind)
+     values ('${uid}', '${ev!.id}', '${p!.id}', 'participant')`,
+  );
+  await queryTestDb(
+    `insert into sponsors (event_id, name, slogan, tier, paid) values
+      ('${ev!.id}', 'Mercadinho do Pai', 'Tem de tudo', 'entrance', true),
+      ('${ev!.id}', 'Zeca Pneus', null, 'master', true),
+      ('${ev!.id}', 'Ana Doces', null, 'master', true),
+      ('${ev!.id}', 'Padaria da Vó', 'O único pão', 'gold', true),
+      ('${ev!.id}', 'Bar do Tião', null, 'silver', true),
+      ('${ev!.id}', 'Caloteiro Ltda', null, 'gold', false)`,
+  );
+  return { code, eventId: ev!.id };
+}
+
+describe("readSponsors", () => {
+  beforeEach(resetDb);
+  afterAll(async () => {
+    await testSql.end();
+  });
+
+  it("should group paid sponsors by tier and order them by name", async () => {
+    const client = await authedClient();
+    const { code } = await seed(client, "guest");
+    const read = await readSponsors(client, code);
+    expect(read?.entrance?.name).toBe("Mercadinho do Pai");
+    expect(read?.masters.map((s) => s.name)).toEqual(["Ana Doces", "Zeca Pneus"]);
+    expect(read?.golds.map((s) => s.name)).toEqual(["Padaria da Vó"]);
+    expect(read?.silvers.map((s) => s.name)).toEqual(["Bar do Tião"]);
+  });
+
+  it("should hide an unpaid sponsor from a participant", async () => {
+    const client = await authedClient();
+    const { code } = await seed(client, "guest");
+    const read = await readSponsors(client, code);
+    expect(read?.all.map((s) => s.name)).not.toContain("Caloteiro Ltda");
+  });
+
+  it("should show an unpaid sponsor to the organizer, out of the tier groups", async () => {
+    const client = await authedClient();
+    const { code } = await seed(client, "admin");
+    const read = await readSponsors(client, code);
+    expect(read?.all.map((s) => s.name)).toContain("Caloteiro Ltda");
+    expect(read?.golds.map((s) => s.name)).toEqual(["Padaria da Vó"]);
+  });
+
+  it("should return null for an unknown event", async () => {
+    const client = await authedClient();
+    await seed(client, "guest");
+    expect(await readSponsors(client, "ZZZZ")).toBeNull();
+  });
+
+  it("should leave the logo url null while there is no logo", async () => {
+    const client = await authedClient();
+    const { code } = await seed(client, "guest");
+    const read = await readSponsors(client, code);
+    expect(read?.all.every((s) => s.logoUrl === null)).toBe(true);
+  });
+});
