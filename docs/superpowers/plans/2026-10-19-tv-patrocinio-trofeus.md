@@ -331,10 +331,10 @@ Artboard: `npm run artboard -- "Celular · Oferecimento master"`. Textos: "PATRO
 
 **Produces:** `MASTER_SECONDS = 5`; `SILENT_PHASES: readonly Phase[] = ["qualif_betting", "final_betting"]`; `shouldShowMaster(input: { phase: Phase; lastSeenPhase: Phase | null; hasMaster: boolean }): boolean` (mostra ao entrar e a cada troca de fase; **nunca** quando a fase nova é de aposta — o bônus de coragem do 1º minuto vale mais que o anúncio); `masterCountdown(startedAtMs: number, nowMs: number): number` (5→0). O overlay monta no `template.tsx` que já existe (herdado por toda rota de `/e/[code]`), guarda a última fase vista em `sessionStorage` e escolhe o patrocinador por `masterForMoment(masters, momentIndexForPhase(phase))` (Task 10). **Dívida antiga:** `home-live.tsx` é um client wrapper fino que assina `useEventChannel` e chama `router.refresh()` — hoje a home é Server Component e não acompanha a troca de fase.
 
-- [ ] Step 1: RED — `should show the master card on the first visit`; `should show it again when the phase changes`; `should stay silent when the new phase opens a betting window`; `should stay silent when there is no paid master`; `should count down from five to zero`.
-- [ ] Step 2: FAIL.
-- [ ] Step 3: implementar (overlay com botão "Pular", fecha sozinho, respeita `prefers-reduced-motion`).
-- [ ] Step 4: `npx vitest run tests/ui` PASS. Commit.
+- [x] Step 1: RED — `should show the master card on the first visit`; `should show it again when the phase changes`; `should stay silent when the new phase opens a betting window`; `should stay silent when there is no paid master`; `should count down from five to zero`.
+- [x] Step 2: FAIL.
+- [x] Step 3: implementar (overlay com botão "Pular", fecha sozinho, respeita `prefers-reduced-motion`).
+- [x] Step 4: `npx vitest run tests/ui` PASS. Commit.
 
 ### Task 20: `<PhotoInput>` nas três superfícies de foto — W7
 
@@ -342,9 +342,9 @@ Artboard: `npm run artboard -- "Celular · Oferecimento master"`. Textos: "PATRO
 
 **Produces:** `<PhotoInput onUploaded={(path) => void}>` — escolhe arquivo, valida com `isAcceptedImage`, redimensiona por canvas com `fitWithin` (Task 6), exporta JPEG 0,82, faz PUT na URL assinada vinda de `requestUploadAction` e chama a action de persistência. Estados por `buttonState`: "Escolher foto" → "Enviando…" → "Foto enviada ✓"; erro de validação vira mensagem no lugar, sem `alert`. O campo de nome do presente (autosave de 800 ms, `lib/ui/name-autosaver.ts`) **não** muda.
 
-- [ ] Step 1: Verificar que `tests/ui/image-file.test.ts` (Task 6) já cobre a parte pura; esta task não tem lógica nova testável fora do navegador — o gate é o `typecheck` e o teste à mão no navegador (Task 24, item 6).
-- [ ] Step 2: implementar o componente e ligar nas duas telas (a terceira, o logo, é da Task 18).
-- [ ] Step 3: `npx vitest run tests/ui` verde (sem regressão) + `npm run typecheck`. Commit.
+- [x] Step 1: Verificar que `tests/ui/image-file.test.ts` (Task 6) já cobre a parte pura; esta task não tem lógica nova testável fora do navegador — o gate é o `typecheck` e o teste à mão no navegador (Task 24, item 6).
+- [x] Step 2: implementar o componente e ligar nas duas telas (a terceira, o logo, é da Task 18).
+- [x] Step 3: `npx vitest run tests/ui` verde (sem regressão) + `npm run typecheck`. Commit.
 
 **Decisão de implementação (Task 20, 19/10):** a foto da sobremesa **não** fica no sorteio — o prato só nasce em `draw_closed`, e o sorteio só existe em `draw_open`. Ficou num card da home do cozinheiro (`app/e/[code]/home/dish-photo.tsx`), com o id vindo de `MeRead.ownDishId` (service, keyed pelo auth_uid, sem esperar o check-in).
 

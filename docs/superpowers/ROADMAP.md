@@ -29,9 +29,11 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > | W4 | 16 (cena `auction`) | `ctx_54cb65fe021d` | `tv-leilao` | **mergeado** (`506b2c5`) |
 > | W5 | 17 (cena `closing`) | `ctx_6692448cf4c5` | `tv-encerramento` | **mergeado** (`fb2721c`) |
 > | W6 | 18 (aba Patrocinadores + troféus) | `ctx_a0f7b41fcfcf` | `admin-patrocinio` | **mergeado** (`ddef113`) |
-> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_797582716f64` | `master-foto` | em andamento |
+> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_797582716f64` | `master-foto` | **mergeado** (`0804642`, `7feab13`) |
 >
-> Coordenador em paralelo: Task 7 **feita**; Tasks 8 → 9 (banco). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
+> **Onda 2 fechada (19/10 16h15):** os 4 mergeados, worktrees removidos, nenhum worker vivo. Suíte completa: **838 testes verdes em 139 arquivos**. Falta do coordenador: Tasks 8 → 9.
+>
+> **Lição de orquestração:** a caixa do coordenador é *pull* — o `send` do worker só enfileira, e o aviso não interrompe o agente no meio do turno. Rodar `orca-watch <run_id>` (script em `~/.local/bin`) **entre cada passo** e, quando estiver só esperando, `orca-watch <run_id> 600000` (bloqueia até chegar algo). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
 >
 > **Já pronto pra Onda 2 (contratos commitados):** `app/_ui/photo-input.tsx` (assinatura fixa do `<PhotoInput>`), `SponsorsRead.awards` + `setAwardConfigAction` (`lib/server/awards/config.ts`, `lib/server/actions/awards.ts`). Specs das pistas W4–W7 (Tasks 16–20) ainda servem de referência — o conteúdo está no próprio plano.
 >
