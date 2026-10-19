@@ -22,6 +22,8 @@ export function PinStep({
   pinPhase,
   digits,
   error,
+  busy,
+  status,
   onDigit,
   onErase,
   onBack,
@@ -30,6 +32,8 @@ export function PinStep({
   pinPhase: PinPhase;
   digits: string;
   error: string | null;
+  busy: boolean;
+  status: string | null;
   onDigit: (d: string) => void;
   onErase: () => void;
   onBack: () => void;
@@ -53,6 +57,7 @@ export function PinStep({
               styles.dot,
               i < digits.length ? styles.dotFilled : "",
               error ? styles.dotError : "",
+              busy ? styles.dotBusy : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -60,12 +65,16 @@ export function PinStep({
         ))}
       </div>
 
+      <p className={styles.status} aria-live="polite">
+        {status}
+      </p>
+
       {error ? <p className={styles.error}>{error}</p> : null}
 
       <div className={styles.spacer} />
 
-      <PinPad onDigit={onDigit} onErase={onErase} />
-      <button type="button" className={styles.textButton} onClick={onBack}>
+      <PinPad onDigit={onDigit} onErase={onErase} disabled={busy} />
+      <button type="button" className={styles.textButton} onClick={onBack} disabled={busy}>
         Não sou eu, voltar
       </button>
     </>
