@@ -1,6 +1,8 @@
 "use client";
 
+import { buttonState } from "../../../../lib/ui/button-state";
 import type { SignupChoice } from "../../../../lib/ui/entry-state";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import styles from "./entry.module.css";
 
 export function SignupStep({
@@ -23,6 +25,7 @@ export function SignupStep({
   onBack: () => void;
 }) {
   const canSubmit = name.trim().length > 0 && !pending;
+  const cta = buttonState({ pending, idleLabel: "Continuar", disabled: !canSubmit });
   return (
     <>
       <div className={styles.block}>
@@ -67,8 +70,15 @@ export function SignupStep({
 
       <div className={styles.spacer} />
       <div className={styles.stack}>
-        <button type="button" className={styles.primary} disabled={!canSubmit} onClick={onSubmit}>
-          Continuar
+        <button
+          type="button"
+          className={`${styles.primary} ${actionButtonClass}`}
+          disabled={cta.disabled}
+          aria-busy={pending}
+          onClick={onSubmit}
+        >
+          {cta.label}
+          {cta.busy ? <ButtonSpinner /> : null}
         </button>
         <button type="button" className={styles.secondary} onClick={onBack}>
           Voltar
