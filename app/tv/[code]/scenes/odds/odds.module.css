@@ -1,0 +1,266 @@
+/* Cena `odds` da TV — 1920×1080, não responsiva (fiel ao artboard). */
+
+.screen {
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  background: #0e0c16;
+  color: #f5f3ff;
+  font-family: "Manrope", sans-serif;
+  padding: 56px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow: hidden;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brandCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brand {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.04em;
+}
+
+.liveRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  color: #a49fbf;
+  font-weight: 600;
+}
+
+.liveDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff3d7f;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.statLabel {
+  font-size: 20px;
+  color: #a49fbf;
+  font-weight: 600;
+}
+
+.potValue {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 56px;
+  color: #ffc53d;
+  line-height: 1;
+}
+
+.divider {
+  width: 2px;
+  height: 96px;
+  background: #2c2840;
+}
+
+.clock {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 96px;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.turboOn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 36px;
+  border-radius: 28px;
+  background: #ff3d7f;
+  color: #0e0c16;
+  min-height: 164px;
+  box-sizing: border-box;
+}
+
+.turboHead {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.turboBolt {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.turboLabel {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 1;
+}
+
+.turboHint {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.turboOff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 36px;
+  border-radius: 28px;
+  background: #1a1726;
+  border: 2px solid #d4ff3a;
+  min-height: 164px;
+  box-sizing: border-box;
+}
+
+.bonusCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bonusTitle {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  color: #d4ff3a;
+  line-height: 1;
+}
+
+.bonusSub {
+  font-size: 24px;
+  color: #a49fbf;
+  font-weight: 600;
+}
+
+.nextTurbo {
+  font-size: 26px;
+  color: #f5f3ff;
+  font-weight: 700;
+}
+
+.markets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.marketCard {
+  border-radius: 32px;
+  background: #1a1726;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.marketHead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.marketTitle {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.marketDesc {
+  font-size: 20px;
+  color: #a49fbf;
+  font-weight: 600;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-grow: 1;
+}
+
+.row {
+  border-radius: 22px;
+  background: #14121e;
+  border: 2px solid #14121e;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rowBoosted {
+  border-color: #ff3d7f;
+  background: #221e33;
+}
+
+.rowLeft {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.rank {
+  font-size: 22px;
+  font-weight: 800;
+  color: #a49fbf;
+}
+
+.number {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.odd {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  color: #d4ff3a;
+  font-variant-numeric: tabular-nums;
+}
+
+.oddBoosted {
+  color: #ff3d7f;
+}
+
+.marketFoot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  color: #a49fbf;
+  font-weight: 600;
+}
+
+.marketTotal {
+  color: #ffc53d;
+}
