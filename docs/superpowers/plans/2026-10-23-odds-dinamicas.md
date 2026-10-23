@@ -22,8 +22,10 @@
 **Nota (Task B):** os testes de `readOdds` foram escritos depois da implementação (que entrou junto com o contrato); os de `placeBet` e da abertura foram vistos falhar antes.
 
 ### Task C — UI (workers)
-- [ ] W22 TV (`ctx_91f9c51a4357`, worktree `odds-tv`): aplicar `driftPct`, setas ↑/↓, avisos de bônus e turbinada.
-- [ ] W23 celular (`ctx_eba9263d7de9`, worktree `odds-celular`): aplicar `driftPct` no grid e no bilhete, setas, turbinada piscando.
+- [x] W22 TV (`ctx_91f9c51a4357`, worktree `odds-tv`): aplicar `driftPct`, setas ↑/↓, avisos de bônus e turbinada.
+- [x] W23 celular (`ctx_eba9263d7de9`, worktree `odds-celular`): aplicar `driftPct` no grid e no bilhete, setas, turbinada piscando.
 
 ### Task D — fecho
-- [ ] Suíte completa, lint, typecheck, build; D19 no DECISOES; ROADMAP; PR.
+- [x] Suíte completa, lint, typecheck, build; D19 no DECISOES; ROADMAP; PR.
+
+**Resultado (23/10):** W22 e W23 mergeados; suíte completa 979 testes verdes em 149 arquivos; lint, typecheck e build limpos. Dívida: `app/tv/[code]/scenes/odds/odds-scene.tsx` com 284 linhas (o worker extraiu os avisos, mas a cena cresceu) — dividir na próxima vez que mexer.
