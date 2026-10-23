@@ -137,14 +137,19 @@
 }
 
 /* cadastros — abas roláveis na horizontal pra o texto caber sem quebrar
-   (4 rótulos longos não cabem lado a lado em ~390 px). Cada aba dimensiona
-   pelo conteúdo e mantém alvo de toque ≥44 px. */
+   (4 rótulos longos não cabem lado a lado em ~390 px). A fileira fica DENTRO
+   da tela: `min-width: 0` + `max-width: 100%` impedem que o conteúdo rolável
+   empurre a coluna (e a página) pro lado. Cada aba dimensiona pelo conteúdo e
+   mantém alvo de toque ≥44 px. `scroll-snap` encaixa a aba ao parar o dedo. */
 .tabs {
   display: flex;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
   margin: 0 -16px;
   padding: 0 16px 2px;
 }
@@ -155,6 +160,7 @@
 
 .tab {
   flex: 0 0 auto;
+  scroll-snap-align: start;
   min-height: 44px;
   padding: 0 14px;
   white-space: nowrap;
