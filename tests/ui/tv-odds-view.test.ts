@@ -21,6 +21,7 @@ function option(dishNumber: number | null, stakedTotal: number, boosted = false)
     stakedTotal,
     realStaked: stakedTotal,
     boosted,
+    driftPct: 0,
   };
 }
 
@@ -70,8 +71,8 @@ describe("tvTopOptions", () => {
       stage: "final",
       slots: 1,
       options: [
-        { optionId: "ot", dishId: null, dishNumber: null, key: "tight", stakedTotal: 10, realStaked: 10, boosted: false },
-        { optionId: "ob", dishId: null, dishNumber: null, key: "blowout", stakedTotal: 40, realStaked: 40, boosted: false },
+        { optionId: "ot", dishId: null, dishNumber: null, key: "tight", stakedTotal: 10, realStaked: 10, boosted: false, driftPct: 0 },
+        { optionId: "ob", dishId: null, dishNumber: null, key: "blowout", stakedTotal: 40, realStaked: 40, boosted: false, driftPct: 0 },
       ],
     };
     const top = tvTopOptions(marginMarket, 2);
@@ -157,7 +158,7 @@ describe("optionLabel", () => {
       key: null,
       stakedTotal: 0,
       realStaked: 0,
-      boosted: false,
+      boosted: false, driftPct: 0,
     };
   }
 
@@ -169,7 +170,7 @@ describe("optionLabel", () => {
       key,
       stakedTotal: 0,
       realStaked: 0,
-      boosted: false,
+      boosted: false, driftPct: 0,
     };
   }
 

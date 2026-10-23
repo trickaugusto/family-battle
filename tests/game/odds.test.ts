@@ -71,6 +71,24 @@ describe("quoteOdd", () => {
     expect(quoteOdd({ ...base, marketTotal: 1000, boosted: true }).oddBp).toBe(150_000);
   });
 
+  it("should quote the same odd with a zero drift as without one", () => {
+    expect(quoteOdd({ ...base, driftPct: 0 })).toEqual(quoteOdd(base));
+  });
+
+  it("should raise the odd by the drift percentage", () => {
+    expect(quoteOdd({ ...base, driftPct: 10 }).oddBp).toBe(44_000);
+    expect(quoteOdd({ ...base, driftPct: -10 }).oddBp).toBe(36_000);
+  });
+
+  it("should keep the clamps after the drift", () => {
+    expect(quoteOdd({ ...base, optionTotal: 1, marketTotal: 1000, driftPct: 10 }).oddBp).toBe(100_000);
+    expect(quoteOdd({ ...base, marketTotal: 10, optionTotal: 10, driftPct: -10 }).oddBp).toBe(11_000);
+  });
+
+  it("should reject a drift that is not a whole number", () => {
+    expect(() => quoteOdd({ ...base, driftPct: 1.5 })).toThrow();
+  });
+
   it("should reject non-integer or non-positive totals, slots and stakes", () => {
     expect(() => quoteOdd({ ...base, stake: 10.5 })).toThrow(RangeError);
     expect(() => quoteOdd({ ...base, stake: -1 })).toThrow(RangeError);

@@ -12,6 +12,7 @@ function option(partial: Partial<OddsOption> & { optionId: string }): OddsOption
     stakedTotal: 10,
     realStaked: 0,
     boosted: false,
+    driftPct: 0,
     ...partial,
   };
 }

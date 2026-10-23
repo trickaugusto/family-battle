@@ -1,6 +1,10 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sql } from "drizzle-orm";
+
+import { driftAt } from "../../game/drift";
+import { db } from "../db";
 
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
@@ -13,6 +17,8 @@ export interface OddsOption {
   stakedTotal: number;
   realStaked: number;
   boosted: boolean;
+  /** Oscilação do intervalo atual (D19), inteiro em [−10, 10]. 0 fora da janela. */
+  driftPct: number;
 }
 
 export interface OddsMarket {
@@ -27,6 +33,8 @@ export interface OddsWindow {
   stage: string;
   opensAtMs: number;
   closesAtMs: number;
+  /** Quando (epoch ms) a oscilação muda de novo; null fora da janela. */
+  driftChangesAtMs: number | null;
 }
 
 export interface OddsRead {
@@ -34,6 +42,33 @@ export interface OddsRead {
   markets: OddsMarket[];
   window: OddsWindow | null;
   serverNowMs: number;
+}
+
+/**
+ * Oscilação das odds (D19) no instante `nowMs`, só com a janela aberta. A
+ * semente (`boost_seed`) é escondida do cliente, então vem pela conexão de
+ * service — e só sai daqui a oscilação **do intervalo atual**, nunca a semente
+ * nem os próximos valores.
+ */
+async function driftClock(
+  gameId: string,
+  stage: string,
+  opensAtMs: number,
+  closesAtMs: number,
+  nowMs: number,
+): Promise<{ pctOf: (optionId: string) => number; changesAtMs: number } | null> {
+  if (nowMs < opensAtMs || nowMs >= closesAtMs) return null;
+  const rows = await db.execute<{ seed: string | null }>(sql`
+    select boost_seed::text as seed from bet_windows where game_id = ${gameId} and stage = ${stage}
+  `);
+  const seed = rows[0]?.seed;
+  if (seed === null || seed === undefined) return null;
+  const elapsed = nowMs - opensAtMs;
+  const s = Number(seed);
+  return {
+    pctOf: (optionId) => driftAt(s, optionId, elapsed).pct,
+    changesAtMs: Math.min(opensAtMs + driftAt(s, "", elapsed).changesAtMs, closesAtMs),
+  };
 }
 
 /**
@@ -87,6 +122,13 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
       .map((b) => b.option_id),
   );
 
+  const windows = unwrap<WindowRow[]>(
+    await client.from("bet_windows").select("stage, opens_at, closes_at").eq("game_id", gameId),
+    "bet_windows",
+  );
+  const win = (windows ?? []).find((w) => w.stage === stage) ?? null;
+  const drift = win ? await driftClock(gameId, stage, Date.parse(win.opens_at), Date.parse(win.closes_at), nowMs) : null;
+
   const marketList: OddsMarket[] = (markets ?? []).map((m) => ({
     marketId: m.id,
     kind: m.kind,
@@ -102,19 +144,21 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
         stakedTotal: o.staked_total,
         realStaked: o.real_staked,
         boosted: activeOptionIds.has(o.id),
+        driftPct: drift ? drift.pctOf(o.id) : 0,
       })),
   }));
-
-  const windows = unwrap<WindowRow[]>(
-    await client.from("bet_windows").select("stage, opens_at, closes_at").eq("game_id", gameId),
-    "bet_windows",
-  );
-  const win = (windows ?? []).find((w) => w.stage === stage) ?? null;
 
   return {
     phase: ev.phase,
     markets: marketList,
-    window: win ? { stage: win.stage, opensAtMs: Date.parse(win.opens_at), closesAtMs: Date.parse(win.closes_at) } : null,
+    window: win
+      ? {
+          stage: win.stage,
+          opensAtMs: Date.parse(win.opens_at),
+          closesAtMs: Date.parse(win.closes_at),
+          driftChangesAtMs: drift?.changesAtMs ?? null,
+        }
+      : null,
     serverNowMs: nowMs,
   };
 }

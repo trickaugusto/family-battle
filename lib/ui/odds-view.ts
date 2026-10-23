@@ -14,6 +14,8 @@ export interface DisplayOddInput {
   boosted: boolean;
   /** Fase da aposta; a final comprime a janela do bônus de coragem. */
   stage?: Stage;
+  /** Oscilação do intervalo atual vinda do servidor (D19). */
+  driftPct?: number;
 }
 
 /** Odd exibida na grade: a fórmula pura com `stake = 0` (seção 6.1). */
