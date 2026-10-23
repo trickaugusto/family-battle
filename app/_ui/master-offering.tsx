@@ -102,7 +102,6 @@ export function MasterOffering() {
     return () => window.clearInterval(id);
   }, [active, close]);
 
-  const pct = active ? `${Math.round((left / MASTER_SECONDS) * 100)}%` : "0%";
   const kicker = active ? kickerFor(active.phase) : "";
 
   return (
@@ -138,9 +137,11 @@ export function MasterOffering() {
             {active.master.slogan ? <p className={styles.slogan}>{active.master.slogan}</p> : null}
           </div>
 
-          <div className={styles.bar}>
-            <div className={styles.barFill} style={{ width: pct }} />
-          </div>
+          {reduce ? null : (
+            <div className={styles.bar} aria-hidden="true">
+              <div className={styles.barFill} />
+            </div>
+          )}
           <p className={styles.foot}>Aparece ao entrar e a cada troca de fase. Fecha sozinho.</p>
         </motion.div>
       ) : null}

@@ -8,6 +8,7 @@ import { loadPools } from "../../../../../lib/server/pools/read";
 import { createSessionClient } from "../../../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../../../lib/server/session";
 import { DessertForm, IngredientForm } from "./pool-form";
+import { CadastrosTabs } from "./cadastros-tabs";
 import { GiftsManager } from "./gifts-manager";
 import { SponsorsManager } from "./sponsors/sponsors-manager";
 import styles from "../admin.module.css";
@@ -75,17 +76,7 @@ export default async function CadastrosPage({
         <h1 className={styles.title}>Cadastros</h1>
       </header>
 
-      <div className={styles.tabs}>
-        {TABS.map((t) => (
-          <Link
-            key={t.id}
-            href={`/e/${ev.code}/admin/cadastros?aba=${t.id}`}
-            className={`${styles.tab} ${tab === t.id ? styles.tabOn : ""}`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </div>
+      <CadastrosTabs basePath={`/e/${ev.code}/admin/cadastros`} tabs={TABS} active={tab} />
 
       {tab === "presentes" ? (
         <GiftsManager code={ev.code} identity={authUid} />
