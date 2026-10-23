@@ -142,6 +142,22 @@ describe("readMe", () => {
     expect(me!.ownDishId).toBe(dish!.id);
   });
 
+  it("should sign the photo of my own dish", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "draw_closed");
+    const [dessert] = await queryTestDb<{ id: string }>(`insert into desserts (game_id, name) values ('${env.battleId}', 'Pudim') returning id`);
+    const [ing] = await queryTestDb<{ id: string }>(`insert into ingredients (game_id, name) values ('${env.battleId}', 'Coco') returning id`);
+    const [dish] = await queryTestDb<{ id: string }>(`insert into dishes (game_id, checkin) values ('${env.battleId}', 'pending') returning id`);
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id) values ('${dish!.id}', '${env.participantId}', '${dessert!.id}', '${ing!.id}')`,
+    );
+    const path = `${env.eventId}/dish/${dish!.id}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${dish!.id}'`);
+    await uploadMedia(path);
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishPhotoUrl).toContain("token=");
+  });
+
   it("should leave my dish null when I do not cook", async () => {
     const client = await authedClient();
     const env = await seedBound(client, "tasting");

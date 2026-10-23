@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 
 import { bpFromNumeric } from "../../game/odds";
 import { db } from "../db";
+import { signMediaUrls } from "../media/sign";
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
@@ -30,10 +31,12 @@ export interface MeRead {
    * quem não cozinha.
    */
   ownDishId: string | null;
+  /** Foto já enviada da sobremesa (URL assinada), pra mostrar no lugar do botão. */
+  ownDishPhotoUrl: string | null;
 }
 
-type Eligibility = Pick<MeRead, "isFinalist" | "isAdmin" | "ownDishId">;
-const NOBODY: Eligibility = { isFinalist: false, isAdmin: false, ownDishId: null };
+type Eligibility = Pick<MeRead, "isFinalist" | "isAdmin" | "ownDishId"> & { ownDishPhotoPath: string | null };
+const NOBODY: Eligibility = { isFinalist: false, isAdmin: false, ownDishId: null, ownDishPhotoPath: null };
 
 type BetRow = { market_id: string; option_id: string; stake: number; locked_odd: string; payout: number | null };
 type VoteRow = { dish_id: string };
@@ -45,7 +48,7 @@ type VoteRow = { dish_id: string };
  * que o servidor vai recusar. Keyed pelo auth_uid; não revela nada de terceiros.
  */
 async function eligibility(authUid: string, gameId: string): Promise<Eligibility> {
-  const rows = await db.execute<{ is_finalist: boolean; is_admin: boolean; own_dish_id: string | null }>(sql`
+  const rows = await db.execute<{ is_finalist: boolean; is_admin: boolean; own_dish_id: string | null; own_dish_photo: string | null }>(sql`
     select
       exists (
         select 1 from results r
@@ -64,12 +67,20 @@ async function eligibility(authUid: string, gameId: string): Promise<Eligibility
         join devices dev on dev.participant_id = ds.cook_id
         where d.game_id = ${gameId} and dev.auth_uid = ${authUid}
         limit 1
-      ) as own_dish_id
+      ) as own_dish_id,
+      (
+        select d.photo_path from dishes d
+        join dish_secrets ds on ds.dish_id = d.id
+        join devices dev on dev.participant_id = ds.cook_id
+        where d.game_id = ${gameId} and dev.auth_uid = ${authUid}
+        limit 1
+      ) as own_dish_photo
   `);
   return {
     isFinalist: rows[0]?.is_finalist ?? false,
     isAdmin: rows[0]?.is_admin ?? false,
     ownDishId: rows[0]?.own_dish_id ?? null,
+    ownDishPhotoPath: rows[0]?.own_dish_photo ?? null,
   };
 }
 
@@ -88,7 +99,8 @@ export async function readMe(client: SupabaseClient, code: string, authUid: stri
     "bets",
   );
   const vote = unwrap<VoteRow[]>(await client.from("final_votes").select("dish_id"), "final_votes");
-  const { isFinalist, isAdmin, ownDishId } = gameId ? await eligibility(authUid, gameId) : NOBODY;
+  const { isFinalist, isAdmin, ownDishId, ownDishPhotoPath } = gameId ? await eligibility(authUid, gameId) : NOBODY;
+  const urls = await signMediaUrls([ownDishPhotoPath]);
 
   return {
     bets: (bets ?? []).map((b) => ({
@@ -102,5 +114,6 @@ export async function readMe(client: SupabaseClient, code: string, authUid: stri
     isFinalist,
     isAdmin,
     ownDishId,
+    ownDishPhotoUrl: ownDishPhotoPath ? urls.get(ownDishPhotoPath) ?? null : null,
   };
 }
