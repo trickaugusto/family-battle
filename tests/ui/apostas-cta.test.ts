@@ -26,6 +26,30 @@ describe("apostasCtaLabel", () => {
       apostasCtaLabel({ selectedOption: "opt-1", insufficient: false, slipOddBp: null, stake: 20 }),
     ).toBe("Toque numa opção");
   });
+
+  it("should ask to re-lock at the new odd when the server returned a reconfirm", () => {
+    expect(
+      apostasCtaLabel({
+        selectedOption: "opt-1",
+        insufficient: false,
+        slipOddBp: 26_100,
+        stake: 20,
+        reconfirmOddBp: 21_000,
+      }),
+    ).toBe("Travar a 2,10x?");
+  });
+
+  it("should warn about insufficient balance even if a reconfirm is pending", () => {
+    expect(
+      apostasCtaLabel({
+        selectedOption: "opt-1",
+        insufficient: true,
+        slipOddBp: 26_100,
+        stake: 20,
+        reconfirmOddBp: 21_000,
+      }),
+    ).toBe("Saldo insuficiente");
+  });
 });
 
 describe("apostasCtaState", () => {
