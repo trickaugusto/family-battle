@@ -261,6 +261,39 @@
   color: #ff3d7f;
 }
 
+.oddCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.arrow {
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 800;
+  animation: arrowPop 0.25s ease-out both;
+}
+
+.arrowUp {
+  color: #37e07a;
+}
+
+.arrowDown {
+  color: #ff5a5a;
+}
+
+@keyframes arrowPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .marketFoot {
   display: flex;
   justify-content: space-between;
@@ -350,6 +383,9 @@
 @media (prefers-reduced-motion: reduce) {
   .progressFill {
     transition: none;
+  }
+  .arrow {
+    animation: none;
   }
 }
 

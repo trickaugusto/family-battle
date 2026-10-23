@@ -4,6 +4,7 @@ import type { OddsMarket, OddsOption } from "../../lib/server/read/odds";
 import {
   bettingClosed,
   countdown,
+  oddTrend,
   optionLabel,
   potLine,
   progressLine,
@@ -229,5 +230,23 @@ describe("bettingClosed", () => {
 
   it("should stay open without a known close time", () => {
     expect(bettingClosed("qualif_betting", null, 2_000)).toBe(false);
+  });
+});
+
+describe("oddTrend", () => {
+  it("should point up when the odd rose from the previous reading", () => {
+    expect(oddTrend(30_000, 31_000)).toBe("up");
+  });
+
+  it("should point down when the odd fell from the previous reading", () => {
+    expect(oddTrend(31_000, 30_000)).toBe("down");
+  });
+
+  it("should show no arrow when the odd did not change", () => {
+    expect(oddTrend(30_000, 30_000)).toBeNull();
+  });
+
+  it("should show no arrow on the first reading", () => {
+    expect(oddTrend(null, 30_000)).toBeNull();
   });
 });

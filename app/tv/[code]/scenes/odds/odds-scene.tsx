@@ -8,6 +8,7 @@ import type { Phase, Stage } from "../../../../../lib/game/types";
 import { useClosing, useOdds, useVotes } from "../../../../../lib/realtime/hooks";
 import { Skeleton } from "../../../../_ui/skeleton";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
+import { OddArrow } from "./odd-arrow";
 import {
   bettingClosed,
   countdown,
@@ -239,15 +240,18 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
               <div className={styles.rows}>
                 {top.map((r) => (
                   <div
-                    key={`${r.rank}-${r.label}`}
+                    key={r.optionId}
                     className={`${styles.row} ${r.boosted ? styles.rowBoosted : ""}`}
                   >
                     <div className={styles.rowLeft}>
                       <span className={styles.rank}>{r.rank}º</span>
                       <span className={styles.number}>{r.label}</span>
                     </div>
-                    <span className={`${styles.odd} ${r.boosted ? styles.oddBoosted : ""}`}>
-                      {r.odd}
+                    <span className={styles.oddCell}>
+                      <OddArrow oddBp={r.oddBp} />
+                      <span className={`${styles.odd} ${r.boosted ? styles.oddBoosted : ""}`}>
+                        {r.odd}
+                      </span>
                     </span>
                   </div>
                 ))}
