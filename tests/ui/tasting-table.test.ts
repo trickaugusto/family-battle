@@ -4,7 +4,7 @@ import type { CheckinDish } from "../../lib/server/read/checkin";
 import { tastingTable } from "../../lib/ui/tasting-table";
 
 function dish(partial: Partial<CheckinDish> & { dishId: string }): CheckinDish {
-  return { cookName: "X", dessertName: "Doce", checkin: "confirmed", tastingNumber: null, ...partial };
+  return { cookName: "X", dessertName: "Doce", checkin: "confirmed", tastingNumber: null, photoUrl: null, ...partial };
 }
 
 describe("tastingTable", () => {
@@ -27,6 +27,11 @@ describe("tastingTable", () => {
       dish({ dishId: "b", checkin: "absent", tastingNumber: null }),
     ]);
     expect(rows.map((r) => r.dishId)).toEqual(["a"]);
+  });
+
+  it("should carry the dessert photo so the organizer can match the plate", () => {
+    const rows = tastingTable([dish({ dishId: "a", tastingNumber: 1, photoUrl: "https://x/sign/a.jpg" })]);
+    expect(rows[0]!.photoUrl).toBe("https://x/sign/a.jpg");
   });
 
   it("should leave out a confirmed dish still without a number", () => {

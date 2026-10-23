@@ -5,6 +5,7 @@ export interface TastingTableRow {
   number: number;
   cookName: string;
   dessertName: string;
+  photoUrl: string | null;
 }
 
 /**
@@ -15,6 +16,6 @@ export interface TastingTableRow {
 export function tastingTable(dishes: readonly CheckinDish[]): TastingTableRow[] {
   return dishes
     .filter((d) => d.checkin === "confirmed" && d.tastingNumber !== null)
-    .map((d) => ({ dishId: d.dishId, number: d.tastingNumber!, cookName: d.cookName, dessertName: d.dessertName }))
+    .map((d) => ({ dishId: d.dishId, number: d.tastingNumber!, cookName: d.cookName, dessertName: d.dessertName, photoUrl: d.photoUrl }))
     .sort((a, b) => a.number - b.number);
 }

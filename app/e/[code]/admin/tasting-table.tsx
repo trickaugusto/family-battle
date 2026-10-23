@@ -24,6 +24,11 @@ export function TastingTable({ code, identity }: { code: string; identity: strin
       {rows.map((r) => (
         <div key={r.dishId} className={styles.tastingRow}>
           <span className={styles.tastingNumber}>{r.number}</span>
+          {r.photoUrl ? (
+            <img className={styles.tastingPhoto} src={r.photoUrl} alt={`Foto de ${r.dessertName}`} />
+          ) : (
+            <span className={styles.tastingPhotoEmpty} aria-hidden="true">sem foto</span>
+          )}
           <span className={styles.checkinName}>
             {r.dessertName}
             <small>de {r.cookName}</small>

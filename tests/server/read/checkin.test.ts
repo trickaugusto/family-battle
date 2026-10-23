@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { readCheckinDishes } from "../../../lib/server/read/checkin";
+import { uploadMedia } from "../media/upload";
 
 interface Env {
   adminAuthUid: string;
@@ -80,6 +81,16 @@ describe("readCheckinDishes", () => {
     await queryTestDb(`update dishes set tasting_number = 3 where id = '${d1}'`);
     const dishes = await readCheckinDishes(env.adminAuthUid);
     expect(dishes.find((d) => d.dishId === d1)!.tastingNumber).toBe(3);
+  });
+
+  it("should sign the dessert photo for the organizer", async () => {
+    const env = await seedEvent("tasting");
+    const d1 = await addDish(env, "Lu", "confirmed");
+    const path = `${env.eventId}/dish/${d1}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${d1}'`);
+    await uploadMedia(path);
+    const dishes = await readCheckinDishes(env.adminAuthUid);
+    expect(dishes.find((d) => d.dishId === d1)!.photoUrl).toContain("token=");
   });
 
   it("should return an empty list for a non-admin device", async () => {
