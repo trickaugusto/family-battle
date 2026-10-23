@@ -4,6 +4,7 @@ import type { Sponsor } from "../../lib/server/read/sponsors";
 import type { ResultRow } from "../../lib/server/read/reveal";
 import {
   duelCards,
+  duelVotesLabel,
   grandSponsorLine,
   marginLabel,
   podiumRows,
@@ -127,5 +128,20 @@ describe("podiumRows", () => {
       row("qualif", 3, 5, 4.1, null, "Vô Zé", "Quindim"),
     ];
     expect(podiumRows(noPhotos, pot, COINS).map((r) => r.photoUrl)).toEqual([null, null, null]);
+  });
+});
+
+describe("duelVotesLabel", () => {
+  it("should hide the count during the suspense", () => {
+    expect(duelVotesLabel(null)).toBe("? votos");
+  });
+
+  it("should use the singular for one vote", () => {
+    expect(duelVotesLabel(1)).toBe("1 voto");
+  });
+
+  it("should use the plural for zero or many votes", () => {
+    expect(duelVotesLabel(0)).toBe("0 votos");
+    expect(duelVotesLabel(3)).toBe("3 votos");
   });
 });

@@ -70,6 +70,12 @@ export function nowCard(phase: Phase, drawDone = false, isFinalist = false): Now
       tone: "lime",
     };
   }
+  if (phase === "qualif_revealed") {
+    return { title: "Olha a TV", sub: "Os finalistas estão sendo revelados agora.", tone: "lime" };
+  }
+  if (phase === "grand_reveal") {
+    return { title: "Olha a TV", sub: "O campeão e quem fez cada prato aparecem agora.", tone: "lime" };
+  }
   if (phase === "final_voting") {
     return { title: "A final começou", sub: "Vote no seu preferido; depois abrem as apostas.", tone: "lime" };
   }

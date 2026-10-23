@@ -88,6 +88,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px;
   flex-grow: 1;
+  min-height: 0;
   padding: 0 160px;
   position: relative;
   z-index: 10;
@@ -123,9 +124,11 @@
   opacity: 0.8;
 }
 
+/* 240 px: com 320 o cartão com foto passava da altura e o rótulo e a nota
+   encostavam nas bordas. */
 .cardPhoto {
-  width: 320px;
-  height: 320px;
+  width: 240px;
+  height: 240px;
   object-fit: cover;
   border-radius: 32px;
   border: 4px solid rgba(14, 12, 22, 0.25);
@@ -146,21 +149,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Uma linha de status (não é título de lista): o que acabou e o que vem. */
 .paid {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 32px;
 }
 
 .paidTitle {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #a49fbf;
+  letter-spacing: 0.12em;
+  color: #d4ff3a;
 }
 
 .paidNext {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
-  color: #d4ff3a;
+  color: #a49fbf;
 }

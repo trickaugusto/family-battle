@@ -174,7 +174,7 @@ describe("createParticipant", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("should bind the device to the new participant", async () => {
+  it("should not bind the device before the PIN is created", async () => {
     const { code } = await seed("setup");
     const authUid = randomUUID();
     const result = await createParticipant({
@@ -186,10 +186,9 @@ describe("createParticipant", () => {
       nowMs: NOW,
     });
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
     const rows = await queryTestDb<{ participant_id: string }>(
       `select participant_id from devices where auth_uid = '${authUid}'`,
     );
-    expect(rows[0]!.participant_id).toBe(result.participantId);
+    expect(rows).toHaveLength(0);
   });
 });

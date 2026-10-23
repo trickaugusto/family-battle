@@ -94,7 +94,7 @@ export default function FinalistsScene({ code, identity, revealStep }: TvScenePr
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0.3 : 0.4 }}
           >
-            <div className={styles.paidTitle}>APOSTAS DA CLASSIFICATÓRIA PAGAS</div>
+            <div className={styles.paidTitle}>✓ APOSTAS DA CLASSIFICATÓRIA PAGAS</div>
             <div className={styles.paidNext}>Próximo: voto da final, depois as apostas</div>
           </motion.footer>
         ) : null}

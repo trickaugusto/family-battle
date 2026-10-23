@@ -13,27 +13,35 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   padding-top: 8px;
 }
 
+/* min-width: 0 deixa o nome quebrar em vez de empurrar a pílula de moedas. */
 .greeting {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .hi {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 26px;
-  line-height: 1;
+  line-height: 1.05;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
+/* Papel e "Trocar de pessoa" como dois blocos: se não couberem lado a lado,
+   o link desce inteiro pra linha de baixo em vez de quebrar no meio. */
 .subRow {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  column-gap: 10px;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
@@ -43,6 +51,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
+  padding: 0;
+  white-space: nowrap;
   background: transparent;
   border: none;
   color: var(--accent);

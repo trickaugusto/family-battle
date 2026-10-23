@@ -92,7 +92,7 @@ function AwardRow({
           className={`${styles.input} ${styles.prizeInput}`}
           value={prize}
           onChange={(e) => edit(() => setPrize(e.target.value))}
-          placeholder="Prêmio, ex: vale-compras de R$ 50"
+          placeholder="Prêmio, ex: vale de R$ 50"
           maxLength={80}
           aria-label={`Prêmio de ${awardTitle(award.kind)}`}
         />

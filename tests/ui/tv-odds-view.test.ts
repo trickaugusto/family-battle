@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { OddsMarket, OddsOption } from "../../lib/server/read/odds";
 import {
+  liveLabel,
+  marketFootLabel,
+  showCourageBanner,
   bettingClosed,
   countdown,
   courageDropNotice,
@@ -292,5 +295,39 @@ describe("newlyBoosted", () => {
 
   it("should return nothing when nothing is boosted", () => {
     expect(newlyBoosted([], [])).toEqual([]);
+  });
+});
+
+describe("liveLabel", () => {
+  it("should name the qualifying bets", () => {
+    expect(liveLabel("qualif")).toBe("AO VIVO · Apostas da classificatória");
+  });
+
+  it("should name the final bets", () => {
+    expect(liveLabel("final")).toBe("AO VIVO · Apostas da final");
+  });
+});
+
+describe("marketFootLabel", () => {
+  it("should say top 3 when the market has more than 3 options", () => {
+    expect(marketFootLabel(1, 5)).toBe("1 vaga · top 3");
+  });
+
+  it("should leave out top 3 when every option is on screen", () => {
+    expect(marketFootLabel(1, 2)).toBe("1 vaga");
+  });
+
+  it("should count several slots", () => {
+    expect(marketFootLabel(2, 6)).toBe("2 vagas · top 3");
+  });
+});
+
+describe("showCourageBanner", () => {
+  it("should show the banner while the bonus is above zero", () => {
+    expect(showCourageBanner(10)).toBe(true);
+  });
+
+  it("should hide the banner once the bonus is over", () => {
+    expect(showCourageBanner(0)).toBe(false);
   });
 });

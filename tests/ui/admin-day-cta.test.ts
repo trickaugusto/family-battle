@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { advanceCtaState, nextRevealLabel } from "../../lib/ui/admin-day-cta";
+import { advanceCtaState, dayCtaEmphasis, nextRevealLabel } from "../../lib/ui/admin-day-cta";
 
 describe("advanceCtaState", () => {
   it("should show the stage cta while idle and not confirmable", () => {
@@ -33,5 +33,25 @@ describe("advanceCtaState", () => {
 describe("nextRevealLabel", () => {
   it("should name the next reveal sub-step", () => {
     expect(nextRevealLabel("Finalistas")).toBe("Mostrar: Finalistas");
+  });
+});
+
+describe("dayCtaEmphasis", () => {
+  it("should make the phase button primary when nothing else is pending", () => {
+    expect(dayCtaEmphasis({ revealsLeft: false, windowOpen: false })).toEqual({
+      advance: "primary",
+      closeNow: "secondary",
+    });
+  });
+
+  it("should demote the phase button while reveal steps are left", () => {
+    expect(dayCtaEmphasis({ revealsLeft: true, windowOpen: false }).advance).toBe("secondary");
+  });
+
+  it("should make closing the bets the main action while the window is open", () => {
+    expect(dayCtaEmphasis({ revealsLeft: false, windowOpen: true })).toEqual({
+      advance: "secondary",
+      closeNow: "primary",
+    });
   });
 });

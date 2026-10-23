@@ -170,7 +170,10 @@ export async function readClosing(client: SupabaseClient, code: string): Promise
     await client.rpc("balance_ranking", { p_event_id: ev.id }),
     "balance_ranking",
   ) ?? [];
-  const balances = ranking.map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance }));
+  // D21: o organizador pode brincar, mas não entra no saldo final nem em mais rico/mais pobre.
+  const balances = ranking
+    .filter((r) => people.get(r.participant_id)?.role !== "admin")
+    .map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance }));
   const pick = (b: ClosingBalance | undefined) => (b ? { name: b.name, balance: b.balance } : null);
   return {
     ...read,

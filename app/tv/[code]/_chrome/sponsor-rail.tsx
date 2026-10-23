@@ -93,7 +93,7 @@ export function SponsorRail({
         </aside>
       ) : showGold ? (
         <aside className={styles.goldInvite}>
-          <span className={styles.goldTag}>OFERECIMENTO OURO</span>
+          <span className={styles.goldInviteTag}>OFERECIMENTO OURO</span>
           <span className={styles.inviteText}>Sua marca aqui</span>
         </aside>
       ) : null}

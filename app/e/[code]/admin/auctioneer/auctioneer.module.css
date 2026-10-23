@@ -76,6 +76,7 @@
 }
 
 .priceStep {
+  flex: none;
   width: 56px;
   height: 56px;
   border-radius: 16px;
@@ -128,17 +129,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 14px;
+  gap: 12px;
+  padding: 8px 14px;
   font-family: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
 .personName {
   font-weight: 700;
   font-size: 15px;
+  min-width: 0;
 }
 
 .personBal {
+  flex: none;
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);

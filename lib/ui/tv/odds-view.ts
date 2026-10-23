@@ -187,3 +187,22 @@ export function newlyBoosted(prev: string[], next: string[]): string[] {
   const before = new Set(prev);
   return next.filter((id) => !before.has(id));
 }
+
+/** Linha "AO VIVO" do topo da grade, pela etapa da janela aberta. */
+export function liveLabel(stage: Stage): string {
+  return stage === "final" ? "AO VIVO · Apostas da final" : "AO VIVO · Apostas da classificatória";
+}
+
+/**
+ * Rodapé do cartão do mercado: vagas e, só quando a TV corta a lista,
+ * "top 3" (num mercado de 2 opções todas já estão na tela).
+ */
+export function marketFootLabel(slots: number, optionCount: number): string {
+  const vagas = slots > 1 ? `${slots} vagas` : "1 vaga";
+  return optionCount > 3 ? `${vagas} · top 3` : vagas;
+}
+
+/** A faixa do bônus de coragem só aparece enquanto ele vale alguma coisa. */
+export function showCourageBanner(bonusPct: number): boolean {
+  return bonusPct > 0;
+}

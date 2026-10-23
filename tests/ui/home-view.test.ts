@@ -11,6 +11,18 @@ describe("roleLabel", () => {
 });
 
 describe("nowCard", () => {
+  it("should point to the TV while the finalists are revealed", () => {
+    const card = nowCard("qualif_revealed");
+    expect(card.title).toBe("Olha a TV");
+    expect(card.sub).toContain("finalistas");
+  });
+
+  it("should point to the TV during the grand reveal", () => {
+    const card = nowCard("grand_reveal");
+    expect(card.title).toBe("Olha a TV");
+    expect(card.sub).toContain("campeão");
+  });
+
   it("should show the waiting card in setup", () => {
     const card = nowCard("setup");
     expect(card.title).toBe("Aguardando o sorteio");
@@ -32,10 +44,6 @@ describe("nowCard", () => {
     expect(nowCard("tasting").title).toBe("Prove e dê notas");
     expect(nowCard("qualif_betting").title).toBe("Apostas abertas");
     expect(nowCard("final_voting").title).toBe("A final começou");
-  });
-
-  it("should still fall back for phases without a day action (reveals)", () => {
-    expect(nowCard("qualif_revealed").title).toBe("Evento em andamento");
   });
 
   it("should show the auction and closing cards", () => {

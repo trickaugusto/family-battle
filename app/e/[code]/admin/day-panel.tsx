@@ -9,7 +9,7 @@ import { CheckinStep } from "./checkin-step";
 import { TastingTable } from "./tasting-table";
 import { CloseEventControl } from "./close-event";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
-import { advanceCtaState, nextRevealLabel } from "../../../../lib/ui/admin-day-cta";
+import { advanceCtaState, dayCtaEmphasis, nextRevealLabel } from "../../../../lib/ui/admin-day-cta";
 import { buttonState } from "../../../../lib/ui/button-state";
 import { revealView } from "../../../../lib/ui/reveal-view";
 import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
@@ -47,6 +47,7 @@ function useStatus(code: string, identity: string, phase: Phase): { label: strin
 export function DayPanel({ code, phase, identity }: { code: string; phase: Phase; identity: string }) {
   useEventChannel(code);
   const reveal = useReveal(code, identity);
+  const odds = useOdds(code, identity);
   const status = useStatus(code, identity, phase);
   const [pending, startTransition] = useTransition();
   const [blocking, setBlocking] = useState<string[]>([]);
@@ -66,6 +67,14 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
   const rv = revealView(phase, revStep);
 
   const advanceCta = advanceCtaState({ pending, confirmable, cta: step?.cta ?? "" });
+  const closesAtMs = odds.data?.window?.closesAtMs ?? null;
+  const windowOpen = Boolean(step?.closeable && closesAtMs !== null && closesAtMs > Date.now());
+  const emphasis = dayCtaEmphasis({
+    revealsLeft: showReveals && !revealLoading && rv !== null && !rv.isLast,
+    windowOpen,
+  });
+  const ctaClass = (e: "primary" | "secondary"): string =>
+    `${e === "primary" ? styles.cta : styles.secondary} ${actionButtonClass}`;
   const closeNowCta = buttonState({ pending, idleLabel: "Fechar apostas agora" });
 
   const advance = (confirm: boolean): void => {
@@ -149,10 +158,22 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </button>
       ) : null}
 
+      {step?.closeable && windowOpen ? (
+        <button
+          type="button"
+          className={ctaClass(emphasis.closeNow)}
+          disabled={closeNowCta.disabled}
+          aria-busy={closeNowCta.busy}
+          onClick={closeNow}
+        >
+          {closeNowCta.label}
+          {closeNowCta.busy ? <ButtonSpinner /> : null}
+        </button>
+      ) : null}
       {step && !step.final && !waitingNumbering ? (
         <button
           type="button"
-          className={`${styles.cta} ${actionButtonClass}`}
+          className={ctaClass(emphasis.advance)}
           disabled={advanceCta.disabled}
           aria-busy={advanceCta.busy}
           onClick={() => advance(confirmable)}
@@ -163,18 +184,6 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
       ) : null}
       {!step ? <p className={styles.done}>Evento encerrado. Obrigado por organizar!</p> : null}
 
-      {step?.closeable ? (
-        <button
-          type="button"
-          className={`${styles.secondary} ${actionButtonClass}`}
-          disabled={closeNowCta.disabled}
-          aria-busy={closeNowCta.busy}
-          onClick={closeNow}
-        >
-          {closeNowCta.label}
-          {closeNowCta.busy ? <ButtonSpinner /> : null}
-        </button>
-      ) : null}
 
       {phase === "auction" || phase === "closed" ? (
         <Link href={`/e/${code}/vitrine?aba=meus`} className={styles.secondaryLink}>

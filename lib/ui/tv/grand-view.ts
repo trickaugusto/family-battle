@@ -101,3 +101,9 @@ function finalRow(results: readonly ResultRow[], rank: number): ResultRow | unde
 function qualifRow(results: readonly ResultRow[], rank: number): ResultRow | undefined {
   return results.find((r) => r.stage === "qualif" && r.rank === rank);
 }
+
+/** Votos no cartão do duelo: "?" no suspense, singular só pra 1. */
+export function duelVotesLabel(votes: number | null): string {
+  if (votes === null) return "? votos";
+  return votes === 1 ? "1 voto" : `${votes} votos`;
+}

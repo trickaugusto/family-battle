@@ -83,7 +83,8 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
     paidCooks,
     potReais: paidCooks * 10,
     desserts: dessertsTotal,
-    dessertMin: minDessertPool(cooks.length),
+    // Mesmo critério do sorteio (`checkDrawOpen`) e da aba Sobremesas: cozinheiros pagos.
+    dessertMin: minDessertPool(paidCooks),
   });
 
   const isPreevent = PREEVENT.includes(ev.phase);

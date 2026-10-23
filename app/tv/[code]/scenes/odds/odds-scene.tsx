@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { courageBonusPct } from "../../../../../lib/game/odds";
 import type { Phase, Stage } from "../../../../../lib/game/types";
@@ -14,9 +14,12 @@ import { TurboNotice } from "./turbo-notice";
 import {
   bettingClosed,
   countdown,
+  liveLabel,
+  marketFootLabel,
   optionLabel,
   potLine,
   progressLine,
+  showCourageBanner,
   tvTopOptions,
   waitingDone,
   waitingLabel,
@@ -30,7 +33,7 @@ const MARKET_META: Record<string, { title: string; desc: string }> = {
   lantern: { title: "Lanterna", desc: "Último lugar nas notas" },
   controversial: { title: "Mais polêmico", desc: "Mais dividido, do 3º ao penúltimo" },
   duel: { title: "Duelo", desc: "Quem leva a final" },
-  margin: { title: "Margem", desc: "Diferença de votos" },
+  margin: { title: "Lavada ou apertada", desc: "Diferença de votos" },
 };
 
 /** O que a espera de cada fase pede do participante (subtítulo da tela cheia). */
@@ -200,7 +203,7 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
           <div className={styles.brand}>FAMILY BATTLE</div>
           <div className={styles.liveRow}>
             <span className={styles.liveDot} />
-            AO VIVO · Apostas da classificatória
+            {liveLabel(stage)}
           </div>
         </div>
         <div className={styles.stats}>
@@ -228,7 +231,7 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
           </div>
           <div className={styles.turboHint}>próxima turbinada a qualquer momento</div>
         </div>
-      ) : (
+      ) : showCourageBanner(bonusPct) ? (
         <div className={styles.turboOff}>
           <div className={styles.bonusCol}>
             <div className={styles.bonusTitle}>BÔNUS DE CORAGEM +{bonusPct}%</div>
@@ -236,12 +239,15 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
           </div>
           <div className={styles.nextTurbo}>próxima turbinada a qualquer momento</div>
         </div>
-      )}
+      ) : null}
 
       <CourageNotice bonusPct={bonusPct} />
       <TurboNotice boostedIds={boostedIds} labelById={labelById} />
 
-      <div className={styles.markets}>
+      <div
+        className={styles.markets}
+        style={{ "--market-cols": Math.max(1, data?.markets.length ?? 1) } as CSSProperties}
+      >
         {(data?.markets ?? []).map((m) => {
           const meta = MARKET_META[m.kind] ?? { title: m.kind, desc: "" };
           const top = tvTopOptions(m);
@@ -272,7 +278,7 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
                 ))}
               </div>
               <div className={styles.marketFoot}>
-                <span>{m.slots > 1 ? `${m.slots} vagas` : "1 vaga"} · top 3</span>
+                <span>{marketFootLabel(m.slots, m.options.length)}</span>
                 <span className={styles.marketTotal}>{total.toLocaleString("pt-BR")} moedas</span>
               </div>
             </div>

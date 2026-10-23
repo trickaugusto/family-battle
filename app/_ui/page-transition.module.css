@@ -1,0 +1,23 @@
+/* Entrada da rota em CSS: roda assim que o HTML do servidor chega, sem
+   depender da hidratação (com framer o conteúdo nascia em opacity 0 e a tela
+   ficava em branco até o JS carregar). */
+.enter {
+  animation: fb-page-enter 180ms ease-out both;
+}
+
+@keyframes fb-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}

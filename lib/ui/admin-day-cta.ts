@@ -21,3 +21,20 @@ export function advanceCtaState(input: { pending: boolean; confirmable: boolean;
 export function nextRevealLabel(nextStep: string): string {
   return `Mostrar: ${nextStep}`;
 }
+
+export type CtaEmphasis = "primary" | "secondary";
+
+/**
+ * Qual botão do painel é a ação principal agora, pra nunca haver dois verdes
+ * iguais. Com sub-passos de revelação pendentes, "Mostrar: …" é o principal e
+ * avançar a fase vira secundário (não pular o suspense sem querer). Com a
+ * janela de apostas aberta, avançar é bloqueado pelo servidor, então o
+ * principal é "Fechar apostas agora".
+ */
+export function dayCtaEmphasis(input: {
+  revealsLeft: boolean;
+  windowOpen: boolean;
+}): { advance: CtaEmphasis; closeNow: CtaEmphasis } {
+  if (input.windowOpen) return { advance: "secondary", closeNow: "primary" };
+  return { advance: input.revealsLeft ? "secondary" : "primary", closeNow: "secondary" };
+}

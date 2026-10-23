@@ -41,7 +41,7 @@ function Hammer({ code, identity }: { code: string; identity: string }) {
   if (auction.isPending) return <Skeleton variant="card" count={2} />;
   if (!auction.data) return <p className={styles.hint}>Não deu pra carregar o leilão.</p>;
 
-  const { current, counts, ranking } = auction.data;
+  const { current, counts, buyers } = auction.data;
   const position = counts.total - counts.queued + 1;
 
   if (doneLine) {
@@ -85,7 +85,7 @@ function Hammer({ code, identity }: { code: string; identity: string }) {
             key={current.itemId}
             code={code}
             item={current}
-            ranking={ranking}
+            ranking={buyers}
             onSold={setDoneLine}
             onChanged={() => void auction.refetch()}
           />

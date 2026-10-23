@@ -87,12 +87,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
+  gap: 8px;
+  padding: 8px 14px;
   font-size: 15px;
   font-weight: 700;
+  text-align: left;
 }
 
 .joinedTag {
+  flex: none;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;

@@ -128,7 +128,9 @@ export function FinalView({ code, participantId }: { code: string; participantId
             className={`${styles.choice} ${selected === f.dishId ? styles.choiceSelected : ""}`}
             onClick={() => setSelected(f.dishId)}
           >
-            #{f.dishNumber ?? "?"}
+            {/* A foto ajuda quem não decorou os números (a TV mostra a mesma). */}
+            {f.photoUrl ? <img className={styles.choicePhoto} src={f.photoUrl} alt="" /> : null}
+            <span>#{f.dishNumber ?? "?"}</span>
           </button>
         ))}
       </div>

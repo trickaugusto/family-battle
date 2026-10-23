@@ -163,9 +163,11 @@
   font-weight: 700;
 }
 
+/* Uma coluna por mercado (--market-cols vem da cena): com 2 ou 3 mercados
+   a grade ocupa a largura toda em vez de deixar colunas vazias. */
 .markets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--market-cols, 4), minmax(0, 1fr));
   gap: 24px;
   flex-grow: 1;
   min-height: 0;

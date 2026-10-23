@@ -4,9 +4,9 @@
  * Letterbox: o wrapper ocupa a janela inteira (100vw×100vh), pinta o fundo
  * preto das bordas e centra a moldura nos dois eixos. A moldura em si continua
  * desenhada em 1920×1080 fixos — as cenas não mudam — e é só escalada por uma
- * transform pra caber na janela mantendo 16:9. `transform-origin: center`
- * mantém o centro no centro; o fator é o menor entre largura e altura
- * disponíveis, então nunca estoura nem corta.
+ * transform pra caber na janela mantendo 16:9. O fator vem do `TvFrame` em
+ * `--tv-scale` (o menor entre largura e altura disponíveis), então nunca
+ * estoura nem corta.
  */
 .frame {
   position: fixed;
@@ -28,7 +28,7 @@
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  transform: scale(min(100vw / 1920, 100vh / 1080));
+  transform: scale(var(--tv-scale, 1));
   transform-origin: center center;
 }
 

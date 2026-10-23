@@ -102,6 +102,7 @@
 .richRow {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   align-items: baseline;
   font-size: 15px;
   font-weight: 700;
@@ -114,6 +115,7 @@
 
 .salePrice,
 .richCoins {
+  flex: none;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 20px;

@@ -104,8 +104,7 @@ export async function Home({
         <div className={styles.greeting}>
           <h1 className={styles.hi}>Oi, {name}</h1>
           <span className={styles.subRow}>
-            {roleLabel(role)}
-            {payment ? ` · ${payment} · ` : " · "}
+            <span>{payment ? `${roleLabel(role)} · ${payment}` : roleLabel(role)}</span>
             <SwitchPersonButton code={code} />
           </span>
         </div>

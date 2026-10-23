@@ -59,7 +59,10 @@ export interface AuctionRead {
   lastSale: AuctionSale | null;
   recentSales: AuctionSale[];
   lastPass: AuctionPass | null;
+  /** "Mais ricos agora": sem o organizador (D21). */
   ranking: RankingRow[];
+  /** "Quem levou?" do leiloeiro: todo mundo, organizador incluído (ele pode comprar). */
+  buyers: RankingRow[];
   /** Os próximos da fila, depois do que está no martelo. */
   upcoming: AuctionUpcoming[];
   /** Revendas da vitrine, mais recentes primeiro. */
@@ -161,6 +164,7 @@ export async function readAuction(client: SupabaseClient, code: string): Promise
 
   const [items, people, meId] = await Promise.all([loadItems(client, gameId), loadPeople(client), myParticipantId(client)]);
   const ranking = unwrap<RankingDbRow[]>(await client.rpc("balance_ranking", { p_event_id: ev.id }), "balance_ranking");
+  const buyers = (ranking ?? []).map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance }));
   const sold = sales(items, people, meId);
   const live = ev.phase === "auction" || ev.phase === "closed";
 
@@ -173,7 +177,8 @@ export async function readAuction(client: SupabaseClient, code: string): Promise
     lastSale: sold[0] ?? null,
     recentSales: sold.slice(0, RECENT),
     lastPass: lastPass(items),
-    ranking: (ranking ?? []).map((r) => ({ participantId: r.participant_id, name: r.name, balance: r.balance })),
+    ranking: buyers.filter((r) => people.get(r.participantId)?.role !== "admin"),
+    buyers,
     // "A seguir": só com o martelo de pé, sem o que já está nele.
     upcoming:
       ev.phase === "auction"

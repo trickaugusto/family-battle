@@ -203,6 +203,16 @@
   border-left: 2px solid #26223a;
 }
 
+/* No convite a etiqueta fica na horizontal, em cima do texto: na vertical
+   "OFERECIMENTO OURO" não cabe nos 88 px e empurrava o texto pra fora. */
+.goldInviteTag {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffc53d;
+}
+
 .inviteText {
   font-family: "Bricolage Grotesque", sans-serif;
   font-size: 24px;

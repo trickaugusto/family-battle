@@ -230,6 +230,21 @@
   flex-shrink: 0;
 }
 
+.podiumPhotoEmpty {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 3px dashed rgba(14, 12, 22, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  color: rgba(14, 12, 22, 0.45);
+}
+
 .podiumWho {
   display: flex;
   flex-direction: column;

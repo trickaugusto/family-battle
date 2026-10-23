@@ -48,7 +48,8 @@ describe("readClosing", () => {
     const read = await readClosing(client, code);
     expect(read!.richest).toEqual({ name: "Tia Ana", balance: 250 });
     expect(read!.poorest).toEqual({ name: "Bia", balance: 30 });
-    expect(read!.balances.map((b) => b.name)).toEqual(["Tia Ana", "Pat", "Bia"]);
+    // D21: o organizador não entra no saldo final nem em mais rico/mais pobre.
+    expect(read!.balances.map((b) => b.name)).toEqual(["Tia Ana", "Bia"]);
   });
 
   it("should report the most expensive gift with its registered name", async () => {

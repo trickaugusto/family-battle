@@ -28,7 +28,7 @@ export function CadastrosTabs({
   const activeRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+    activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [active]);
 
   return (

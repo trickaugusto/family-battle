@@ -10,6 +10,7 @@ import { revealView } from "../../../../../lib/ui/reveal-view";
 import type { PodiumRow } from "../../../../../lib/ui/tv/grand-view";
 import {
   duelCards,
+  duelVotesLabel,
   grandSponsorLine,
   marginLabel,
   podiumRows,
@@ -147,7 +148,7 @@ export default function GrandScene({ code, identity, phase, revealStep }: TvScen
                     {card.number !== null ? `#${card.number}` : "?"}
                   </div>
                   <div className={styles.duelVotes}>
-                    {card.votes !== null ? `${card.votes} votos` : "? votos"}
+                    {duelVotesLabel(card.votes)}
                   </div>
                 </motion.div>
               );
@@ -179,7 +180,8 @@ export default function GrandScene({ code, identity, phase, revealStep }: TvScen
 
 /**
  * Uma linha do pódio: entra deslizando de baixo, uma de cada vez. Mostra a foto
- * da sobremesa quando existe; sem foto, o layout atual (sem a miniatura).
+ * da sobremesa quando existe; sem foto, uma caixa do mesmo tamanho com o
+ * número do prato, pra os nomes das três linhas ficarem na mesma coluna.
  */
 function PodiumRowView({
   row,
@@ -202,7 +204,11 @@ function PodiumRowView({
       <div className={styles.podiumPos}>{row.pos}º</div>
       {row.photoUrl ? (
         <img className={styles.podiumPhoto} src={row.photoUrl} alt="" />
-      ) : null}
+      ) : (
+        <div className={styles.podiumPhotoEmpty} aria-hidden="true">
+          {row.number !== null ? `#${row.number}` : "#?"}
+        </div>
+      )}
       <div className={styles.podiumWho}>
         <div className={styles.podiumName}>{row.name}</div>
         <div className={styles.podiumDish}>

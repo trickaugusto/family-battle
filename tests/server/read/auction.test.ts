@@ -82,7 +82,9 @@ describe("readAuction", () => {
     expect(read!.lastSale).toMatchObject({ number: 2, buyerName: "Tia Ana", price: 80, toMe: true, toAdmin: false });
     expect(read!.recentSales.map((s) => s.number)).toEqual([2, 1]);
     expect(read!.recentSales[1]).toMatchObject({ buyerName: "Bia", toMe: false });
-    expect(read!.ranking.map((r) => r.name)).toEqual(["Pat", "Tia Ana", "Bia"]);
+    // D21: o organizador fica fora do "Mais ricos agora", mas pode comprar.
+    expect(read!.ranking.map((r) => r.name)).toEqual(["Tia Ana", "Bia"]);
+    expect(read!.buyers.map((r) => r.name)).toEqual(["Pat", "Tia Ana", "Bia"]);
     expect(typeof read!.serverNowMs).toBe("number");
   });
 

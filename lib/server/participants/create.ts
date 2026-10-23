@@ -7,7 +7,6 @@ import { parseGameConfig } from "../../game/config";
 import { canSignupAs, normalizeName, roleFromChoice, type RoleChoice } from "../../game/registration";
 import type { Phase } from "../../game/types";
 import { withTx, type Tx } from "../db";
-import { bindDevice } from "../identity/device";
 import { withIdempotency } from "../idempotency";
 import { applyCoins } from "../ledger";
 import { insertMemberUnique } from "./member";
@@ -62,8 +61,10 @@ async function insertParticipant(
 
 /**
  * Cadastro aberto pelo link (D7): cria member + participant + carteira,
- * credita os bônus coletivos já pagos (`lateJoinCredits`, B4) e vincula o
- * aparelho — tudo numa transação, protegido por `idempotencyKey`.
+ * credita os bônus coletivos já pagos (`lateJoinCredits`, B4) — tudo numa
+ * transação, protegido por `idempotencyKey`. O aparelho só é vinculado quando
+ * a pessoa cria o PIN (`enter.ts`): vincular aqui fazia a página virar o
+ * início antes do PIN, e a conta ficava sem PIN pra qualquer um assumir.
  */
 export function createParticipant(input: CreateInput): Promise<CreateResult> {
   const name = normalizeName(input.name);
@@ -86,7 +87,6 @@ export function createParticipant(input: CreateInput): Promise<CreateResult> {
       for (const c of lateJoinCredits(inserted.participantId, ev.phase, config)) {
         await applyCoins(tx, { participantId: c.participantId, amount: c.amount, reason: c.reason });
       }
-      await bindDevice(tx, input.authUid, ev.id, inserted.participantId);
       return { ok: true, participantId: inserted.participantId } satisfies CreateResult;
     });
   });

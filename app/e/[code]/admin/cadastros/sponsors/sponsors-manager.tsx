@@ -132,15 +132,13 @@ export function SponsorsManager({ code, identity }: { code: string; identity: st
           <span className={styles.summary}>{sponsorsSummaryLine(all)}</span>
         </div>
 
-        {all.length === 0 ? (
-          <p className={styles.empty}>Nenhum patrocinador ainda.</p>
-        ) : (
+        {all.length > 0 ? (
           <div className={styles.list}>
             {all.map((s) => (
               <SponsorRow key={s.id} code={code} sponsor={s} pending={pending} run={run} />
             ))}
           </div>
-        )}
+        ) : null}
       </section>
 
       <AwardConfig code={code} sponsors={all} awards={awards} />
