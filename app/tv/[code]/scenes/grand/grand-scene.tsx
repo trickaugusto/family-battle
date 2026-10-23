@@ -26,9 +26,9 @@ const PODIUM_COINS = [500, 300, 150] as const;
  * de faixa prata e carrossel ouro fica escondido (o shell cuida). A **exceção**
  * é a chamada própria da cota Master no alto — uma linha única, não o chrome.
  *
- * Drama (mesma pegada do "VENDIDO!" do leilão): no suspense o título pulsa e o
- * duelo fica oculto; ao revelar o campeão (step "Campeão"), o cartão vencedor
- * cresce e sobe confete. O **último** sub-passo passa a ser o **pódio completo**
+ * Drama (mesma pegada do "VENDIDO!" do leilão): no suspense o título faz **uma**
+ * entrada (sem loop — não pisca) e o duelo fica oculto; ao revelar o campeão
+ * (step "Campeão"), o cartão vencedor cresce e sobe confete. O **último** sub-passo passa a ser o **pódio completo**
  * (não há mais bloco "QUEM FEZ CADA PRATO": o pódio já mostra autor e
  * sobremesa, agora com a foto). Tudo respeita `prefers-reduced-motion`.
  */
@@ -106,14 +106,14 @@ export default function GrandScene({ code, identity, phase, revealStep }: TvScen
                   ? { opacity: 1 }
                   : championRevealed
                     ? { opacity: 1, scale: 1 }
-                    : { opacity: 1, scale: [1, 1.04, 1] }
+                    : { opacity: 1, scale: 1 }
               }
               transition={
                 reduce
                   ? { duration: 0.3 }
                   : championRevealed
                     ? { type: "spring", stiffness: 320, damping: 20 }
-                    : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+                    : { duration: 0.5, ease: "easeOut" }
               }
             >
               {champion && champion.number !== null

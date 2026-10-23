@@ -42,10 +42,15 @@ function SaleRow({ row }: { row: SalesFeedRow }) {
   const house = row.tag === "CASA";
   return (
     <div className={`${styles.saleRow} ${house ? styles.saleRowHouse : ""}`}>
-      <div className={styles.saleInfo}>
-        <span className={styles.saleItem}>
-          {row.item} {row.tag ? <span className={styles.saleTag}>{row.tag}</span> : null}
+      {row.tag ? (
+        <span className={`${styles.saleTag} ${styles[`saleTag_${row.tag}`] ?? ""}`}>
+          {row.tag}
         </span>
+      ) : (
+        <span className={styles.saleTagEmpty} aria-hidden />
+      )}
+      <div className={styles.saleInfo}>
+        <span className={styles.saleItem}>{row.item}</span>
         <span className={`${styles.saleBuyer} ${house ? styles.saleBuyerHouse : ""}`}>
           {row.buyer}
         </span>

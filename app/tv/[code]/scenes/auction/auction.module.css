@@ -244,37 +244,83 @@
 
 .saleRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 14px;
+  gap: 18px;
+  padding: 14px 16px;
   border-radius: 16px;
-  background: #14121e;
+  border-bottom: 2px solid #26223a;
+}
+
+.saleRow:last-child {
+  border-bottom: none;
 }
 
 .saleRowHouse {
   background: #3a0f22;
+  border-bottom-color: #4a1830;
+}
+
+.saleTag {
+  flex-shrink: 0;
+  min-width: 128px;
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  background: #221e33;
+  border: 2px solid #4a4466;
+  color: #cfc9e8;
+}
+
+.saleTag_VENDA {
+  background: #16331f;
+  border-color: #2f8f4e;
+  color: #7ee29b;
+}
+
+.saleTag_REVENDA {
+  background: #2a2140;
+  border-color: #7c5cff;
+  color: #c3b2ff;
+}
+
+.saleTag_CASA {
+  background: #3a0f22;
+  border-color: #ff3d7f;
+  color: #ff7aa8;
+}
+
+.saleTagEmpty {
+  flex-shrink: 0;
+  min-width: 128px;
 }
 
 .saleInfo {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+  min-width: 0;
 }
 
 .saleItem {
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.saleTag {
-  font-size: 16px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #ffc53d;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .saleBuyer {
-  font-size: 20px;
+  font-size: 22px;
   color: #a49fbf;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .saleBuyerHouse {
@@ -282,9 +328,14 @@
 }
 
 .salePrice {
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 100px;
+  text-align: right;
   font-family: "Bricolage Grotesque", sans-serif;
   font-weight: 800;
-  font-size: 32px;
+  font-size: 34px;
+  color: #ffc53d;
   font-variant-numeric: tabular-nums;
 }
 
