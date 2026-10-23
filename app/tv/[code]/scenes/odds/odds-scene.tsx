@@ -10,9 +10,11 @@ import { Skeleton } from "../../../../_ui/skeleton";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
 import { OddArrow } from "./odd-arrow";
 import { CourageNotice } from "./courage-notice";
+import { TurboNotice } from "./turbo-notice";
 import {
   bettingClosed,
   countdown,
+  optionLabel,
   potLine,
   progressLine,
   tvTopOptions,
@@ -181,6 +183,15 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
 
   const boostedActive = (data?.markets ?? []).some((m) => m.options.some((o) => o.boosted));
 
+  const boostedIds: string[] = [];
+  const labelById: Record<string, string> = {};
+  for (const m of data?.markets ?? []) {
+    for (const o of m.options) {
+      labelById[o.optionId] = optionLabel(o);
+      if (o.boosted) boostedIds.push(o.optionId);
+    }
+  }
+
   // 3) Janela de apostas aberta: a grade de odds.
   return (
     <div className={styles.screen}>
@@ -228,6 +239,7 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
       )}
 
       <CourageNotice bonusPct={bonusPct} />
+      <TurboNotice boostedIds={boostedIds} labelById={labelById} />
 
       <div className={styles.markets}>
         {(data?.markets ?? []).map((m) => {

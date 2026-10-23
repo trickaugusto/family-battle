@@ -5,6 +5,7 @@ import {
   bettingClosed,
   countdown,
   courageDropNotice,
+  newlyBoosted,
   oddTrend,
   optionLabel,
   potLine,
@@ -269,5 +270,27 @@ describe("courageDropNotice", () => {
 
   it("should stay silent when the bonus did not fall", () => {
     expect(courageDropNotice(20, 30)).toBeNull();
+  });
+});
+
+describe("newlyBoosted", () => {
+  it("should list options that just became boosted", () => {
+    expect(newlyBoosted(["a"], ["a", "b"])).toEqual(["b"]);
+  });
+
+  it("should ignore options that were already boosted", () => {
+    expect(newlyBoosted(["a", "b"], ["a", "b"])).toEqual([]);
+  });
+
+  it("should ignore options whose boost ended", () => {
+    expect(newlyBoosted(["a", "b"], ["a"])).toEqual([]);
+  });
+
+  it("should list every new boost from an empty start", () => {
+    expect(newlyBoosted([], ["x", "y"])).toEqual(["x", "y"]);
+  });
+
+  it("should return nothing when nothing is boosted", () => {
+    expect(newlyBoosted([], [])).toEqual([]);
   });
 });

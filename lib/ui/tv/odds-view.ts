@@ -176,3 +176,14 @@ export function courageDropNotice(prevPct: number, nextPct: number): string | nu
   if (nextPct === 0) return "Acabou o bônus de coragem";
   return `Bônus de coragem caiu pra ${nextPct}%`;
 }
+
+/**
+ * Ids das opções que acabaram de virar turbinadas: estão em `next` mas não
+ * estavam em `prev` (ambos listas de optionIds turbinados agora). Preserva a
+ * ordem de `next`. Vazio quando nada entrou (inclusive quando turbinadas só
+ * terminaram).
+ */
+export function newlyBoosted(prev: string[], next: string[]): string[] {
+  const before = new Set(prev);
+  return next.filter((id) => !before.has(id));
+}
