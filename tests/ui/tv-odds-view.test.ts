@@ -78,6 +78,29 @@ describe("tvTopOptions", () => {
     const top = tvTopOptions(marginMarket, 2);
     expect(top.map((o) => o.label).sort()).toEqual(["Apertada", "Lavada"]);
   });
+
+  it("should apply each option's drift to the displayed odd and the ranking", () => {
+    // Two nearly-tied pools: #1 (pool 20) is just above #2 (pool 22) at drift 0.
+    const noDrift: OddsMarket = {
+      marketId: "md",
+      kind: "leader",
+      stage: "qualif",
+      slots: 1,
+      options: [option(1, 20), option(2, 22)],
+    };
+    expect(tvTopOptions(noDrift, 2).map((o) => o.number)).toEqual([1, 2]);
+
+    // Drift #1 down 10% and #2 up 10%: the ranking flips.
+    const withDrift: OddsMarket = {
+      ...noDrift,
+      options: [
+        { ...option(1, 20), driftPct: -10 },
+        { ...option(2, 22), driftPct: 10 },
+      ],
+    };
+    const top = tvTopOptions(withDrift, 2);
+    expect(top.map((o) => o.number)).toEqual([2, 1]);
+  });
 });
 
 describe("potLine", () => {

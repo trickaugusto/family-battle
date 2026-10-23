@@ -60,6 +60,7 @@ export function tvTopOptions(market: OddsMarket, n = 3): TvTopOption[] {
       elapsedMs: SETTLED_ELAPSED_MS,
       boosted: o.boosted,
       stage,
+      driftPct: o.driftPct,
     });
     return { oddBp, number: o.dishNumber, label: optionLabel(o), boosted: o.boosted };
   });
