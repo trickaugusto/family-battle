@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { setAwardConfigAction } from "../../../../../../lib/server/actions/awards";
 import type { AwardConfig as AwardConfigRow, Sponsor } from "../../../../../../lib/server/read/sponsors";
-import { buttonState } from "../../../../../../lib/ui/button-state";
+import { saveFeedback, type SaveOutcome } from "../../../../../../lib/ui/save-feedback";
 import { awardTitle } from "../../../../../../lib/ui/sponsors-view";
 import { ButtonSpinner } from "../../../../../_ui/button-spinner";
 import styles from "./sponsors.module.css";
@@ -44,16 +44,30 @@ function AwardRow({
 }) {
   const [sponsorId, setSponsorId] = useState<string>(award.sponsorId ?? "");
   const [prize, setPrize] = useState<string>(award.prizeText ?? "");
+  const [outcome, setOutcome] = useState<SaveOutcome>("idle");
   const [pending, startTransition] = useTransition();
-  const save = buttonState({ pending, idleLabel: "Salvar", pendingLabel: "…" });
+  const feedback = saveFeedback({ pending, outcome });
+
+  // "Salvo ✓" some sozinho depois de ~2 s; qualquer edição também o limpa.
+  useEffect(() => {
+    if (outcome !== "saved") return;
+    const timer = setTimeout(() => setOutcome("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [outcome]);
+
+  const edit = (apply: () => void): void => {
+    setOutcome("idle");
+    apply();
+  };
 
   function submit(): void {
     startTransition(async () => {
-      await setAwardConfigAction(code, {
+      const result = await setAwardConfigAction(code, {
         kind: award.kind,
         sponsorId: sponsorId === "" ? null : sponsorId,
         prizeText: prize.trim() === "" ? null : prize.trim(),
       });
+      setOutcome(result.ok ? "saved" : "error");
     });
   }
 
@@ -64,7 +78,7 @@ function AwardRow({
         className={styles.select}
         value={sponsorId}
         aria-label={`Patrocinador de ${awardTitle(award.kind)}`}
-        onChange={(e) => setSponsorId(e.target.value)}
+        onChange={(e) => edit(() => setSponsorId(e.target.value))}
       >
         <option value="">Sem patrocinador</option>
         {sponsors.map((s) => (
@@ -77,16 +91,27 @@ function AwardRow({
         <input
           className={`${styles.input} ${styles.prizeInput}`}
           value={prize}
-          onChange={(e) => setPrize(e.target.value)}
+          onChange={(e) => edit(() => setPrize(e.target.value))}
           placeholder="Prêmio, ex: vale-compras de R$ 50"
           maxLength={80}
           aria-label={`Prêmio de ${awardTitle(award.kind)}`}
         />
-        <button type="button" className={styles.save} disabled={save.disabled} onClick={submit}>
-          {save.busy ? <ButtonSpinner /> : null}
-          {save.label}
+        <button
+          type="button"
+          className={`${styles.save} ${feedback.saved ? styles.saveOk : ""}`}
+          disabled={feedback.busy}
+          aria-busy={feedback.busy}
+          onClick={submit}
+        >
+          {feedback.busy ? <ButtonSpinner /> : null}
+          {feedback.label}
         </button>
       </div>
+      {feedback.error ? (
+        <span className={styles.error} role="alert">
+          {feedback.error}
+        </span>
+      ) : null}
     </div>
   );
 }
