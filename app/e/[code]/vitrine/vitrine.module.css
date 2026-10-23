@@ -207,14 +207,6 @@ img.photo {
   font-weight: 700;
 }
 
-.giftPhoto {
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-}
-
 .input {
   height: 46px;
   border-radius: 12px;
