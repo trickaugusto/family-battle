@@ -140,7 +140,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 - `npm run dev:mock` — garante PIN+pools e sobe o server; reseta só se o evento não existir (não apaga dados existentes).
 - `npm run dev:mock -- --fresh` — zera o banco e recria tudo do zero (volta pro `setup`).
 - `npm run seed` — repovoa (PIN+pools) **sem** resetar, se o mock sumiu por um `test:run`.
-- O evento, o admin (`Patrick`) e os convidados vêm do `supabase/seed.sql` (aplicado pelo `db:reset`). PIN do admin padrão: `135790`. Código do evento: `NTAU`.
+- O evento, o admin (`Patrick`) e os convidados vêm do `supabase/seed.sql` (aplicado pelo `db:reset`). PIN do admin padrão: `111111`. Código do evento: `NTAU`.
 - **Reset é só local; prod é aditivo** (`db push`, sem seed) — ver AGENTS.md § Ambientes.
 Não rodar `npm run build` com o `npm run dev` no ar (disputam a pasta `.next`). Medir performance só em `npm run build && npm run start` com extensões off (o volume de requests do `next dev` é inflado por HMR/Bitwarden).
 
