@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CheckinDish } from "../../lib/server/read/checkin";
-import { tastingTable } from "../../lib/ui/tasting-table";
+import { isNumbered, tastingTable } from "../../lib/ui/tasting-table";
 
 function dish(partial: Partial<CheckinDish> & { dishId: string }): CheckinDish {
   return { cookName: "X", dessertName: "Doce", checkin: "confirmed", tastingNumber: null, photoUrl: null, ingredientName: "Coco", ...partial };
@@ -38,3 +38,14 @@ describe("tastingTable", () => {
     expect(tastingTable([dish({ dishId: "a", tastingNumber: null })])).toEqual([]);
   });
 });
+
+describe("isNumbered", () => {
+  it("should be numbered once any dish has a tasting number", () => {
+    expect(isNumbered([dish({ dishId: "a", tastingNumber: 1 }), dish({ dishId: "b", checkin: "absent" })])).toBe(true);
+  });
+
+  it("should not be numbered while no dish has a number", () => {
+    expect(isNumbered([dish({ dishId: "a" }), dish({ dishId: "b" })])).toBe(false);
+  });
+});
+

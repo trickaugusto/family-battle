@@ -29,6 +29,8 @@ export interface PhaseSnapshot {
   betWindowClosesAtMs: number | null;
   /** Presentes do leilão: total cadastrado e quantos ainda estão na fila. */
   auctionItems: { total: number; queued: number };
+  /** A numeração da degustação já foi sorteada (ação própria, no check-in). */
+  dishesNumbered: boolean;
 }
 
 /** blocking impede avançar; warnings pedem confirmação no painel do admin. */
@@ -60,7 +62,16 @@ function checkDrawOpen(s: PhaseSnapshot, out: TransitionCheck): void {
   }
 }
 
+/**
+ * Começar a degustação: só depois de sortear a numeração. O check-in fecha no
+ * sorteio (ausentes saem ali), então a contagem de pratos é conferida lá.
+ */
 function checkTasting(s: PhaseSnapshot, out: TransitionCheck): void {
+  if (!s.dishesNumbered) out.blocking.push("Sorteie a numeração antes de começar a degustação");
+}
+
+/** Pratos confirmados e ausentes, conferidos no momento de sortear a numeração. */
+function checkDishCount(s: PhaseSnapshot, out: TransitionCheck): void {
   if (s.confirmedDishes < MIN_DISHES) {
     out.blocking.push(`Só ${plural(s.confirmedDishes, "prato confirmado", "pratos confirmados")} (mínimo ${MIN_DISHES})`);
   }
@@ -128,3 +139,22 @@ export function checkTransition(s: PhaseSnapshot, to: Phase): TransitionCheck {
   }
   return out;
 }
+
+/**
+ * Sortear a numeração (dentro do check-in): fecha o check-in, numera os pratos
+ * confirmados e gera as opções do palpite, sem abrir a degustação. Uma vez só.
+ */
+export function checkNumbering(s: PhaseSnapshot): TransitionCheck {
+  const out: TransitionCheck = { blocking: [], warnings: [] };
+  if (s.phase !== "checkin") {
+    out.blocking.push("A numeração só sai durante o check-in");
+    return out;
+  }
+  if (s.dishesNumbered) {
+    out.blocking.push("A numeração já foi sorteada");
+    return out;
+  }
+  checkDishCount(s, out);
+  return out;
+}
+

@@ -10,6 +10,7 @@ describe("dayStep", () => {
 
   it("should move checkin to tasting", () => {
     expect(dayStep("checkin")?.to).toBe("tasting");
+    expect(dayStep("checkin")?.cta).toBe("Começar a degustação");
   });
 
   it("should move tasting to the qualif betting", () => {

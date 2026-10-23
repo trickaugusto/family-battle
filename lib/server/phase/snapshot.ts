@@ -22,6 +22,7 @@ type Counts = {
   bet_window_closes_at_ms: number | null;
   auction_total: number;
   auction_queued: number;
+  dishes_numbered: boolean;
 };
 
 /** Stage da janela de apostas conforme a fase atual (null fora das fases de aposta/revelação). */
@@ -105,7 +106,8 @@ export async function loadSnapshot(tx: Tx, eventId: string, nowMs: number): Prom
       (select count(*)::int from auction_items
         where game_id = (select id from auction)) as auction_total,
       (select count(*)::int from auction_items
-        where game_id = (select id from auction) and status in ('queued', 'on_block')) as auction_queued
+        where game_id = (select id from auction) and status in ('queued', 'on_block')) as auction_queued,
+      exists (select 1 from games where id = (select id from battle) and tasting_seed is not null) as dishes_numbered
   `);
   const c = rows[0]!;
   return {
@@ -122,6 +124,7 @@ export async function loadSnapshot(tx: Tx, eventId: string, nowMs: number): Prom
     finalVoters: { expected: c.final_expected, voted: c.final_voted },
     betWindowClosesAtMs: c.bet_window_closes_at_ms === null ? null : Number(c.bet_window_closes_at_ms),
     auctionItems: { total: c.auction_total, queued: c.auction_queued },
+    dishesNumbered: c.dishes_numbered,
   };
 }
 

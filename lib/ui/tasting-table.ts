@@ -20,3 +20,9 @@ export function tastingTable(dishes: readonly CheckinDish[]): TastingTableRow[] 
     .map((d) => ({ dishId: d.dishId, number: d.tastingNumber!, cookName: d.cookName, dessertName: d.dessertName, photoUrl: d.photoUrl, ingredientName: d.ingredientName }))
     .sort((a, b) => a.number - b.number);
 }
+
+/** A numeração já saiu? (o check-in fecha ali e a mesa aparece). */
+export function isNumbered(dishes: readonly CheckinDish[]): boolean {
+  return dishes.some((d) => d.tastingNumber !== null);
+}
+

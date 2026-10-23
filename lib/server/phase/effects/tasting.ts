@@ -56,13 +56,14 @@ async function loadConfirmed(tx: Tx, battleId: string): Promise<ConfirmedDish[]>
 }
 
 /**
- * Entrada em `tasting`: tira os pratos ausentes da batalha, sorteia os números
- * da degustação e gera as opções do palpite (semente única em
- * `games.tasting_seed`, numeração antes das opções — ordem fixa), copia o nome
- * da sobremesa pra cada prato confirmado e credita +50 por prato confirmado.
+ * Numeração da degustação (ação própria, ainda no check-in): tira os pratos
+ * ausentes da batalha, sorteia os números e as opções do palpite (semente
+ * única em `games.tasting_seed`, numeração antes das opções — ordem fixa) e
+ * copia o nome da sobremesa. Nada disso é legível pelos participantes antes
+ * de `tasting` (RLS), então o organizador numera na cozinha às cegas pra todos.
  */
-export async function applyTasting(tx: Tx, eventId: string): Promise<void> {
-  const { battleId, config } = await loadEventContext(tx, eventId);
+export async function applyNumbering(tx: Tx, eventId: string): Promise<void> {
+  const { battleId } = await loadEventContext(tx, eventId);
   await markAbsent(tx, eventId, battleId);
 
   const confirmed = await loadConfirmed(tx, battleId);
@@ -97,6 +98,15 @@ export async function applyTasting(tx: Tx, eventId: string): Promise<void> {
     }
   }
 
+}
+
+/**
+ * Entrada em `tasting`: abre as notas e credita +50 por prato confirmado. A
+ * numeração já foi sorteada (o avanço exige isso).
+ */
+export async function applyTasting(tx: Tx, eventId: string): Promise<void> {
+  const { battleId, config } = await loadEventContext(tx, eventId);
+  const confirmed = await loadConfirmed(tx, battleId);
   const ctx: TransitionContext = {
     participants: [],
     confirmedCookIds: confirmed.map((d) => d.cookId),

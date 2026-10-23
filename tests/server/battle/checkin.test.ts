@@ -84,6 +84,14 @@ describe("setCheckin", () => {
     expect(result).toEqual({ ok: false, reason: "wrong_phase" });
   });
 
+  it("should lock the check-in once the numbering was drawn", async () => {
+    const env = await seedEvent("checkin");
+    const dish = await addDish(env);
+    await queryTestDb(`update games set tasting_seed = 1 where id = (select game_id from dishes where id = '${dish}')`);
+    const result = await setCheckin({ adminAuthUid: env.adminAuthUid, dishId: dish, status: "confirmed" });
+    expect(result).toEqual({ ok: false, reason: "numbered" });
+  });
+
   it("should refuse a dish from another event", async () => {
     const env = await seedEvent("checkin");
     const other = await seedEvent("checkin");

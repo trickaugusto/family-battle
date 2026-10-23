@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
+import { z } from "zod";
+
 import { getAuthUid } from "../session";
 import { createSessionClient } from "../supabase/session-client";
 import { advancePhase, type AdvanceResult } from "../phase/advance";
 import { closeWindowNow, type CloseWindowResult } from "../phase/close-window";
+import { drawNumbering, type NumberingResult } from "../phase/numbering";
 import { advanceReveal, type AdvanceRevealResult } from "../phase/reveal";
 import { advanceSchema } from "../preevent/schemas";
 import { emitTopic } from "../../realtime/emit";
@@ -55,3 +58,24 @@ export async function advanceRevealAction(code: string): Promise<AdvanceRevealRe
   }
   return result;
 }
+
+const numberingSchema = z.object({ confirm: z.boolean() });
+
+/**
+ * Organizador sorteia a numeração da degustação (ainda no check-in). Avisa por
+ * `people`, que recarrega a lista do check-in no painel — os participantes não
+ * veem os números até a degustação abrir.
+ */
+export async function drawNumberingAction(code: string, input: unknown): Promise<NumberingResult> {
+  const parsed = numberingSchema.parse(input);
+  const client = await createSessionClient();
+  const authUid = await getAuthUid(client);
+  if (!authUid) return { ok: false, reason: "forbidden" };
+  const result = await drawNumbering({ adminAuthUid: authUid, confirm: parsed.confirm, nowMs: Date.now() });
+  if (result.ok) {
+    revalidatePath(`/e/${code}/admin`);
+    await emitTopic(code, "people");
+  }
+  return result;
+}
+

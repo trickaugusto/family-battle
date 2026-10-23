@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 
 import type { Phase } from "../../../../lib/game/types";
 import { AuctioneerPanel } from "./auctioneer/auctioneer-panel";
-import { CheckinList } from "./checkin-list";
+import { CheckinStep } from "./checkin-step";
 import { TastingTable } from "./tasting-table";
 import { CloseEventControl } from "./close-event";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
@@ -20,7 +20,8 @@ import {
   closeWindowNowAction,
 } from "../../../../lib/server/actions/phase";
 import { useEventChannel } from "../../../../lib/realtime/channel";
-import { useOdds, useReveal, useVotes } from "../../../../lib/realtime/hooks";
+import { useCheckinDishes, useOdds, useReveal, useVotes } from "../../../../lib/realtime/hooks";
+import { isNumbered } from "../../../../lib/ui/tasting-table";
 import styles from "./admin.module.css";
 
 /** Status/métrica da fase atual, lido ao vivo. */
@@ -52,6 +53,9 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
   const [confirmable, setConfirmable] = useState(false);
 
   const step = dayStep(phase);
+  // No check-in, "Começar a degustação" só aparece depois de sortear a numeração.
+  const checkin = useCheckinDishes(code, identity);
+  const waitingNumbering = phase === "checkin" && !(checkin.data && isNumbered(checkin.data.dishes));
   const showReveals = isRevealPhase(phase);
   // Segura só o bloco de revelação até o dado chegar: enquanto `reveal.data`
   // não existe, não pintamos o passo provisório (`revStep ?? 0`), que faria
@@ -97,7 +101,7 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
     <section className={styles.stepCard}>
       <span className={styles.chip}>{step?.chip ?? "ENCERRADO"}</span>
 
-      {phase === "checkin" ? <CheckinList code={code} identity={identity} /> : null}
+      {phase === "checkin" ? <CheckinStep code={code} identity={identity} /> : null}
 
       {phase === "tasting" || phase === "qualif_betting" ? <TastingTable code={code} identity={identity} /> : null}
 
@@ -145,7 +149,7 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
         </button>
       ) : null}
 
-      {step && !step.final ? (
+      {step && !step.final && !waitingNumbering ? (
         <button
           type="button"
           className={`${styles.cta} ${actionButtonClass}`}

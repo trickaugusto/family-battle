@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkTransition, isAtOrAfter, nextPhase, type PhaseSnapshot } from "../../lib/game/phases";
+import { checkNumbering, checkTransition, isAtOrAfter, nextPhase, type PhaseSnapshot } from "../../lib/game/phases";
 import { PHASES, type Phase } from "../../lib/game/types";
 
 const clean: PhaseSnapshot = {
@@ -17,6 +17,7 @@ const clean: PhaseSnapshot = {
   finalVoters: { expected: 12, voted: 12 },
   betWindowClosesAtMs: 500,
   auctionItems: { total: 25, queued: 0 },
+  dishesNumbered: true,
 };
 
 const at = (phase: Phase, patch: Partial<PhaseSnapshot> = {}): PhaseSnapshot => ({
@@ -86,16 +87,12 @@ describe("checkTransition", () => {
     ]);
   });
 
-  it("should block tasting with fewer than 3 confirmed dishes and warn about absent ones", () => {
-    expect(
-      checkTransition(at("checkin", { confirmedDishes: 2, unconfirmedDishes: 1 }), "tasting"),
-    ).toEqual({
-      blocking: ["Só 2 pratos confirmados (mínimo 3)"],
-      warnings: ["1 prato sem check-in vai sair da batalha"],
+  it("should block the tasting until the numbering was drawn", () => {
+    expect(checkTransition(at("checkin", { dishesNumbered: false }), "tasting")).toEqual({
+      blocking: ["Sorteie a numeração antes de começar a degustação"],
+      warnings: [],
     });
-    expect(checkTransition(at("checkin", { unconfirmedDishes: 2 }), "tasting").warnings).toEqual([
-      "2 pratos sem check-in vão sair da batalha",
-    ]);
+    expect(checkTransition(at("checkin", { dishesNumbered: true }), "tasting")).toEqual({ blocking: [], warnings: [] });
   });
 
   it("should warn with singular and plural pending voters", () => {
@@ -154,3 +151,29 @@ describe("checkTransition", () => {
     expect(checkTransition(at("auction"), "closed")).toEqual({ blocking: [], warnings: [] });
   });
 });
+
+describe("checkNumbering", () => {
+  const before = (patch: Partial<PhaseSnapshot> = {}) => at("checkin", { dishesNumbered: false, ...patch });
+
+  it("should block the numbering with fewer than 3 confirmed dishes and warn about absent ones", () => {
+    expect(checkNumbering(before({ confirmedDishes: 2, unconfirmedDishes: 1 }))).toEqual({
+      blocking: ["Só 2 pratos confirmados (mínimo 3)"],
+      warnings: ["1 prato sem check-in vai sair da batalha"],
+    });
+  });
+
+  it("should allow the numbering with enough confirmed dishes", () => {
+    expect(checkNumbering(before())).toEqual({ blocking: [], warnings: [] });
+  });
+
+  it("should refuse to draw the numbering twice", () => {
+    expect(checkNumbering(before({ dishesNumbered: true })).blocking).toEqual(["A numeração já foi sorteada"]);
+  });
+
+  it("should only draw the numbering during the check-in", () => {
+    expect(checkNumbering(at("tasting", { dishesNumbered: false })).blocking).toEqual([
+      "A numeração só sai durante o check-in",
+    ]);
+  });
+});
+

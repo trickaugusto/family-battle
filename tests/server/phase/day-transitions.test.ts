@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { advancePhase } from "../../../lib/server/phase/advance";
+import { drawNumbering } from "../../../lib/server/phase/numbering";
 import { closeWindowNow } from "../../../lib/server/phase/close-window";
 
 const NOW = 1_700_000_000_000;
@@ -106,31 +107,35 @@ describe("advancePhase to checkin", () => {
   });
 });
 
-describe("advancePhase to tasting", () => {
+/** Três pratos confirmados (e ingredientes no pool) — o mínimo pra numerar. */
+async function threeConfirmed(env: Env) {
+  const a = await addParticipant(env, "A", "cook", { checkin: "confirmed" });
+  await addParticipant(env, "B", "cook", { checkin: "confirmed" });
+  await addParticipant(env, "C", "cook", { checkin: "confirmed" });
+  await addPoolIngredients(env, ["Canela", "Mel", "Noz"]);
+  return a;
+}
+
+const draw = (env: Env, confirm = true) => drawNumbering({ adminAuthUid: env.adminAuthUid, confirm, nowMs: NOW });
+
+describe("drawNumbering", () => {
   it("should mark unconfirmed dishes absent and their cooks withdrawn", async () => {
     const env = await seedEvent("checkin");
-    await addParticipant(env, "A", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "B", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "C", "cook", { checkin: "confirmed" });
+    await threeConfirmed(env);
     const absent = await addParticipant(env, "D", "cook", { checkin: "pending" });
-    await addPoolIngredients(env, ["Canela", "Mel", "Noz"]);
-    const result = await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: true, nowMs: NOW });
-    expect(result).toEqual({ ok: true, phase: "tasting" });
+    expect(await draw(env)).toEqual({ ok: true });
     const dishRow = await queryTestDb<{ checkin: string }>(`select checkin from dishes where id = '${absent.dishId}'`);
     expect(dishRow[0]!.checkin).toBe("absent");
-    const cookRow = await queryTestDb<{ role: string; cook_status: string | null }>(
-      `select role, cook_status from participants where id = '${absent.participantId}'`,
+    const cookRow = await queryTestDb<{ cook_status: string | null }>(
+      `select cook_status from participants where id = '${absent.participantId}'`,
     );
     expect(cookRow[0]!.cook_status).toBe("withdrawn");
   });
 
   it("should assign a distinct tasting number to each confirmed dish", async () => {
     const env = await seedEvent("checkin");
-    await addParticipant(env, "A", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "B", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "C", "cook", { checkin: "confirmed" });
-    await addPoolIngredients(env, ["Canela", "Mel", "Noz"]);
-    await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: true, nowMs: NOW });
+    await threeConfirmed(env);
+    await draw(env);
     const nums = await queryTestDb<{ tasting_number: number }>(
       `select tasting_number from dishes where game_id = '${env.battleId}' and checkin = 'confirmed' order by tasting_number`,
     );
@@ -139,28 +144,74 @@ describe("advancePhase to tasting", () => {
 
   it("should copy the drawn dessert name and generate four guess options per confirmed dish", async () => {
     const env = await seedEvent("checkin");
-    const a = await addParticipant(env, "A", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "B", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "C", "cook", { checkin: "confirmed" });
-    await addPoolIngredients(env, ["Canela", "Mel", "Noz"]);
-    await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: true, nowMs: NOW });
-    const nameRow = await queryTestDb<{ dessert_name: string }>(
-      `select dessert_name from dishes where id = '${a.dishId}'`,
-    );
+    const a = await threeConfirmed(env);
+    await draw(env);
+    const nameRow = await queryTestDb<{ dessert_name: string }>(`select dessert_name from dishes where id = '${a.dishId}'`);
     expect(nameRow[0]!.dessert_name).toBe("Doce A");
-    const opts = await queryTestDb<{ n: string }>(
-      `select count(*)::text as n from dish_guess_options where dish_id = '${a.dishId}'`,
-    );
+    const opts = await queryTestDb<{ n: string }>(`select count(*)::text as n from dish_guess_options where dish_id = '${a.dishId}'`);
     expect(Number(opts[0]!.n)).toBe(4);
   });
 
-  it("should credit +50 to each confirmed cook", async () => {
+  it("should keep the event in check-in and pay nothing yet", async () => {
     const env = await seedEvent("checkin");
-    const a = await addParticipant(env, "A", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "B", "cook", { checkin: "confirmed" });
-    await addParticipant(env, "C", "cook", { checkin: "confirmed" });
-    await addPoolIngredients(env, ["Canela", "Mel", "Noz"]);
-    await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: true, nowMs: NOW });
+    const a = await threeConfirmed(env);
+    await draw(env);
+    const ev = await queryTestDb<{ phase: string }>(`select phase from events where id = '${env.eventId}'`);
+    expect(ev[0]!.phase).toBe("checkin");
+    expect(await balanceOf(a.participantId)).toBe(0);
+  });
+
+  it("should refuse to draw the numbering twice", async () => {
+    const env = await seedEvent("checkin");
+    await threeConfirmed(env);
+    await draw(env);
+    expect(await draw(env)).toEqual({ ok: false, reason: "blocked", kind: "blocking", messages: ["A numeração já foi sorteada"] });
+  });
+
+  it("should block with fewer than three confirmed dishes", async () => {
+    const env = await seedEvent("checkin");
+    await addParticipant(env, "A", "cook", { checkin: "confirmed" });
+    expect(await draw(env)).toMatchObject({ ok: false, reason: "blocked", kind: "blocking" });
+  });
+
+  it("should ask to confirm when some dishes did not arrive", async () => {
+    const env = await seedEvent("checkin");
+    await threeConfirmed(env);
+    await addParticipant(env, "D", "cook", { checkin: "pending" });
+    expect(await draw(env, false)).toEqual({
+      ok: false,
+      reason: "blocked",
+      kind: "needs_confirm",
+      messages: ["1 prato sem check-in vai sair da batalha"],
+    });
+  });
+
+  it("should refuse a non-admin device", async () => {
+    const env = await seedEvent("checkin");
+    await threeConfirmed(env);
+    expect(await drawNumbering({ adminAuthUid: randomUUID(), confirm: true, nowMs: NOW })).toEqual({ ok: false, reason: "forbidden" });
+  });
+});
+
+describe("advancePhase to tasting", () => {
+  it("should refuse to start the tasting before the numbering", async () => {
+    const env = await seedEvent("checkin");
+    await threeConfirmed(env);
+    const result = await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: true, nowMs: NOW });
+    expect(result).toEqual({
+      ok: false,
+      reason: "blocked",
+      kind: "blocking",
+      messages: ["Sorteie a numeração antes de começar a degustação"],
+    });
+  });
+
+  it("should open the tasting and credit +50 to each confirmed cook once numbered", async () => {
+    const env = await seedEvent("checkin");
+    const a = await threeConfirmed(env);
+    await draw(env);
+    const result = await advancePhase({ adminAuthUid: env.adminAuthUid, to: "tasting", confirm: false, nowMs: NOW });
+    expect(result).toEqual({ ok: true, phase: "tasting" });
     expect(await balanceOf(a.participantId)).toBe(50);
   });
 });

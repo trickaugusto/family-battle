@@ -24,7 +24,7 @@ const STEPS: Partial<
   Record<Phase, Omit<DayStep, "closeable" | "final"> & { closeable?: boolean; final?: boolean }>
 > = {
   draw_closed: { chip: "SORTEIO FECHADO", cta: "Abrir check-in", to: "checkin" },
-  checkin: { chip: "CHECK-IN", cta: "Sortear numeração e começar a degustação", to: "tasting" },
+  checkin: { chip: "CHECK-IN", cta: "Começar a degustação", to: "tasting" },
   tasting: { chip: "DEGUSTAÇÃO E NOTAS", cta: "Fechar notas e abrir apostas", to: "qualif_betting" },
   qualif_betting: {
     chip: "APOSTAS DA CLASSIFICATÓRIA",

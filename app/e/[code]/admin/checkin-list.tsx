@@ -44,7 +44,7 @@ export function CheckinList({ code, identity }: { code: string; identity: string
         {confirmed} de {dishes.length} confirmados
       </p>
       <p className={styles.tastingHint}>
-        Os números da degustação saem quando você começar a degustação; aí aparece a mesa com qual número vai em qual prato.
+        Confirmou todo mundo? Sorteie a numeração: o check-in fecha e aparece a mesa com qual número vai em qual prato.
       </p>
       {dishes.map((d) => {
         const confirmBusy = pending && busy?.dishId === d.dishId && busy.action === "confirm";
