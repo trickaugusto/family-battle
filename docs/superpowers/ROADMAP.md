@@ -51,6 +51,16 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 >
 > **ESTADO EM 19/10 19h10 — onde parou:** Tasks **1–23 feitas** (entry: spinner no cadastro + indicador "Entrando…" no PIN, opção 2 escolhida pelo usuário; W12 mergeado `9615f17`/`79f256f`). Task 24: `db:reset` do zero ok (0013 aplica, bucket `event-media` privado), `npm run seed` ok; suíte completa **875/875 em 144 arquivos, 3 de 3 rodadas**; lint/typecheck/build limpos; D14–D17 no DECISOES e nota da TV no spec §2.2. **Revisão independente: APPROVED** (worker `ctx_907dd561ef25`, só leitura, 19/10 19h15) — 0 Critical, 0 Important, as 5 promessas do Review Focus confirmadas item a item; 2 Minors opcionais adiados (comentário em `readMe.eligibility`; `auction-scene.tsx` com 164 linhas, extrair `MysteryIcon`/`SaleRow` se crescer). **PR #10 aberto** (`plano-7` → `main`, 19/10 19h20). **Falta:** teste à mão do usuário em cima do PR (TV 1920×1080 + fotos, Task 24 Steps 3–4); ajuste que aparecer vira commit no PR; depois merge. **Combinado (19/10 19h35):** teste manual → merge do PR #10 → planejar o **Plano 8 (deploy)** já em seguida, antes de qualquer outra frente; o Plano 8 começa pelas duas pendências de segurança (canal Broadcast privado, R12; `balance_ranking` restrito ao evento) e só depois sobe Vercel + Supabase Cloud, ping diário e ensaio `TEST`.
 >
+> **2ª rodada de ajustes do teste manual (23/10 12h30)** — workers `kiro`, worktrees filhos. Coordenador: `MeRead.ownDishPhotoUrl` (foto já enviada da sobremesa). Diagnóstico: os 3 patrocinadores cadastrados não apareciam porque estavam com "Pago" desligado (RLS esconde por desenho) — vira aviso no cartão.
+>
+> | Pista | Escopo | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W19 | Cadastros: textos que não cabem, foto já enviada no `<PhotoInput>` (`currentUrl`), "Salvo ✓" nos troféus, aviso de não pago | `ctx_091ecedee5b2` | `ajuste2-cadastros-fotos` | em andamento |
+> | W20 | TV centralizada/escalada em qualquer monitor, margem colada, estado "todo mundo respondeu" | `ctx_a264fd636929` | `ajuste2-tv-odds` | em andamento |
+> | W21 | TV sem texto piscando nas revelações, "VENDAS E REVENDAS" legível | `ctx_dbcc7c04d443` | `ajuste2-tv-cenas` | em andamento |
+>
+> **Em aberto com o usuário:** odds mais dinâmicas (variação a cada X segundos) — muda regra do jogo, aguardando decisão.
+>
 > **ESTADO EM 19/10 21h30 — onde parou:** rodada de ajustes **fechada**: W13–W18 mergeados na `plano-7` e no PR #10. Suíte completa **922 testes verdes em 145 arquivos**, lint/typecheck/build limpos, mock `NTAU` recriado, nenhum worker vivo. **Falta:** o usuário re-testar os ajustes; depois merge do PR #10 e Plano 8 (deploy).
 > **Dívida menor (tamanho de arquivo, regra ~200 linhas):** `app/tv/[code]/scenes/odds/odds-scene.tsx` (261), `app/e/[code]/apostas/apostas-view.tsx` (248), `app/e/[code]/degustacao/degustacao-view.tsx` (229), `app/tv/[code]/scenes/grand/grand-scene.tsx` (218), `sponsors-manager.tsx` (202). Dividir em subcomponentes quando mexer de novo.
 >
