@@ -155,6 +155,25 @@
   color: var(--accent);
 }
 
+.slipExplain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -6px;
+}
+
+.slipCompare {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.slipHint {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .stepper {
   display: flex;
   align-items: center;

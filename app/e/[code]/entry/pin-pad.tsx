@@ -7,9 +7,11 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "erase"] as 
 export function PinPad({
   onDigit,
   onErase,
+  disabled = false,
 }: {
   onDigit: (d: string) => void;
   onErase: () => void;
+  disabled?: boolean;
 }) {
   return (
     <div className={styles.keypad}>
@@ -19,7 +21,14 @@ export function PinPad({
         }
         if (k === "erase") {
           return (
-            <button key={i} type="button" className={styles.key} aria-label="Apagar" onClick={onErase}>
+            <button
+              key={i}
+              type="button"
+              className={styles.key}
+              aria-label="Apagar"
+              onClick={onErase}
+              disabled={disabled}
+            >
               ⌫
             </button>
           );
@@ -31,6 +40,7 @@ export function PinPad({
             className={styles.key}
             aria-label={`Número ${k}`}
             onClick={() => onDigit(k)}
+            disabled={disabled}
           >
             {k}
           </button>

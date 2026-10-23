@@ -8,6 +8,7 @@ import { readWallet } from "../../../lib/server/read/wallet";
 import { readVotes } from "../../../lib/server/read/votes";
 import { readMe } from "../../../lib/server/read/me";
 import { readReveal } from "../../../lib/server/read/reveal";
+import { uploadMedia } from "../media/upload";
 
 interface Env {
   code: string;
@@ -120,6 +121,49 @@ describe("readMe", () => {
     expect(me!.bets).toHaveLength(1);
     expect(me!.bets[0]!.stake).toBe(50);
   });
+
+  it("should expose my own dish even before the check-in confirms it", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "draw_closed");
+    const [dessert] = await queryTestDb<{ id: string }>(
+      `insert into desserts (game_id, name) values ('${env.battleId}', 'Pudim') returning id`,
+    );
+    const [ing] = await queryTestDb<{ id: string }>(
+      `insert into ingredients (game_id, name) values ('${env.battleId}', 'Coco') returning id`,
+    );
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin) values ('${env.battleId}', 'pending') returning id`,
+    );
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id)
+       values ('${dish!.id}', '${env.participantId}', '${dessert!.id}', '${ing!.id}')`,
+    );
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishId).toBe(dish!.id);
+  });
+
+  it("should sign the photo of my own dish", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "draw_closed");
+    const [dessert] = await queryTestDb<{ id: string }>(`insert into desserts (game_id, name) values ('${env.battleId}', 'Pudim') returning id`);
+    const [ing] = await queryTestDb<{ id: string }>(`insert into ingredients (game_id, name) values ('${env.battleId}', 'Coco') returning id`);
+    const [dish] = await queryTestDb<{ id: string }>(`insert into dishes (game_id, checkin) values ('${env.battleId}', 'pending') returning id`);
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id) values ('${dish!.id}', '${env.participantId}', '${dessert!.id}', '${ing!.id}')`,
+    );
+    const path = `${env.eventId}/dish/${dish!.id}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${dish!.id}'`);
+    await uploadMedia(path);
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishPhotoUrl).toContain("token=");
+  });
+
+  it("should leave my dish null when I do not cook", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "tasting");
+    const me = await readMe(client, env.code, await authUid(client));
+    expect(me!.ownDishId).toBeNull();
+  });
 });
 
 describe("readReveal", () => {
@@ -147,5 +191,108 @@ describe("readReveal", () => {
     await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
     const atFinalists = await readReveal(client, env.code);
     expect(atFinalists!.results.length).toBeGreaterThan(0);
+  });
+
+  it("should expose the stored score so the tv can show the nota", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "qualif_revealed");
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 3) returning id`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank, score)
+       values ('${env.battleId}', '${dish!.id}', 'qualif', 1, 4.62)`,
+    );
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    expect(reveal!.results[0]!.score).toBeCloseTo(4.62, 2);
+  });
+
+  it("should count the final duel votes per dish without exposing a single vote", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    // Dois finalistas e três eleitores: 2 votos num prato, 1 no outro.
+    const [dishA] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 1) returning id`,
+    );
+    const [dishB] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 2) returning id`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank) values
+        ('${env.battleId}', '${dishA!.id}', 'final', 1),
+        ('${env.battleId}', '${dishB!.id}', 'final', 2)`,
+    );
+    const [fam] = await queryTestDb<{ id: string }>(
+      `select family_id as id from events where id = '${env.eventId}'`,
+    );
+    for (let i = 0; i < 3; i++) {
+      const [m] = await queryTestDb<{ id: string }>(
+        `insert into members (family_id, name) values ('${fam!.id}', 'V${i}') returning id`,
+      );
+      const [v] = await queryTestDb<{ id: string }>(
+        `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${m!.id}', 'guest') returning id`,
+      );
+      const dish = i < 2 ? dishA : dishB;
+      await queryTestDb(
+        `insert into final_votes (game_id, voter_id, dish_id) values ('${env.battleId}', '${v!.id}', '${dish!.id}')`,
+      );
+    }
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    const byDish = new Map(reveal!.results.map((r) => [r.dishId, r.votes]));
+    expect(byDish.get(dishA!.id)).toBe(2);
+    expect(byDish.get(dishB!.id)).toBe(1);
+  });
+
+  it("should expose the author name and dessert from grand_reveal", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    const [fam] = await queryTestDb<{ id: string }>(
+      `select family_id as id from events where id = '${env.eventId}'`,
+    );
+    const [cookMember] = await queryTestDb<{ id: string }>(
+      `insert into members (family_id, name) values ('${fam!.id}', 'Tia Lu') returning id`,
+    );
+    const [cook] = await queryTestDb<{ id: string }>(
+      `insert into participants (event_id, member_id, role) values ('${env.eventId}', '${cookMember!.id}', 'cook') returning id`,
+    );
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number, dessert_name)
+       values ('${env.battleId}', 'confirmed', 1, 'Pavlova') returning id`,
+    );
+    const [dessert] = await queryTestDb<{ id: string }>(
+      `insert into desserts (game_id, name) values ('${env.battleId}', 'Pavlova') returning id`,
+    );
+    const [ingredient] = await queryTestDb<{ id: string }>(
+      `insert into ingredients (game_id, name) values ('${env.battleId}', 'Morango') returning id`,
+    );
+    await queryTestDb(
+      `insert into dish_secrets (dish_id, cook_id, dessert_id, ingredient_id)
+       values ('${dish!.id}', '${cook!.id}', '${dessert!.id}', '${ingredient!.id}')`,
+    );
+    await queryTestDb(
+      `insert into results (game_id, dish_id, stage, rank) values ('${env.battleId}', '${dish!.id}', 'final', 1)`,
+    );
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    const row = reveal!.results.find((r) => r.dishId === dish!.id);
+    expect(row!.authorName).toBe("Tia Lu");
+    expect(row!.dessert).toBe("Pavlova");
+  });
+
+  it("should sign the dessert photo of a revealed dish", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "grand_reveal");
+    const [dish] = await queryTestDb<{ id: string }>(
+      `insert into dishes (game_id, checkin, tasting_number) values ('${env.battleId}', 'confirmed', 4) returning id`,
+    );
+    const path = `${env.eventId}/dish/${dish!.id}.jpg`;
+    await queryTestDb(`update dishes set photo_path = '${path}' where id = '${dish!.id}'`);
+    await uploadMedia(path);
+    await queryTestDb(`insert into results (game_id, dish_id, stage, rank) values ('${env.battleId}', '${dish!.id}', 'final', 1)`);
+    await queryTestDb(`update events set reveal_step = 1 where id = '${env.eventId}'`);
+    const reveal = await readReveal(client, env.code);
+    expect(reveal!.results.find((r) => r.dishId === dish!.id)!.photoUrl).toContain("token=");
   });
 });

@@ -12,13 +12,13 @@
 # db:reset). Aqui só gravamos o PIN e populamos os pools.
 #
 # Defaults (sobrescreva por env):
-#   MOCK_CODE=NTAU  ADMIN_PIN=135790  (admin "Patrick" vem do seed.sql)
+#   MOCK_CODE=NTAU  ADMIN_PIN=111111  (admin "Patrick" vem do seed.sql)
 #
 # Precisa do Docker/Supabase local no ar.
 set -euo pipefail
 
 CODE="${MOCK_CODE:-NTAU}"
-PIN="${ADMIN_PIN:-135790}"
+PIN="${ADMIN_PIN:-111111}"
 ADMIN="Patrick"
 
 FRESH=0

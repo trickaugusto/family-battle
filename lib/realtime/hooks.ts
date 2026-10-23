@@ -13,6 +13,8 @@ import type { CheckinDish } from "../server/read/checkin";
 import type { AuctionRead } from "../server/read/auction";
 import type { ShowcaseRead } from "../server/read/showcase";
 import type { GiftsRead } from "../server/read/gifts";
+import type { SponsorsRead } from "../server/read/sponsors";
+import type { ClosingRead } from "../server/read/closing";
 
 /** Turbinada aparece com ≤3s de atraso enquanto a janela de apostas está aberta. */
 const BOOST_POLL_MS = 3_000;
@@ -100,5 +102,21 @@ export function useGifts(code: string, identity: string): UseQueryResult<GiftsRe
   return useQuery({
     queryKey: personKey("gifts", code, identity),
     queryFn: () => fetchJson<GiftsRead>(`/api/e/${code}/gifts`),
+  });
+}
+
+/** Patrocinadores do evento (chrome da TV e oferecimento master do celular). */
+export function useSponsors(code: string, identity: string): UseQueryResult<SponsorsRead> {
+  return useQuery({
+    queryKey: personKey("sponsors", code, identity),
+    queryFn: () => fetchJson<SponsorsRead>(`/api/e/${code}/sponsors`),
+  });
+}
+
+/** Encerramento: ranking de diversão, troféus, saldos finais e o pote. */
+export function useClosing(code: string, identity: string): UseQueryResult<ClosingRead> {
+  return useQuery({
+    queryKey: personKey("closing", code, identity),
+    queryFn: () => fetchJson<ClosingRead>(`/api/e/${code}/closing`),
   });
 }

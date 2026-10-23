@@ -6,6 +6,7 @@ import { readAuction } from "../../../lib/server/read/auction";
 import { readGifts } from "../../../lib/server/read/gifts";
 import { readShowcase } from "../../../lib/server/read/showcase";
 import { addItems, addPerson, addSoldItem, seedAuctionEvent } from "../auction/fixtures";
+import { uploadMedia } from "../media/upload";
 
 beforeEach(async () => {
   await resetDb();
@@ -21,6 +22,47 @@ async function codeOf(eventId: string): Promise<string> {
 }
 
 describe("readAuction", () => {
+  it("should list the next six gifts in the queue after the one on the block", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await addItems(env, 9);
+    await testSql`update auction_items set queue_pos = 10 - number where game_id = ${env.auctionId}`;
+    await testSql`update auction_items set status = 'sold', buyer_id = ${me.id}, owner_id = ${me.id}, price = 20, sold_at = now()
+      where game_id = ${env.auctionId} and number = 8`;
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.current).toMatchObject({ number: 9 });
+    expect(read!.upcoming.map((u) => u.number)).toEqual([7, 6, 5, 4, 3, 2]);
+  });
+
+  it("should list resales with seller, buyer and price, newest first", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    const bia = await addPerson(env, "Bia", "guest", 0);
+    const a = await addSoldItem(env, 1, bia.id, { price: 30, name: "caneca" });
+    const b = await addSoldItem(env, 2, me.id, { price: 40 });
+    await testSql`insert into resales (item_id, seller_id, buyer_id, price, created_at) values
+      (${a}, ${bia.id}, ${me.id}, 80, now() - interval '2 minutes'),
+      (${b}, ${me.id}, ${bia.id}, 55, now())`;
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.resales).toMatchObject([
+      { itemId: b, number: 2, name: null, sellerName: "Tia Ana", buyerName: "Bia", price: 55 },
+      { itemId: a, number: 1, name: "caneca", sellerName: "Bia", buyerName: "Tia Ana", price: 80 },
+    ]);
+    expect(typeof read!.resales[0]!.atMs).toBe("number");
+  });
+
+  it("should keep both empty before the auction", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("grand_reveal");
+    await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    await addItems(env, 4);
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.upcoming).toEqual([]);
+    expect(read!.resales).toEqual([]);
+  });
+
   it("should expose the current gift and the last sale with toMe", async () => {
     const client = await authedClient();
     const env = await seedAuctionEvent("auction", 300);
@@ -72,6 +114,28 @@ describe("readAuction", () => {
 });
 
 describe("readShowcase", () => {
+  it("should sign the photo of an opened gift for its owner and in the listing", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    const item = await addSoldItem(env, 1, me.id, { name: "Caneca", listedPrice: 40 });
+    const path = `${env.eventId}/gift/${item}.jpg`;
+    await testSql`update auction_items set opened_photo_path = ${path} where id = ${item}`;
+    await uploadMedia(path);
+    const read = await readShowcase(client, await codeOf(env.eventId));
+    expect(read!.mine[0]!.photoUrl).toContain("/storage/v1/object/sign/event-media/");
+    expect(read!.listings[0]!.photoUrl).toContain("token=");
+  });
+
+  it("should leave the gift photo null while nobody uploaded it", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 150, await authUid(client));
+    await addSoldItem(env, 1, me.id, { name: "Caneca" });
+    const read = await readShowcase(client, await codeOf(env.eventId));
+    expect(read!.mine[0]!.photoUrl).toBeNull();
+  });
+
   it("should list only listed gifts and flag mine", async () => {
     const client = await authedClient();
     const env = await seedAuctionEvent("auction");

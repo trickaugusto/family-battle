@@ -7,6 +7,7 @@ import type { Role } from "../../../../lib/game/types";
 import { enterAction } from "../../../../lib/server/actions/identity";
 import { registerAction } from "../../../../lib/server/actions/participants";
 import { entryReducer, initialEntryState } from "../../../../lib/ui/entry-state";
+import { pinFeedback } from "../../../../lib/ui/pin-feedback";
 import { ConfirmStep } from "./confirm-step";
 import { EntryHeader } from "./entry-header";
 import { NameStep } from "./name-step";
@@ -31,6 +32,7 @@ const PROGRESS: Record<string, number> = { name: 1, signup: 1, confirm: 1, pin: 
 export function EntryFlow({ code, people }: { code: string; people: RosterPerson[] }) {
   const [state, dispatch] = useReducer(entryReducer, undefined, initialEntryState);
   const submitting = useRef(false);
+  const [pinInFlight, setPinInFlight] = useState(false);
   const [registering, setRegistering] = useState(false);
 
   const { step, person, pinPhase, digits, firstPin } = state;
@@ -58,6 +60,7 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
     if (!complete || pinPhase === "create") return;
 
     submitting.current = true;
+    setPinInFlight(true);
     const timer = setTimeout(async () => {
       const result = await enterAction({
         code,
@@ -67,11 +70,15 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
       });
       submitting.current = false;
       // No sucesso a action redireciona e pode não devolver nada.
-      if (result) dispatch({ type: "serverResult", result });
+      if (result) {
+        setPinInFlight(false);
+        dispatch({ type: "serverResult", result });
+      }
     }, 250);
     return () => {
       clearTimeout(timer);
       submitting.current = false;
+      setPinInFlight(false);
     };
   }, [step, person, pinPhase, digits, firstPin, code]);
 
@@ -114,6 +121,13 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
           pinPhase={pinPhase}
           digits={digits}
           error={state.error}
+          {...pinFeedback({
+            digits: digits.length,
+            len: pinLength(person.role),
+            pinPhase,
+            inFlight: pinInFlight,
+            error: state.error,
+          })}
           onDigit={(d) => dispatch({ type: "digit", d })}
           onErase={() => dispatch({ type: "erase" })}
           onBack={() => dispatch({ type: "back" })}

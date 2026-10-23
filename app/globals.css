@@ -51,11 +51,18 @@ button:disabled {
 }
 
 a {
-  color: var(--accent);
   text-decoration: none;
 }
 
-a:hover {
+/* Só o link de texto "pelado" (sem classe) herda a cor de destaque e o
+   hover de destaque. Link estilizado como botão sempre tem classe com cor
+   própria (texto escuro sobre fundo dourado/lima), e esta regra global não
+   pode vencer esse estilo no hover — senão o texto some. */
+a:not([class]) {
+  color: var(--accent);
+}
+
+a:not([class]):hover {
   color: var(--accent-hover);
 }
 

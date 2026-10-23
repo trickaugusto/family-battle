@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { db } from "../db";
+import { signMediaUrls } from "../media/sign";
 import { battleId, resolveEvent } from "./event";
 import { unwrap } from "./unwrap";
 
@@ -29,6 +30,8 @@ export interface TastingDish {
   tastingNumber: number | null;
   dessertName: string | null;
   options: { position: number; name: string }[];
+  /** Foto da sobremesa (URL assinada), se o cozinheiro subiu. */
+  photoUrl: string | null;
 }
 
 export interface MyRating {
@@ -46,7 +49,7 @@ export interface TastingRead {
   myRatings: MyRating[];
 }
 
-type DishRow = { id: string; tasting_number: number | null; dessert_name: string | null };
+type DishRow = { id: string; tasting_number: number | null; dessert_name: string | null; photo_path: string | null };
 type OptionRow = { dish_id: string; position: number; ingredient_name: string };
 type RatingRow = {
   dish_id: string;
@@ -75,7 +78,7 @@ export async function readTasting(
   if (!gameId) return null;
 
   const dishes = unwrap<DishRow[]>(
-    await client.from("dishes").select("id, tasting_number, dessert_name").eq("game_id", gameId).eq("checkin", "confirmed"),
+    await client.from("dishes").select("id, tasting_number, dessert_name, photo_path").eq("game_id", gameId).eq("checkin", "confirmed"),
     "dishes",
   );
   const dishIds = (dishes ?? []).map((d) => d.id);
@@ -93,6 +96,8 @@ export async function readTasting(
     "ratings",
   );
 
+  const urls = await signMediaUrls((dishes ?? []).map((d) => d.photo_path));
+
   return {
     dishes: (dishes ?? [])
       .filter((d) => d.id !== ownDishId)
@@ -100,6 +105,7 @@ export async function readTasting(
         dishId: d.id,
         tastingNumber: d.tasting_number,
         dessertName: d.dessert_name,
+        photoUrl: d.photo_path ? urls.get(d.photo_path) ?? null : null,
         options: (options ?? [])
           .filter((o) => o.dish_id === d.id)
           .sort((a, b) => a.position - b.position)

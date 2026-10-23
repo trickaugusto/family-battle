@@ -20,10 +20,11 @@ export type ItemRow = {
   listed_price: number | null;
   sold_at: string | null;
   passed_at: string | null;
+  opened_photo_path: string | null;
 };
 
 const ITEM_COLUMNS =
-  "id, number, queue_pos, start_bid, status, pass_count, buyer_id, owner_id, price, opened_name, listed_price, sold_at, passed_at";
+  "id, number, queue_pos, start_bid, status, pass_count, buyer_id, owner_id, price, opened_name, listed_price, sold_at, passed_at, opened_photo_path";
 
 /** game_id do jogo de leilão do evento. */
 export async function auctionGameId(client: SupabaseClient, eventId: string): Promise<string | null> {

@@ -133,6 +133,13 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  object-fit: cover;
+}
+
+/* Quando é uma foto de verdade (um <img>), sem borda tracejada. */
+img.photo {
+  border-style: solid;
+  border-color: var(--border);
 }
 
 .listingText {

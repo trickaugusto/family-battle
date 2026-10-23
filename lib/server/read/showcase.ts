@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { signMediaUrls } from "../media/sign";
 import { resolveEvent } from "./event";
 import { auctionGameId, loadItems, loadPeople, myParticipantId } from "./auction-common";
 
@@ -13,6 +14,8 @@ export interface ShowcaseListing {
   name: string;
   price: number;
   mine: boolean;
+  /** Foto do presente aberto (URL assinada), se o dono subiu. */
+  photoUrl: string | null;
 }
 
 export interface MyGift {
@@ -22,6 +25,8 @@ export interface MyGift {
   paid: number;
   name: string | null;
   listedPrice: number | null;
+  /** Foto do presente aberto (URL assinada), se subi. */
+  photoUrl: string | null;
 }
 
 export interface ShowcaseRead {
@@ -43,6 +48,9 @@ export async function readShowcase(client: SupabaseClient, code: string): Promis
 
   const [items, people, meId] = await Promise.all([loadItems(client, gameId), loadPeople(client), myParticipantId(client)]);
   const sold = items.filter((i) => i.status === "sold" && i.owner_id !== null);
+  // Bucket privado: a foto só é servida pela URL assinada.
+  const urls = await signMediaUrls(sold.map((i) => i.opened_photo_path));
+  const photo = (path: string | null): string | null => (path ? urls.get(path) ?? null : null);
 
   const listings = sold
     .filter((i) => i.listed_price !== null && i.opened_name !== null)
@@ -55,6 +63,7 @@ export async function readShowcase(client: SupabaseClient, code: string): Promis
         name: i.opened_name!,
         price: i.listed_price!,
         mine: i.owner_id === meId,
+        photoUrl: photo(i.opened_photo_path),
       }),
     );
   const mine = sold
@@ -66,6 +75,7 @@ export async function readShowcase(client: SupabaseClient, code: string): Promis
         paid: i.price ?? 0,
         name: i.opened_name,
         listedPrice: i.listed_price,
+        photoUrl: photo(i.opened_photo_path),
       }),
     );
 

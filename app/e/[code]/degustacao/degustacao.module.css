@@ -67,6 +67,14 @@
   align-items: flex-start;
 }
 
+.dishPhoto {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+
 .dishPos {
   display: block;
   font-size: 12px;

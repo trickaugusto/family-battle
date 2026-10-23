@@ -8,6 +8,107 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 
 ## Estado atual (19/10/2026)
 
+> ### RETOMADA DO PLANO 7 — leia isto primeiro (19/10, sessão interrompida por limite)
+>
+> **Branch:** `plano-7` (6 commits, último `0e8c6d7`). **Plano:** `plans/2026-10-19-tv-patrocinio-trofeus.md` — as checkboxes das Tasks 1–5 estão marcadas e as notas de implementação foram escritas lá.
+>
+> **ATUALIZAÇÃO 19/10 14h40 (sessão Kiro) — onde parou:**
+> - **Feito:** Tasks 1–6 e **Onda 1 inteira (Tasks 10–15) integrada na `plano-7`** (merges `--no-ff` de W1 `tv-shell`, W2 `tv-entrada-odds`, W3 `tv-revelacoes`). 443 testes `tests/ui tests/game` verdes, typecheck limpo. Worktrees e branches da Onda 1 **removidos**; o Run `run_38b3a79ee674` não tem mais worker vivo.
+> - **RED do logo resolvido** (`ba12410`): lacuna do teste — `createSignedUrls` devolve `signedUrl: null` pra objeto inexistente no bucket privado; o teste agora sobe um arquivo de verdade antes de assinar.
+> - **`ResultRow` estendido** pro W3 (`score`, `votes`, `authorName`, `dessert`) — ver nota nas Tasks 14–15 do plano.
+> - **Próximo:** contrato do `<PhotoInput>` (pra W6 e W7 não colidirem), despachar a **Onda 2** (W4 Task 16, W5 Task 17, W6 Task 18, W7 Tasks 19–20) e, em paralelo, a espinha serial do coordenador: **Tasks 7, 8, 9**.
+>
+> **Onda 2 via Orca CANCELADA (19/10 15h40).** Os workers subiram como worktree top-level e sem o agente rodando (terminal zsh puro); o retry como `new-child` ficou 45 min sem produzir nada. Todos parados, liberados e removidos (nenhum trabalho perdido: 0 arquivos, 0 commits). **A execução voltou a ser centralizada nesta sessão**, sem Orca.
+>
+> **Causa achada (19/10 15h50):** às 14:12 o kiro-cli atualizou o pre block do shell (`~/.zshrc`/`~/.zprofile`), que passou a embrulhar todo shell interativo no `kiro-cli-term` (um PTY aninhado). Dentro do Orca isso engole o comando de launch do agente — por isso a Onda 1 (antes das 14:12) funcionou e tudo depois ficou num zsh vazio. Corrigido com `[[ "$TERM_PROGRAM" == "Orca" ]] && export PROCESS_LAUNCHED_BY_Q=1` no topo dos dois arquivos (backups `*.bak-orca-20261019`). Teste: **W4 (Task 16) relançado como `ctx_54cb65fe021d`**, worktree filho `tv-leilao`, `kiro-cli chat --tui` rodando.
+>
+> **Onda 2 relançada (19/10 15h52), Run `run_38b3a79ee674`, worktrees filhos em `~/orca/workspaces/family-battle/`, `kiro-cli` confirmado nos 4:**
+>
+> | Pista | Tasks | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W4 | 16 (cena `auction`) | `ctx_54cb65fe021d` | `tv-leilao` | **mergeado** (`506b2c5`) |
+> | W5 | 17 (cena `closing`) | `ctx_6692448cf4c5` | `tv-encerramento` | **mergeado** (`fb2721c`) |
+> | W6 | 18 (aba Patrocinadores + troféus) | `ctx_a0f7b41fcfcf` | `admin-patrocinio` | **mergeado** (`ddef113`) |
+> | W7 | 19–20 (oferecimento master, home reativa, `<PhotoInput>`) | `ctx_797582716f64` | `master-foto` | **mergeado** (`0804642`, `7feab13`) |
+>
+> **Onda 2 fechada (19/10 16h15):** os 4 mergeados, worktrees removidos, nenhum worker vivo. Suíte completa: **838 testes verdes em 139 arquivos**. Tasks 8 e 9 do coordenador também **feitas** (19/10 16h45).
+>
+> **ESTADO EM 19/10 16h45 — onde parou:** Tasks **1–20 feitas** na `plano-7`. Suíte completa **850 testes verdes em 140 arquivos**, lint/typecheck limpos, **`npm run build` limpo** (o build pegou um bug de integração da Onda 1 que typecheck/testes não pegam: a cena `entrance` é Server Component e o shell client a importava — corrigido passando a cena como slot do `page.tsx`). Nenhum worker vivo.
+> **Falta:** Tasks 21–23 (fluidez em `final`, `admin`, `entry`) — combinado esperar o **teste manual do usuário no PR #8**; e Task 24 (fecho: `db:reset` do zero, suíte, build, teste à mão da TV e das fotos, DECISOES D14–D17, nota do spec §2.2, revisão independente, PR).
+> **Pro teste manual (Task 24):** o "JÁ ENTRARAM" da TV é renderizado no servidor e só se atualiza na troca de fase ou no cadastro novo (que emite `people`, mas o `router.refresh()` do canal só roda em `phase`). Quem só **cria o PIN** não emite nada. Conferir no teste e, se incomodar, emitir `people` no `enterWithPin` + `router.refresh()` também em `people` na TV.
+>
+> **Onda 3 (fluidez) despachada (19/10 16h55)** — usuário confirmou que o PR #8 já foi testado à mão; padrão mantido. Run `run_38b3a79ee674`, worktrees filhos, `kiro-cli` confirmado nos 4:
+>
+> | Pista | Task | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W8 | 21 (`final`) | `ctx_8b3152a34d2a` | `fluidez-final` | **mergeado** (`3d14e4f`) |
+> | W9 | 22, painel do admin (`advance-button`, `checkin-list`, `day-panel`, `switch-person-link`, `admin/loading.tsx`) | `ctx_2a099effde78` | `fluidez-admin-dia` | **mergeado** (`3263261`, `a242095`) |
+> | W10 | 22, cadastros + participantes (`pool-form`, `rename-modal`, `row-actions`, 2 `loading.tsx`) | `ctx_4e1a55924cb7` | `fluidez-admin-cadastros` | **mergeado** (`bb0d1f5`, `9b9349c`) |
+> | W11 | 23, investigação **read-only** do `entry` (relatório no `worker_done`; escopo decidido com o usuário depois) | `ctx_fff0d7e42478` | `entry-investigacao` | **relatório entregue**, worktree removido — aguardando escolha de escopo do usuário |
+>
+> **ESTADO EM 19/10 17h30 — onde parou:** Tasks **1–22 feitas**; Task 23 com o passo 1 (investigação) feito e **escopo aguardando o usuário** (opções no plano). Suíte completa **870 testes verdes em 143 arquivos**, lint/typecheck/build limpos, nenhum worker vivo. Depois: Task 24 (fecho).
+> **Intermitência observada:** na 1ª rodada da suíte completa pós-Onda 3, 2 testes de `tests/server/battle/final-vote.test.ts` estouraram os 20 s; isolado passa 3/3 e a 2ª rodada completa deu 870/870. Mesma família do PR #9 (lentidão sob carga, não regressão — a Onda 3 não toca `lib/server`). No fecho, rodar a suíte completa 3× pra medir.
+>
+> **ESTADO EM 19/10 19h10 — onde parou:** Tasks **1–23 feitas** (entry: spinner no cadastro + indicador "Entrando…" no PIN, opção 2 escolhida pelo usuário; W12 mergeado `9615f17`/`79f256f`). Task 24: `db:reset` do zero ok (0013 aplica, bucket `event-media` privado), `npm run seed` ok; suíte completa **875/875 em 144 arquivos, 3 de 3 rodadas**; lint/typecheck/build limpos; D14–D17 no DECISOES e nota da TV no spec §2.2. **Revisão independente: APPROVED** (worker `ctx_907dd561ef25`, só leitura, 19/10 19h15) — 0 Critical, 0 Important, as 5 promessas do Review Focus confirmadas item a item; 2 Minors opcionais adiados (comentário em `readMe.eligibility`; `auction-scene.tsx` com 164 linhas, extrair `MysteryIcon`/`SaleRow` se crescer). **PR #10 aberto** (`plano-7` → `main`, 19/10 19h20). **Falta:** teste à mão do usuário em cima do PR (TV 1920×1080 + fotos, Task 24 Steps 3–4); ajuste que aparecer vira commit no PR; depois merge. **Combinado (19/10 19h35):** teste manual → merge do PR #10 → planejar o **Plano 8 (deploy)** já em seguida, antes de qualquer outra frente; o Plano 8 começa pelas duas pendências de segurança (canal Broadcast privado, R12; `balance_ranking` restrito ao evento) e só depois sobe Vercel + Supabase Cloud, ping diário e ensaio `TEST`.
+>
+> **2ª rodada de ajustes do teste manual (23/10 12h30)** — workers `kiro`, worktrees filhos. Coordenador: `MeRead.ownDishPhotoUrl` (foto já enviada da sobremesa). Diagnóstico: os 3 patrocinadores cadastrados não apareciam porque estavam com "Pago" desligado (RLS esconde por desenho) — vira aviso no cartão.
+>
+> | Pista | Escopo | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W19 | Cadastros: textos que não cabem, foto já enviada no `<PhotoInput>` (`currentUrl`), "Salvo ✓" nos troféus, aviso de não pago | `ctx_091ecedee5b2` | `ajuste2-cadastros-fotos` | **mergeado** |
+> | W20 | TV centralizada/escalada em qualquer monitor, margem colada, estado "todo mundo respondeu" | `ctx_a264fd636929` | `ajuste2-tv-odds` | **mergeado** |
+> | W21 | TV sem texto piscando nas revelações, "VENDAS E REVENDAS" legível | `ctx_dbcc7c04d443` | `ajuste2-tv-cenas` | **mergeado** |
+>
+> **Em aberto com o usuário:** odds mais dinâmicas (variação a cada X segundos) — muda regra do jogo, aguardando decisão.
+>
+> **ESTADO EM 19/10 21h30 — onde parou:** rodada de ajustes **fechada**: W13–W18 mergeados na `plano-7` e no PR #10. Suíte completa **922 testes verdes em 145 arquivos**, lint/typecheck/build limpos, mock `NTAU` recriado, nenhum worker vivo. **Falta:** o usuário re-testar os ajustes; depois merge do PR #10 e Plano 8 (deploy).
+> **Dívida menor (tamanho de arquivo, regra ~200 linhas):** `app/tv/[code]/scenes/odds/odds-scene.tsx` (261), `app/e/[code]/apostas/apostas-view.tsx` (248), `app/e/[code]/degustacao/degustacao-view.tsx` (229), `app/tv/[code]/scenes/grand/grand-scene.tsx` (218), `sponsors-manager.tsx` (202). Dividir em subcomponentes quando mexer de novo.
+>
+> **Rodada de ajustes do teste manual (19/10 20h40)** — o usuário testou o PR #10 de ponta a ponta. Coordenador já corrigiu: "JÁ ENTRARAM" ao vivo (`f4bcef3`) e **fotos que subiam mas não apareciam** (nenhuma leitura devolvia a foto; agora `readShowcase`, `readTasting` e `readReveal` devolvem `photoUrl` assinada). Diagnóstico da "odd errada": não é bug de conta — o mercado é pari-mutuel e a odd do bilhete inclui a própria aposta; vira clareza no slip. Workers `kiro`, worktrees filhos:
+>
+> | Pista | Escopo | Dispatch | Worktree | Estado |
+> | --- | --- | --- | --- | --- |
+> | W13 | TV `odds`: telas de espera com progresso, flick na troca de fase, rótulo do mercado margem, tela "APOSTAS FECHADAS" | `ctx_e3cf4c178878` | `ajuste-tv-odds` | **mergeado** |
+> | W14 | TV `finalists`/`grand`: drama + comemoração, tirar "QUEM FEZ CADA PRATO", foto no pódio | `ctx_0ef2ed0f5c2e` | `ajuste-tv-revelacoes` | **mergeado** |
+> | W15 | TV `auction`/`closing`: "VENDIDO!"/"SEM LANCE..." na TV, saldo final separado, foto do presente mais caro | `ctx_7d1a1254f2d9` | `ajuste-tv-leilao-fim` | **mergeado** |
+> | W16 | Celular: hover que apaga o texto, skeletons em cascata (carteira e demais) | `ctx_cc054952f060` | `ajuste-ui-geral` | **mergeado** |
+> | W17 | Celular: aposta com 0 moedas, clareza da odd no slip, fotos na vitrine/degustação, orientação da foto da sobremesa | `ctx_bf9ecb4e659e` | `ajuste-apostas-fotos` | **mergeado** |
+> | W18 | Admin: UX de todas as abas dos Cadastros | `ctx_2d8fcb64f626` | `ajuste-cadastros` | **mergeado** |
+>
+> **Lição de orquestração:** a caixa do coordenador é *pull* — o `send` do worker só enfileira, e o aviso não interrompe o agente no meio do turno. Rodar `orca-watch <run_id>` (script em `~/.local/bin`) **entre cada passo** e, quando estiver só esperando, `orca-watch <run_id> 600000` (bloqueia até chegar algo). Vigiar: `orca orchestration check --run run_38b3a79ee674 --types "worker_done,escalation,question" --json`.
+>
+> **Já pronto pra Onda 2 (contratos commitados):** `app/_ui/photo-input.tsx` (assinatura fixa do `<PhotoInput>`), `SponsorsRead.awards` + `setAwardConfigAction` (`lib/server/awards/config.ts`, `lib/server/actions/awards.ts`). Specs das pistas W4–W7 (Tasks 16–20) ainda servem de referência — o conteúdo está no próprio plano.
+>
+> **Falta, nesta ordem:** Tasks 7, 8, 9 (servidor, banco — em série) → Tasks 16–20 (UI) → Tasks 21–23 (fluidez, depois do teste manual do PR #8) → Task 24 (fecho).
+>
+> *(texto original do handoff abaixo, mantido como histórico)*
+>
+> **Primeira coisa a fazer (RESOLVIDO em `ba12410`):** existe **1 teste RED commitado de propósito** — `tests/server/sponsors/read.test.ts > should sign the logo url`.
+>
+> **Como rodar teste neste repo:** o hook do rtk engole a saída do `npm test`/`npx vitest` e o relatório JSON em `.vitest/json/output.json` vem **velho**. Use `node ./node_modules/vitest/vitest.mjs run <caminho>` — exit code e saída reais.
+>
+> **Feito (coordenador, espinha serial no banco):** Task 1 (extrator de artboard + `qrcode` pinado), Task 2 (contratos de tipo: `SponsorsRead`, `ClosingRead`, `AuctionRead.upcoming/resales`, hooks, tópico `sponsors`), Task 2b (contrato de arquivos das cenas — `lib/ui/tv/props.ts` + 6 placeholders), Task 3 (migration `0013`: `dishes.photo_path` + bucket privado `event-media`), Task 4 (device `kind='tv'` sem pareamento, D14, com teste de RLS que trava a promessa da TV), Task 5 (patrocinadores no servidor + `readSponsors`), Task 6 (mídia no Storage, **menos** o teste RED acima).
+>
+> **Falta na espinha:** Task 7 (troféus no `applyClose`), Task 8 (`readClosing` + rota), Task 9 (`readAuction` com `resales` e `upcoming`). Depois as Ondas 2 (W4–W7), 3 (fluidez) e 4 (fecho).
+>
+> **Três workers `kiro` ficaram VIVOS no Orca** (Run `run_38b3a79ee674`), cada um num worktree próprio em `~/orca/workspaces/family-battle/`, com trabalho não commitado:
+>
+> | Pista | Dispatch | Worktree | Estado ao parar |
+> | --- | --- | --- | --- |
+> | W1 — shell da TV, cena por fase, chrome (Tasks 10–11) | `ctx_9867f2929e60` | `tv-shell` | `lib/game/sponsorship.ts`, `lib/ui/tv/scene.ts` + testes, não commitados |
+> | W2 — cenas `entrance` e `odds` (Tasks 12–13) | `ctx_0c76335c2707` | `tv-entrada-odds` | `lib/ui/tv/{entrance,odds}-view.ts` + testes, não commitados |
+> | W3 — cenas `finalists` e `grand` (Tasks 14–15) | `ctx_30a78e8962fa` | `tv-revelacoes` | nada escrito ainda |
+>
+> Decida o que fazer com eles: `orca orchestration worker-list --run run_38b3a79ee674 --json` pra ver o estado, `worker-read --dispatch <id>` pra ler, `worker-stop` + `worker-release` pra encerrar. **Os guardrails que eles receberam** (valem pra qualquer worker novo): só `npx vitest run tests/ui tests/game`; proibido `npm run test:run`, `tests/{server,db,rls}`, `npm run db:*`, `npm run dev`, `npm run build` — há **um único Postgres local** e `fileParallelism: false`, então banco é só do coordenador.
+>
+> **Dois achados que mudam código:** (1) `participants`, `games` e `bet_windows` têm grant **por coluna**, não por tabela (`pin_hash` e as sementes ficam fora) — `select("*")` nelas é **negado por desenho**, toda leitura precisa nomear colunas; (2) erro de constraint **aborta a transação** no Postgres, então converter 23505 em recusa (ex.: `entrance_taken`) exige SAVEPOINT (transação aninhada do Drizzle), como `insertMemberUnique` já fazia.
+>
+> **`npm run db:reset` rodou**, então o mock `NTAU` sumiu — `npm run seed` recria quando for testar à mão.
+
+**Plano 7 (TV, patrocínio, troféus e fotos) FEITO e mergeado na `main` (PR #10, 23/10).** 938 testes verdes, lint/typecheck/build limpos. Teste manual do usuário em duas rodadas, ajustes incorporados no PR. **Próximo:** variação de odds (D19, branch `odds-dinamicas`), depois Plano 8 (deploy). Histórico de execução abaixo.
+
+ Plano escrito em `plans/2026-10-19-tv-patrocinio-trofeus.md` e aprovado pelo usuário; branch `plano-7` criada a partir da `main`. **Execução orquestrada** (Orca + workers `kiro`): uma espinha serial com o coordenador (tudo que toca o banco, porque o Postgres local é único e `fileParallelism: false`) e ondas de workers nas pistas puras/UI (`npx vitest run tests/ui tests/game`, nada de banco). Decisões novas D14–D17: TV sem pareamento (device `kind='tv'` com `participant_id` nulo), QR real com a dependência `qrcode`, fotos/logos no Supabase Storage (bucket privado + URL assinada + compressão no cliente) e rodízio de patrocínio como função pura. O **ensaio saiu deste plano** e virou a primeira tarefa do Plano 8 (ele cria o evento `TEST` em produção, que só existe depois do deploy). A fluidez de `final`/`entry`/`admin` é a **última onda**, depois do teste manual do PR #8.
+
 **Plano 6 (Leilão e vitrine) FEITO e mergeado na `main` (PR #6).** 623 testes verdes, lint/typecheck/build limpos. **O polimento pós-teste manual também FOI mergeado na `main` (PR #7, 19/10).** 665 testes verdes. **Depois dele, duas coisas também já mergeadas na `main`: a fluidez UI de 4 rotas (PR #8, merge `f6ad5c5`)** — apostas, degustação, carteira, pix; dívida menor, não é plano — **e o timeout dos `tests/rls` (PR #9, merge `7b1a7b7`)**. Na `main` de hoje: **681 testes verdes**, lint/typecheck/build limpos. Ainda **sem teste manual no navegador** das 4 rotas de fluidez (foram mergeadas antes do teste); se aparecer ajuste, é polimento novo, não regressão rastreada. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio).** É só pedir "planejar o próximo passo" — não há plano "em andamento", então a próxima sessão começa escrevendo o Plano 7 com a skill `writing-plans`, e as notas pra ele estão logo abaixo ("Notas pro Plano 7") mais a dívida marcada "Pro Plano 7" na seção de dívida técnica. O teste manual no navegador do leilão foi feito pelo usuário e gerou o polimento abaixo. Entregou (14 tasks, TDD, native): presentes mistério cadastráveis em qualquer fase antes do leilão (aba "Presentes" nos Cadastros) com lance inicial por presente sorteável e guardrails (D12: 10 a 15% do piso do votante, hoje 10–30); `grand_reveal → auction` (+100 pra todos, fila sorteada com semente em `games.auction_seed`) e `auction → closed` (fila restante vira `unsold`, vitrine fecha; aviso com confirmação); painel do leiloeiro fiel ao canvas ("Vendido!" com confirmação definitiva, "Sem lance", bloqueio de saldo); tela `/leilao` (martelo, últimas vendas, "Mais ricos agora"); animação "VENDIDO!" pra todos nas vendas da casa (vibra no Android, sem replay, reduced-motion = fade; D13); `/vitrine` com registro do presente (só nome) e revenda com corrida/reconfirmação de preço.
 
 **Polimento do leilão (pós-teste manual do Plano 6)**, branch `polimento-leilao`. Seis ajustes pedidos depois do teste no navegador: (1) "Encerrar evento" saiu de perto do "Vendido!": virou um controle discreto no fim do painel ("Encerrar leilão e evento", depois de um divisor), sempre com confirmação no cliente, mais a segunda confirmação do servidor ("Encerrar mesmo assim") quando ainda há presentes na fila; (2) "O que tinha dentro?" salva sozinho (800 ms depois da última tecla e ao sair do campo, status "Salvando…/Salvo ✓"), sem botão, e o cartão não remonta mais no refetch (`key` = `itemId`), então o foco e o texto ficam; (3) `BackButton` compartilhado (borda, fundo, "Voltar", 44 px) no leilão, vitrine e carteira; (4) `WalletPill` compartilhada (borda dourada + seta) na home, leilão e vitrine; (5) animação triste "SEM LANCE..." pra todos os celulares, nascida do diff da leitura como o "VENDIDO!" (R12), com `auction_items.passed_at` (migration `0012`) e uma região viva persistente (`AuctionMoments`) que anuncia os dois momentos; (6) o leiloeiro também vê o "SEM LANCE..." como retorno do toque. O "VENDIDO!" não mudou (só deixou de ser a região viva). O campo do nome também trava enquanto o anúncio está a caminho, e o núcleo do salvar sozinho (`lib/ui/name-autosaver.ts`) tem testes com relógio falso. 665 testes verdes, lint/typecheck/build limpos, conferido no navegador. **Mergeado na `main` (PR #7, 19/10/2026).**
@@ -51,7 +152,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 - `npm run dev:mock` — garante PIN+pools e sobe o server; reseta só se o evento não existir (não apaga dados existentes).
 - `npm run dev:mock -- --fresh` — zera o banco e recria tudo do zero (volta pro `setup`).
 - `npm run seed` — repovoa (PIN+pools) **sem** resetar, se o mock sumiu por um `test:run`.
-- O evento, o admin (`Patrick`) e os convidados vêm do `supabase/seed.sql` (aplicado pelo `db:reset`). PIN do admin padrão: `135790`. Código do evento: `NTAU`.
+- O evento, o admin (`Patrick`) e os convidados vêm do `supabase/seed.sql` (aplicado pelo `db:reset`). PIN do admin padrão: `111111`. Código do evento: `NTAU`.
 - **Reset é só local; prod é aditivo** (`db push`, sem seed) — ver AGENTS.md § Ambientes.
 Não rodar `npm run build` com o `npm run dev` no ar (disputam a pasta `.next`). Medir performance só em `npm run build && npm run start` com extensões off (o volume de requests do `next dev` é inflado por HMR/Bitwarden).
 
@@ -103,8 +204,8 @@ Qualquer sessão nova deve resolver estes junto do plano indicado — não some,
 | 4 | Pré-evento — cadastro aberto pelo link (D7–D10) com Pix do cozinheiro, painel do organizador (renomear/remover/marcar pago), pools, sorteio e re-roll | feito | `plans/2026-10-14-pre-evento.md` |
 | 5 | Dia do evento — máquina de fases, check-in, questionário, apostas, revelações, realtime | feito | `plans/2026-10-15-dia-do-evento.md` |
 | 6 | Leilão e vitrine | feito | `plans/2026-10-16-leilao-e-vitrine.md` |
-| 7 | TV, patrocínio, troféus e ensaio | pendente (próximo) | — |
-| 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free | pendente (sem data) | — |
+| 7 | TV, patrocínio, troféus e fotos | feito | `plans/2026-10-19-tv-patrocinio-trofeus.md` |
+| 8 | Deploy — Vercel `gru1` + Supabase Cloud `sa-east-1` + ping diário contra a pausa do Free + **ensaio** (`scripts/rehearsal.ts`, evento `TEST` com janelas de 1 min) | pendente (sem data) | — |
 
 Status possíveis: **pendente** · **em andamento** · **feito**. (Planos 1–6 mergeados nos PRs #1–#6.)
 
@@ -140,7 +241,7 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - [ ] Preço de cada cota de patrocínio (Entrada, Master, Ouro, Prata).
 - [ ] Destino do dinheiro dos patrocínios.
 - [ ] Data e horário do evento (noite de 24 ou almoço de 25).
-- [ ] **Fotos** (do presente aberto e da sobremesa): fora do Plano 6. Dá pra fazer de graça com o Supabase Storage do plano Free (1 GB de armazenamento, 5 GB de egress/mês; ~30 fotos JPEG de 1280px ≈ 6 MB). O Free não tem transformação de imagem, então comprimir no cliente (lado maior 1280px, JPEG) e subir por URL de upload assinada gerada no servidor. Decidir em qual plano entra (7 ou 8).
+- [x] **Fotos** (do presente aberto e da sobremesa) — **decidido em 19/10: entram no Plano 7** (D16), junto do logo do patrocinador, no Supabase Storage. Contexto original: fora do Plano 6. Dá pra fazer de graça com o Supabase Storage do plano Free (1 GB de armazenamento, 5 GB de egress/mês; ~30 fotos JPEG de 1280px ≈ 6 MB). O Free não tem transformação de imagem, então comprimir no cliente (lado maior 1280px, JPEG) e subir por URL de upload assinada gerada no servidor. Decidir em qual plano entra (7 ou 8).
 
 ## Histórico
 
@@ -220,3 +321,9 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 - 19/10/2026 — **PR #7 (polimento do leilão) mergeado na `main`** (merge commit `f17c290`). Teste manual no navegador feito pelo usuário, sem novos ajustes. Branch `polimento-leilao` apagada (remota e local) e worktree removido. **Próximo: planejar o Plano 7 (TV, patrocínio, troféus e ensaio)** numa conversa nova — notas no "Estado atual".
 - 19/10/2026 — **Fluidez UI em 4 rotas mergeada na `main`** (PR #8, merge `f6ad5c5`), dívida menor, branch `fluidez-telas-restantes` apagada. Primeira rodada orquestrada com Orca: 3 workers kiro em paralelo, um dono por rota (`app/e/[code]/<rota>/**` + `tests/ui`), com `app/_ui/` e `lib/ui/` read-only e a suíte de integração **proibida nos workers** — há um único Postgres local (dev = teste, porta 54322) e `vitest.config.ts` tem `fileParallelism: false`, então a pista que toca o banco não paraleliza e ficou com o coordenador. Entregou: `loading.tsx` próprio em apostas, degustação, carteira e pix (antes as quatro herdavam o skeleton da home); CTA por `buttonState` + `<ButtonSpinner>` em apostas (`apostas-cta.ts`, reusando `payout` de `lib/game/odds`) e degustação (`cta.ts`); rótulo do "Copiar código Pix" por `buttonState` (`copy-button-label.ts`, sem spinner nem `aria-busy`, porque a escrita no clipboard é instantânea). Carteira ficou só com o `loading.tsx`: não tem botão de ação, só filtros sincronizados. 681 testes verdes, lint/typecheck/build limpos.
 - 19/10/2026 — **Timeout dos testes subiu pra 20s** (PR #9, merge `7b1a7b7`). `testTimeout` e `hookTimeout` em `vitest.config.ts` saíram de 5s/10s pra 20s. Causa: os testes de integração fazem signup no Auth, semeiam fixture e (em `tests/rls`) varrem todas as tabelas públicas × 2 clientes em ida-e-volta sequencial; isolados são rápidos (~1,5s o `tests/rls` inteiro, 35/35 em 3 de 3 rodadas), mas na suíte completa um teste chegava a 6s+ e estourava o teto, com o arquivo que falha mudando de rodada pra rodada — 2 de 4 rodadas vermelhas. **Não era regressão:** a `main` sozinha passava 665/665 e o diff do PR #8 não tocava nada que `tests/rls` importe. 20s é ≈3x o pior caso medido. `fileParallelism: false` ficou como estava (a serialização é proposital, por causa do Postgres único).
+- 19/10/2026 — **Plano 7 (TV, patrocínio, troféus e fotos) escrito** em `plans/2026-10-19-tv-patrocinio-trofeus.md` e aprovado (execução **orquestrada**, Orca + workers `kiro`). Branch `plano-7` criada a partir da `main`. 24 tasks em 5 ondas. Escopo: rota `/tv/[code]` com as 6 cenas do canvas (entrada/QR, odds ao vivo, finalistas, grande revelação, leilão, encerramento), patrocínio nas 4 cotas (selo da entrada, oferecimento master no celular, carrossel ouro, faixa prata), troféus no efeito de `closed`, `splitPot` em tela, fotos no Storage, revendas e "A seguir" no `readAuction`, home reativa ao canal, e a fluidez restante na última onda. Decisões D14–D17; ensaio movido pro Plano 8; pendência das fotos resolvida.
+- 19/10/2026 — **Plano 7 em execução orquestrada, sessão interrompida por limite de contexto.** Entregues na `plano-7` (6 commits): extrator de artboard + `qrcode`, contratos de tipo e de arquivos das cenas, migration `0013` (foto da sobremesa + bucket privado), device `kind='tv'` sem pareamento (D14) com teste de RLS travando o que a TV **não** lê, patrocinadores no servidor + `readSponsors`, e mídia no Storage com posse por tipo de foto. 1 teste RED commitado de propósito (assinatura do logo em `readSponsors`) — é o ponto de retomada. Três workers `kiro` ficaram vivos no Run `run_38b3a79ee674` com trabalho não commitado; ver o bloco de retomada no "Estado atual".
+- 19/10/2026 — **Plano 7, Onda 1 integrada** (sessão retomada no Kiro). RED do logo fechado (lacuna do teste: objeto precisa existir no bucket privado pra assinar). Os três workers estavam travados em `ask` sem coordenador vivo; respondidos pelo `reply --id`, terminaram e foram mergeados na `plano-7`: W1 (Tasks 10–11, rodízio puro + shell da TV), W2 (Tasks 12–13, cenas `entrance`/`odds`), W3 (Tasks 14–15, cenas `finalists`/`grand`). Pro W3, `readReveal` ganhou `score`, `votes` (agregado por service, sem expor voto), `authorName` e `dessert` (a partir de `grand_reveal`). 443 testes ui/game verdes, typecheck limpo; worktrees e branches da Onda 1 removidos. **Próximo:** Onda 2 (W4–W7) + espinha Tasks 7–9.
+- 19/10/2026 — **Plano 7, Onda 2 e espinha fechadas.** Orquestração consertada: os workers ficavam num zsh vazio porque o pre block do kiro-cli (atualizado às 14:12) embrulhava todo shell no `kiro-cli-term`, que engole o launch do Orca — exceção `PROCESS_LAUNCHED_BY_Q=1` com `TERM_PROGRAM=Orca` no `~/.zshrc`/`~/.zprofile`; e worker passou a ser `new-child` + `--setup run`. W4–W7 entregaram as Tasks 16–20 (cenas `auction` e `closing`, aba Patrocínio + troféus, oferecimento master + home reativa, `<PhotoInput>`), todas validadas e mergeadas. Coordenador: contrato dos troféus (`setAwardConfig`), Task 7 (troféus no `closed`), Task 8 (`readClosing` + rota), Task 9 (`readAuction` com revendas e "A seguir"), `MeRead.ownDishId` (foto da sobremesa na home, não no sorteio) e o fix do build da cena `entrance`. 850 testes verdes, build limpo. Caixa do coordenador é *pull*: `~/.local/bin/orca-watch`. **Próximo:** teste manual do PR #8 → Tasks 21–23; depois Task 24.
+- 19/10/2026 — **Plano 7: Tasks 1–23 feitas e PR #10 aberto.** Onda 3 (fluidez em `final`, admin, cadastros, participantes e `entry`) via 5 workers Orca (W8–W12), mais a investigação read-only do `entry` (escopo escolhido pelo usuário: spinner no cadastro + "Entrando…" no PIN). Fecho: `db:reset` do zero, 875 testes verdes 3/3, lint/typecheck/build limpos, D14–D17 no DECISOES, nota da TV no spec §2.2, revisão independente APPROVED. Falta o teste à mão do usuário no PR.
+- 23/10/2026 — **PR #10 (Plano 7) mergeado na `main`.** Antes: rebase sobre o upgrade do Next 16.4.3 (PR #11); 2ª rodada de ajustes do teste manual (W19–W21: cadastros e foto atual no `<PhotoInput>`, "Salvo ✓" nos troféus, aviso de patrocinador não pago, TV escalada e centralizada, estado "todo mundo respondeu", revelações sem texto piscando, vendas/revendas legível) e `MeRead.ownDishPhotoUrl`. PIN do admin no mock virou `111111`. 938 testes verdes em 146 arquivos. **Próximo:** odds dinâmicas (D19), depois Plano 8.

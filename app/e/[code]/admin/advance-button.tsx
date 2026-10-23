@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 
 import type { Phase } from "../../../../lib/game/types";
 import { advancePhaseAction } from "../../../../lib/server/actions/phase";
+import { advanceCtaState } from "../../../../lib/ui/admin-day-cta";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import styles from "./admin.module.css";
 
 export function AdvanceButton({
   code,
   to,
-  cta,
+  cta: ctaLabel,
   warn = null,
 }: {
   code: string;
@@ -38,6 +40,8 @@ export function AdvanceButton({
     });
   }
 
+  const cta = advanceCtaState({ pending, confirmable, cta: ctaLabel });
+
   return (
     <>
       {warn && blocking.length === 0 ? <p className={styles.warn}>{warn}</p> : null}
@@ -52,11 +56,13 @@ export function AdvanceButton({
       ) : null}
       <button
         type="button"
-        className={styles.cta}
-        disabled={pending}
+        className={`${styles.cta} ${actionButtonClass}`}
+        disabled={cta.disabled}
+        aria-busy={cta.busy}
         onClick={() => go(confirmable)}
       >
-        {confirmable ? "Avançar mesmo assim" : cta}
+        {cta.label}
+        {cta.busy ? <ButtonSpinner /> : null}
       </button>
     </>
   );

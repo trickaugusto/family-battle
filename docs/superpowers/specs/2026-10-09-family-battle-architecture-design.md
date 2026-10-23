@@ -66,7 +66,7 @@ O fluxo segue o design: QR ou código → nome → PIN.
 - O PIN fica só como hash; ninguém, nem o admin, consegue lê-lo. O caminho pra quem esqueceu é o reset.
 - **Limite de tentativas:** 5 PINs errados bloqueiam o participante por 10 minutos (`pin_fails`, `pin_locked_until`). O admin pode resetar o PIN, e o participante cria um novo na próxima entrada.
 - **Admin:** mesmo fluxo, com PIN de 6 dígitos. O papel `admin` é marcado direto no banco (seed). Toda server action de admin confere o papel no servidor.
-- **TV:** a rota `/tv/[code]` mostra um código curto de pareamento. O admin confirma no celular, e o device da TV vira `kind = 'tv'`, só leitura.
+- **TV:** ~~a rota `/tv/[code]` mostra um código curto de pareamento~~ **(revisto no Plano 7, D14):** a TV é um PC no HDMI e **não pareia**. Abrir `/tv/[code]` e tocar em "Conectar esta TV" cria o device `kind = 'tv'` com `participant_id` nulo, só leitura; a RLS já esconde dado pessoal porque não há participante.
 
 ### 2.3 Leitura (RLS)
 
@@ -330,8 +330,8 @@ family-battle/
 ├─ app/
 │  ├─ page.tsx             # digitar o código do evento
 │  ├─ e/[code]/            # participante: entrar, trocar de pessoa, início, sorteio, apostas, questionário, final, carteira, vitrine
-│  ├─ e/[code]/admin/      # painel (pré-evento e dia do evento), participantes, cadastro, check-in, revelações, leiloeiro, pareamento da TV
-│  ├─ tv/[code]/           # pareamento + uma tela que troca de cena conforme a fase
+│  ├─ e/[code]/admin/      # painel (pré-evento e dia do evento), participantes, cadastro, check-in, revelações, leiloeiro
+│  ├─ tv/[code]/           # "Conectar esta TV" (D14) + uma tela que troca de cena conforme a fase
 │  └─ api/                 # leituras (route handlers) por tópico: odds, carteira, leilão, contadores
 ├─ lib/
 │  ├─ game/                # TS puro: odds, scoring, settlement, pot, phases, draw, boosts, auction

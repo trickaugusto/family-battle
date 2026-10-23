@@ -20,6 +20,7 @@ MVP do **Family Battle** (Natal 2026): hub de jogos em família com uma batalha 
 - Decisões (D/R/B): `docs/superpowers/DECISOES.md`
 - Andamento: `docs/superpowers/ROADMAP.md`
 - Planos de implementação: `docs/superpowers/plans/`
+- Design das telas (canvas): `Family Battle — Natal 2026.html`. **Não abra esse arquivo** (7,3 MB, com cada artboard duas vezes comprimido). Use `npm run artboard -- "<título>"`, que escreve o markup legível da tela em `.artboards/` (gitignored); `npm run artboard -- --list` mostra os títulos.
 
 ## Fluxo de trabalho
 

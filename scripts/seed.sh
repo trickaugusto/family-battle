@@ -8,7 +8,7 @@
 set -euo pipefail
 
 CODE="${MOCK_CODE:-NTAU}"
-PIN="${ADMIN_PIN:-135790}"
+PIN="${ADMIN_PIN:-111111}"
 FAMILY="${MOCK_FAMILY:-Teste}"
 EVENT="${MOCK_EVENT:-Natal 2026}"
 ADMIN="${MOCK_ADMIN:-Patrick}"

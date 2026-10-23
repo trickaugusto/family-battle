@@ -1,0 +1,270 @@
+.screen {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  background: #0e0c16;
+  color: #f5f3ff;
+  font-family: "Manrope", system-ui, sans-serif;
+  padding: 56px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  overflow: hidden;
+}
+
+.confettiLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 18px;
+  height: 28px;
+  border-radius: 4px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.04em;
+}
+
+.steps {
+  display: flex;
+  gap: 12px;
+}
+
+.stepOff,
+.stepOn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.stepOff {
+  background: #1a1726;
+  color: #a49fbf;
+}
+
+.stepOn {
+  background: #f5f3ff;
+  color: #0e0c16;
+}
+
+.sponsor {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffc53d;
+  letter-spacing: 0.02em;
+  position: relative;
+  z-index: 10;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 10;
+}
+
+.kicker {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #ff3d7f;
+}
+
+.headline {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 104px;
+  line-height: 1;
+}
+
+.duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  flex-grow: 1;
+  padding: 0 160px;
+  position: relative;
+  z-index: 10;
+}
+
+.duelCard,
+.duelWin {
+  border-radius: 48px;
+  border: 4px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.duelCard {
+  background: #1a1726;
+  border-color: #2c2840;
+  color: #f5f3ff;
+}
+
+.duelWin {
+  background: #d4ff3a;
+  border-color: #d4ff3a;
+  color: #0e0c16;
+}
+
+.duelKicker {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.duelNumber {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 260px;
+  line-height: 0.9;
+}
+
+.duelVotes {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  position: relative;
+  z-index: 10;
+}
+
+.verdictChip {
+  padding: 18px 36px;
+  border-radius: 999px;
+  background: #1a1726;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.verdictHi {
+  color: #d4ff3a;
+}
+
+.podiumFull {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex-grow: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.sectionTitle {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #a49fbf;
+}
+
+.podium1,
+.podium2,
+.podium3 {
+  flex: 1 1 0;
+  border-radius: 36px;
+  padding: 24px 44px;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  color: #0e0c16;
+}
+
+.podium1 {
+  background: #d4ff3a;
+}
+.podium2 {
+  background: #f5f3ff;
+}
+.podium3 {
+  background: #ffc53d;
+}
+
+.podiumPos {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 120px;
+  line-height: 0.9;
+  min-width: 150px;
+}
+
+.podiumPhoto {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 24px;
+  border: 3px solid rgba(14, 12, 22, 0.2);
+  box-shadow: 0 12px 32px rgba(14, 12, 22, 0.3);
+  flex-shrink: 0;
+}
+
+.podiumWho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-grow: 1;
+}
+
+.podiumName {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 1;
+}
+
+.podiumDish {
+  font-size: 24px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.podiumPrize {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.podiumMoney {
+  font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+}
+
+.podiumCoins {
+  font-size: 24px;
+  font-weight: 800;
+  opacity: 0.85;
+}

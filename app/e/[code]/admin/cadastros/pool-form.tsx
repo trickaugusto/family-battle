@@ -9,14 +9,17 @@ import {
   removeIngredientAction,
 } from "../../../../../lib/server/actions/pools";
 import type { PoolItem } from "../../../../../lib/server/pools/read";
+import { addPoolItemButton } from "../../../../../lib/ui/admin-forms-cta";
+import { actionButtonClass, ButtonSpinner } from "../../../../_ui/button-spinner";
 import styles from "../admin.module.css";
 
 export function DessertForm({ code, items }: { code: string; items: PoolItem[] }) {
   const [name, setName] = useState("");
   const [recipe, setRecipe] = useState("");
   const [pending, startTransition] = useTransition();
+  const add = addPoolItemButton({ pending, hasName: name.trim().length > 0 });
 
-  function add(): void {
+  function addItem(): void {
     if (!name.trim()) return;
     startTransition(async () => {
       const result = await addDessertAction(code, {
@@ -52,8 +55,15 @@ export function DessertForm({ code, items }: { code: string; items: PoolItem[] }
           onChange={(e) => setRecipe(e.target.value)}
           placeholder="Link ou texto da receita sugerida"
         />
-        <button type="button" className={styles.addButton} disabled={pending} onClick={add}>
-          Adicionar
+        <button
+          type="button"
+          className={`${styles.addButton} ${actionButtonClass}`}
+          disabled={add.disabled}
+          aria-busy={add.busy}
+          onClick={addItem}
+        >
+          {add.busy ? <ButtonSpinner /> : null}
+          {add.label}
         </button>
       </div>
       <ItemList items={items} pending={pending} onRemove={remove} />
@@ -64,8 +74,9 @@ export function DessertForm({ code, items }: { code: string; items: PoolItem[] }
 export function IngredientForm({ code, items }: { code: string; items: PoolItem[] }) {
   const [name, setName] = useState("");
   const [pending, startTransition] = useTransition();
+  const add = addPoolItemButton({ pending, hasName: name.trim().length > 0 });
 
-  function add(): void {
+  function addItem(): void {
     if (!name.trim()) return;
     startTransition(async () => {
       const result = await addIngredientAction(code, { name });
@@ -89,8 +100,15 @@ export function IngredientForm({ code, items }: { code: string; items: PoolItem[
           placeholder="Ex: Cardamomo"
           maxLength={40}
         />
-        <button type="button" className={styles.addButton} disabled={pending} onClick={add}>
-          Adicionar
+        <button
+          type="button"
+          className={`${styles.addButton} ${actionButtonClass}`}
+          disabled={add.disabled}
+          aria-busy={add.busy}
+          onClick={addItem}
+        >
+          {add.busy ? <ButtonSpinner /> : null}
+          {add.label}
         </button>
       </div>
       <ItemList items={items} pending={pending} onRemove={remove} />
@@ -115,8 +133,9 @@ function ItemList({
           {item.status === "available" ? (
             <button
               type="button"
-              className={styles.removeItem}
+              className={`${styles.removeItem} ${actionButtonClass}`}
               disabled={pending}
+              aria-busy={pending}
               onClick={() => onRemove(item.id)}
             >
               Remover

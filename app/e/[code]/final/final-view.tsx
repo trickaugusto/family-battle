@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { saveFinalVoteAction } from "../../../../lib/server/actions/battle";
-import { Skeleton } from "../../../_ui/skeleton";
+import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
+import { FinalSkeleton } from "./final-skeleton";
+import { finalCtaState } from "../../../../lib/ui/final-cta";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useReveal } from "../../../../lib/realtime/hooks";
 import styles from "./final.module.css";
@@ -24,15 +26,10 @@ export function FinalView({ code, participantId }: { code: string; participantId
   const myVote = me.data?.finalVoteDishId ?? null;
 
   // Espera reveal + meu estado (voto/finalista) da pessoa atual antes de
-  // renderizar, pra uma troca de pessoa nunca mostrar o voto de outra.
+  // renderizar, pra uma troca de pessoa nunca mostrar o voto de outra. Mesmo
+  // skeleton do loading.tsx da rota, pra não trocar de forma na transição.
   if (reveal.isPending || me.isPending) {
-    return (
-      <main className={styles.screen}>
-        <Skeleton variant="line" width="50%" height="20px" />
-        <Skeleton variant="card" />
-        <Skeleton variant="line" count={2} />
-      </main>
-    );
+    return <FinalSkeleton />;
   }
 
   if (phase === "final_betting") {
@@ -104,6 +101,7 @@ export function FinalView({ code, participantId }: { code: string; participantId
   }
 
   const choice = selected;
+  const cta = finalCtaState({ pending, hasChoice: Boolean(choice) });
   const submit = (): void => {
     if (!choice) return;
     setError(null);
@@ -135,8 +133,15 @@ export function FinalView({ code, participantId }: { code: string; participantId
         ))}
       </div>
       {error ? <p className={styles.error}>{error}</p> : null}
-      <button type="button" className={styles.cta} disabled={pending || !choice} onClick={submit}>
-        Confirmar voto
+      <button
+        type="button"
+        className={`${styles.cta} ${actionButtonClass}`}
+        disabled={cta.disabled}
+        aria-busy={cta.busy}
+        onClick={submit}
+      >
+        {cta.label}
+        {cta.busy ? <ButtonSpinner /> : null}
       </button>
       <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
     </main>

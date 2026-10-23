@@ -1,0 +1,53 @@
+/* Botão de foto do `<PhotoInput>`: o input de arquivo real fica escondido. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Miniatura da foto já enviada (logo/presente/sobremesa). */
+.thumb {
+  width: 100%;
+  max-height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(245, 243, 255, 0.2));
+  background: rgba(245, 243, 255, 0.04);
+}
+
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line, rgba(245, 243, 255, 0.2));
+  border-radius: 12px;
+  background: rgba(245, 243, 255, 0.06);
+  color: var(--text, #f5f3ff);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.button:disabled {
+  opacity: 0.7;
+}
+
+.button[data-status="done"] {
+  border-color: var(--accent, #d4ff3a);
+  color: var(--accent, #d4ff3a);
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger, #ff6b8b);
+}
