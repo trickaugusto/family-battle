@@ -39,6 +39,19 @@
   inset: 0;
 }
 
+/* Área da cena: ocupa a altura útil (1080 menos o trilho quando o chrome está
+   ligado, 1080 cheio nas revelações), definida por --tv-scene-h no shell. A
+   cena é desenhada em 1920×var(--tv-scene-h) e este wrapper a ancora no topo,
+   deixando o trilho de patrocínio reservado embaixo. */
+.sceneArea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: var(--tv-scene-h, 1080px);
+  overflow: hidden;
+}
+
 /* Tela sóbria de vínculo (D14): um botão só, centralizado. */
 .connect {
   position: absolute;

@@ -2,7 +2,7 @@
 
 .screen {
   width: 1920px;
-  height: 1080px;
+  height: var(--tv-scene-h, 1080px);
   box-sizing: border-box;
   background: #0e0c16;
   color: #f5f3ff;
@@ -156,8 +156,10 @@
   height: 96px;
   flex-shrink: 0;
   border-radius: 20px;
-  object-fit: cover;
-  background: #221e33;
+  object-fit: contain;
+  background: #f5f3ff;
+  padding: 10px;
+  box-sizing: border-box;
 }
 
 .goldLogoEmpty {
