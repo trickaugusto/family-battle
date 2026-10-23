@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { validateBet, needsReconfirm, type BetError } from "../../game/bet-rules";
 import { activeBoostOn, type PlannedBoost } from "../../game/boosts";
 import { parseGameConfig } from "../../game/config";
+import { driftAt } from "../../game/drift";
 import { bpToNumeric, quoteOdd } from "../../game/odds";
 import type { Role, Stage } from "../../game/types";
 import { withTx, type Tx } from "../db";
@@ -39,6 +40,8 @@ type OptionCtx = {
   slots: number;
   opensAtMs: number;
   closesAtMs: number;
+  /** Semente escondida da janela; alimenta a oscilação (D19). */
+  seed: number | null;
 };
 
 async function resolve(tx: Tx, authUid: string): Promise<Bound | null> {
@@ -67,10 +70,12 @@ async function lockOption(tx: Tx, optionId: string, battleId: string): Promise<O
     slots: number;
     opens_ms: string;
     closes_ms: string;
+    seed: string | null;
   }>(sql`
     select m.id as market_id, m.stage, m.slots,
            (extract(epoch from w.opens_at) * 1000)::bigint as opens_ms,
-           (extract(epoch from w.closes_at) * 1000)::bigint as closes_ms
+           (extract(epoch from w.closes_at) * 1000)::bigint as closes_ms,
+           w.boost_seed::text as seed
     from market_options mo
     join markets m on m.id = mo.market_id
     join bet_windows w on w.game_id = m.game_id and w.stage = m.stage
@@ -85,6 +90,7 @@ async function lockOption(tx: Tx, optionId: string, battleId: string): Promise<O
     slots: r.slots,
     opensAtMs: Number(r.opens_ms),
     closesAtMs: Number(r.closes_ms),
+    seed: r.seed === null ? null : Number(r.seed),
   };
 }
 
@@ -176,6 +182,8 @@ export function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
         elapsedMs: input.nowMs - opt.opensAtMs,
         boosted,
         stage: opt.stage,
+        // Mesma oscilação que `readOdds` mostrou neste instante.
+        driftPct: opt.seed === null ? 0 : driftAt(opt.seed, input.optionId, input.nowMs - opt.opensAtMs).pct,
       });
 
       if (needsReconfirm(quote.oddBp, input.expectedOddBp)) {

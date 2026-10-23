@@ -13,15 +13,17 @@
 
 ### Task A — núcleo puro (coordenador)
 **Files:** Create `lib/game/drift.ts`, `tests/game/drift.test.ts`; Modify `lib/game/odds.ts` (`quoteOdd` aceita `driftPct`), `tests/game/odds.test.ts`, `lib/ui/odds-view.ts` (`displayOdd` repassa).
-- [ ] RED → GREEN: intervalos entre 5 e 15 s cobrindo a janela; oscilação inteira em [−10, 10]; determinística pela semente; opções diferentes oscilam diferente; `quoteOdd` com `driftPct` 0 igual a antes; limites mínimo/máximo respeitados; pote inicial entre 6 e 14.
+- [x] RED → GREEN: intervalos entre 5 e 15 s cobrindo a janela; oscilação inteira em [−10, 10]; determinística pela semente; opções diferentes oscilam diferente; `quoteOdd` com `driftPct` 0 igual a antes; limites mínimo/máximo respeitados; pote inicial entre 6 e 14.
 
 ### Task B — servidor (coordenador)
 **Files:** Modify `lib/server/phase/effects/open-window.ts`, `lib/server/read/odds.ts`, `lib/server/battle/bet.ts`, `lib/realtime/hooks.ts` + testes em `tests/server`.
-- [ ] RED → GREEN: opções nascem com pote em [6, 14]; `readOdds` devolve `driftPct` por opção e `driftChangesAtMs` na janela, sem expor a semente; `placeBet` trava a odd com a oscilação do instante; aposta com odd que caiu pede reconfirmação.
+- [x] RED → GREEN: opções nascem com pote em [6, 14]; `readOdds` devolve `driftPct` por opção e `driftChangesAtMs` na janela, sem expor a semente; `placeBet` trava a odd com a oscilação do instante; aposta com odd que caiu pede reconfirmação.
+
+**Nota (Task B):** os testes de `readOdds` foram escritos depois da implementação (que entrou junto com o contrato); os de `placeBet` e da abertura foram vistos falhar antes.
 
 ### Task C — UI (workers)
-- [ ] W22 TV: aplicar `driftPct`, setas ↑/↓, avisos de bônus e turbinada.
-- [ ] W23 celular (apostas): aplicar `driftPct` no grid e no bilhete, setas, turbinada piscando.
+- [ ] W22 TV (`ctx_91f9c51a4357`, worktree `odds-tv`): aplicar `driftPct`, setas ↑/↓, avisos de bônus e turbinada.
+- [ ] W23 celular (`ctx_eba9263d7de9`, worktree `odds-celular`): aplicar `driftPct` no grid e no bilhete, setas, turbinada piscando.
 
 ### Task D — fecho
 - [ ] Suíte completa, lint, typecheck, build; D19 no DECISOES; ROADMAP; PR.

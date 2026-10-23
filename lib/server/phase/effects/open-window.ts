@@ -3,10 +3,10 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { sql } from "drizzle-orm";
 
-import { OPTION_SEED } from "../../../game/config";
 import { marketsToOpen, type MarketOptionSpec } from "../../../game/markets";
 import { planBoosts, type BoostTarget } from "../../../game/boosts";
-import { createRng } from "../../../game/rng";
+import { openingStake } from "../../../game/drift";
+import { createRng, type Rng } from "../../../game/rng";
 import type { Stage } from "../../../game/types";
 import type { Tx } from "../../db";
 import { loadEventContext } from "./context";
@@ -38,6 +38,7 @@ async function insertMarket(
   stage: Stage,
   kind: string,
   options: readonly MarketOptionSpec[],
+  rng: Rng,
 ): Promise<BoostTarget[]> {
   const market = await tx.execute<{ id: string }>(sql`
     insert into markets (game_id, stage, kind) values (${battleId}, ${stage}, ${kind}) returning id
@@ -49,7 +50,7 @@ async function insertMarket(
     const key = "key" in opt ? opt.key : null;
     const inserted = await tx.execute<{ id: string }>(sql`
       insert into market_options (market_id, dish_id, key, staked_total, real_staked)
-      values (${marketId}, ${dishId}, ${key}, ${OPTION_SEED}, 0)
+      values (${marketId}, ${dishId}, ${key}, ${openingStake(rng)}, 0)
       returning id
     `);
     targets.push({ marketId, optionId: inserted[0]!.id });
@@ -59,7 +60,7 @@ async function insertMarket(
 
 /**
  * Abre a janela de apostas da fase: cria `bet_windows`, os mercados ligados
- * (`marketsToOpen`), as opções semeadas (`OPTION_SEED`) e as turbinadas
+ * (`marketsToOpen`), as opções com pote inicial sorteado de 6 a 14 (D19) e as turbinadas
  * pré-sorteadas (`planBoosts`, semente própria gravada em `boost_seed`). O
  * voto/questionário já foi fechado pela mudança de fase. Finalistas vêm de
  * `results` (a classificatória já foi revelada).
@@ -87,9 +88,11 @@ export async function applyOpenWindow(
   `);
 
   const specs = marketsToOpen(stage, dishIds, config);
+  // Pote inicial desigual (D19), reproduzível pela semente da janela.
+  const stakeRng = createRng((boostSeed ^ 0x5bd1e995) >>> 0);
   const targets: BoostTarget[] = [];
   for (const spec of specs) {
-    targets.push(...(await insertMarket(tx, battleId, stage, spec.kind, spec.options)));
+    targets.push(...(await insertMarket(tx, battleId, stage, spec.kind, spec.options, stakeRng)));
   }
 
   const boosts = planBoosts({ opensAtMs: nowMs, closesAtMs: nowMs + durationMs, targets }, createRng(boostSeed));

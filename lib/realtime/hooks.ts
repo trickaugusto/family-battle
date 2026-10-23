@@ -16,8 +16,8 @@ import type { GiftsRead } from "../server/read/gifts";
 import type { SponsorsRead } from "../server/read/sponsors";
 import type { ClosingRead } from "../server/read/closing";
 
-/** Turbinada aparece com ≤3s de atraso enquanto a janela de apostas está aberta. */
-const BOOST_POLL_MS = 3_000;
+/** Odds (oscilação de 5 a 15 s, D19) e turbinadas com ≤2 s de atraso enquanto a janela está aberta. */
+const BOOST_POLL_MS = 2_000;
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(path, { cache: "no-store" });
