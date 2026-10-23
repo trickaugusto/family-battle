@@ -8,6 +8,7 @@ import {
   potLine,
   progressLine,
   tvTopOptions,
+  waitingDone,
   waitingLabel,
 } from "../../lib/ui/tv/odds-view";
 
@@ -126,6 +127,24 @@ describe("progressLine", () => {
 
   it("should handle an empty universe", () => {
     expect(progressLine(0, 0)).toBe("0 de 0 já responderam · faltam 0");
+  });
+});
+
+describe("waitingDone", () => {
+  it("should be done when everyone has answered", () => {
+    expect(waitingDone(8, 8)).toBe(true);
+  });
+
+  it("should be done when more answered than counted", () => {
+    expect(waitingDone(9, 8)).toBe(true);
+  });
+
+  it("should not be done while someone is still missing", () => {
+    expect(waitingDone(3, 8)).toBe(false);
+  });
+
+  it("should not be done with an empty universe", () => {
+    expect(waitingDone(0, 0)).toBe(false);
   });
 });
 

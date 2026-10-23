@@ -331,6 +331,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.progressDone {
+  color: #d4ff3a;
+}
+
 .closedStamp {
   font-family: "Bricolage Grotesque", sans-serif;
   font-weight: 800;
