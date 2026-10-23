@@ -102,11 +102,26 @@
   overflow: hidden;
 }
 
+/* Esvaziamento contínuo e fluido dos 5s: a barra encolhe de scaleX(1) a
+   scaleX(0) em tempo linear, começando quando o overlay abre (o cartão
+   remonta por fase, então a animação reinicia sozinha), sincronizado com o
+   fechamento automático de MASTER_SECONDS. */
 .barFill {
   height: 8px;
+  width: 100%;
   background: #0e0c16;
   border-radius: 999px;
-  transition: width 0.25s linear;
+  transform-origin: left center;
+  animation: masterDrain 5s linear forwards;
+}
+
+@keyframes masterDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .foot {
@@ -118,6 +133,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .barFill {
-    transition: none;
+    animation: none;
+    transform: scaleX(1);
   }
 }
