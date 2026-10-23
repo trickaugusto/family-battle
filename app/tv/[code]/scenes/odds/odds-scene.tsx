@@ -8,9 +8,13 @@ import type { Phase, Stage } from "../../../../../lib/game/types";
 import { useClosing, useOdds, useVotes } from "../../../../../lib/realtime/hooks";
 import { Skeleton } from "../../../../_ui/skeleton";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
+import { OddArrow } from "./odd-arrow";
+import { CourageNotice } from "./courage-notice";
+import { TurboNotice } from "./turbo-notice";
 import {
   bettingClosed,
   countdown,
+  optionLabel,
   potLine,
   progressLine,
   tvTopOptions,
@@ -179,6 +183,15 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
 
   const boostedActive = (data?.markets ?? []).some((m) => m.options.some((o) => o.boosted));
 
+  const boostedIds: string[] = [];
+  const labelById: Record<string, string> = {};
+  for (const m of data?.markets ?? []) {
+    for (const o of m.options) {
+      labelById[o.optionId] = optionLabel(o);
+      if (o.boosted) boostedIds.push(o.optionId);
+    }
+  }
+
   // 3) Janela de apostas aberta: a grade de odds.
   return (
     <div className={styles.screen}>
@@ -225,6 +238,9 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
         </div>
       )}
 
+      <CourageNotice bonusPct={bonusPct} />
+      <TurboNotice boostedIds={boostedIds} labelById={labelById} />
+
       <div className={styles.markets}>
         {(data?.markets ?? []).map((m) => {
           const meta = MARKET_META[m.kind] ?? { title: m.kind, desc: "" };
@@ -239,15 +255,18 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
               <div className={styles.rows}>
                 {top.map((r) => (
                   <div
-                    key={`${r.rank}-${r.label}`}
+                    key={r.optionId}
                     className={`${styles.row} ${r.boosted ? styles.rowBoosted : ""}`}
                   >
                     <div className={styles.rowLeft}>
                       <span className={styles.rank}>{r.rank}º</span>
                       <span className={styles.number}>{r.label}</span>
                     </div>
-                    <span className={`${styles.odd} ${r.boosted ? styles.oddBoosted : ""}`}>
-                      {r.odd}
+                    <span className={styles.oddCell}>
+                      <OddArrow oddBp={r.oddBp} />
+                      <span className={`${styles.odd} ${r.boosted ? styles.oddBoosted : ""}`}>
+                        {r.odd}
+                      </span>
                     </span>
                   </div>
                 ))}

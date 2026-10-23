@@ -4,6 +4,9 @@ import type { OddsMarket, OddsOption } from "../../lib/server/read/odds";
 import {
   bettingClosed,
   countdown,
+  courageDropNotice,
+  newlyBoosted,
+  oddTrend,
   optionLabel,
   potLine,
   progressLine,
@@ -21,6 +24,7 @@ function option(dishNumber: number | null, stakedTotal: number, boosted = false)
     stakedTotal,
     realStaked: stakedTotal,
     boosted,
+    driftPct: 0,
   };
 }
 
@@ -70,12 +74,35 @@ describe("tvTopOptions", () => {
       stage: "final",
       slots: 1,
       options: [
-        { optionId: "ot", dishId: null, dishNumber: null, key: "tight", stakedTotal: 10, realStaked: 10, boosted: false },
-        { optionId: "ob", dishId: null, dishNumber: null, key: "blowout", stakedTotal: 40, realStaked: 40, boosted: false },
+        { optionId: "ot", dishId: null, dishNumber: null, key: "tight", stakedTotal: 10, realStaked: 10, boosted: false, driftPct: 0 },
+        { optionId: "ob", dishId: null, dishNumber: null, key: "blowout", stakedTotal: 40, realStaked: 40, boosted: false, driftPct: 0 },
       ],
     };
     const top = tvTopOptions(marginMarket, 2);
     expect(top.map((o) => o.label).sort()).toEqual(["Apertada", "Lavada"]);
+  });
+
+  it("should apply each option's drift to the displayed odd and the ranking", () => {
+    // Two nearly-tied pools: #1 (pool 20) is just above #2 (pool 22) at drift 0.
+    const noDrift: OddsMarket = {
+      marketId: "md",
+      kind: "leader",
+      stage: "qualif",
+      slots: 1,
+      options: [option(1, 20), option(2, 22)],
+    };
+    expect(tvTopOptions(noDrift, 2).map((o) => o.number)).toEqual([1, 2]);
+
+    // Drift #1 down 10% and #2 up 10%: the ranking flips.
+    const withDrift: OddsMarket = {
+      ...noDrift,
+      options: [
+        { ...option(1, 20), driftPct: -10 },
+        { ...option(2, 22), driftPct: 10 },
+      ],
+    };
+    const top = tvTopOptions(withDrift, 2);
+    expect(top.map((o) => o.number)).toEqual([2, 1]);
   });
 });
 
@@ -157,7 +184,7 @@ describe("optionLabel", () => {
       key: null,
       stakedTotal: 0,
       realStaked: 0,
-      boosted: false,
+      boosted: false, driftPct: 0,
     };
   }
 
@@ -169,7 +196,7 @@ describe("optionLabel", () => {
       key,
       stakedTotal: 0,
       realStaked: 0,
-      boosted: false,
+      boosted: false, driftPct: 0,
     };
   }
 
@@ -205,5 +232,65 @@ describe("bettingClosed", () => {
 
   it("should stay open without a known close time", () => {
     expect(bettingClosed("qualif_betting", null, 2_000)).toBe(false);
+  });
+});
+
+describe("oddTrend", () => {
+  it("should point up when the odd rose from the previous reading", () => {
+    expect(oddTrend(30_000, 31_000)).toBe("up");
+  });
+
+  it("should point down when the odd fell from the previous reading", () => {
+    expect(oddTrend(31_000, 30_000)).toBe("down");
+  });
+
+  it("should show no arrow when the odd did not change", () => {
+    expect(oddTrend(30_000, 30_000)).toBeNull();
+  });
+
+  it("should show no arrow on the first reading", () => {
+    expect(oddTrend(null, 30_000)).toBeNull();
+  });
+});
+
+describe("courageDropNotice", () => {
+  it("should announce the new step when the courage bonus drops", () => {
+    expect(courageDropNotice(30, 20)).toBe("Bônus de coragem caiu pra 20%");
+    expect(courageDropNotice(20, 10)).toBe("Bônus de coragem caiu pra 10%");
+  });
+
+  it("should announce the end when the courage bonus reaches zero", () => {
+    expect(courageDropNotice(10, 0)).toBe("Acabou o bônus de coragem");
+  });
+
+  it("should stay silent when the step did not change", () => {
+    expect(courageDropNotice(30, 30)).toBeNull();
+    expect(courageDropNotice(0, 0)).toBeNull();
+  });
+
+  it("should stay silent when the bonus did not fall", () => {
+    expect(courageDropNotice(20, 30)).toBeNull();
+  });
+});
+
+describe("newlyBoosted", () => {
+  it("should list options that just became boosted", () => {
+    expect(newlyBoosted(["a"], ["a", "b"])).toEqual(["b"]);
+  });
+
+  it("should ignore options that were already boosted", () => {
+    expect(newlyBoosted(["a", "b"], ["a", "b"])).toEqual([]);
+  });
+
+  it("should ignore options whose boost ended", () => {
+    expect(newlyBoosted(["a", "b"], ["a"])).toEqual([]);
+  });
+
+  it("should list every new boost from an empty start", () => {
+    expect(newlyBoosted([], ["x", "y"])).toEqual(["x", "y"]);
+  });
+
+  it("should return nothing when nothing is boosted", () => {
+    expect(newlyBoosted([], [])).toEqual([]);
   });
 });

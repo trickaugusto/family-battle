@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { placeBet } from "../../../lib/server/battle/bet";
-import { BP } from "../../../lib/game/odds";
+import { BP, quoteOdd } from "../../../lib/game/odds";
+import { driftAt } from "../../../lib/game/drift";
 
 const NOW = 1_700_000_000_000;
 
@@ -100,6 +101,26 @@ afterAll(async () => {
 });
 
 describe("placeBet", () => {
+  it("should lock the odd with the drift of the interval of the bet", async () => {
+    const { env, bettor } = await seedQualifMarket();
+    const SEED = 987_654_321;
+    await queryTestDb(`update bet_windows set boost_seed = ${SEED} where game_id = '${env.battleId}'`);
+    const elapsed = 30_000;
+    const drift = driftAt(SEED, env.options[0]!, elapsed).pct;
+    const expected = quoteOdd({ marketTotal: 30, optionTotal: 10, slots: 1, stake: 50, elapsedMs: elapsed, boosted: false, driftPct: drift });
+    const result = await placeBet({
+      authUid: bettor.authUid,
+      optionId: env.options[0]!,
+      stake: 50,
+      expectedOddBp: BP,
+      idempotencyKey: randomUUID(),
+      nowMs: NOW,
+    });
+    expect(result.ok).toBe(true);
+    const [bet] = await queryTestDb<{ locked_odd: string }>(`select locked_odd::text from bets where participant_id = '${bettor.participantId}'`);
+    expect(Math.round(Number(bet!.locked_odd) * BP)).toBe(expected.oddBp);
+  });
+
   it("should lock a ticket, debit the stake and bump the option totals", async () => {
     const { env, bettor } = await seedQualifMarket();
     const result = await placeBet({

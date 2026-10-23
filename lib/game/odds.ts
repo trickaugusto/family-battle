@@ -20,6 +20,8 @@ export interface OddQuoteInput {
   boosted: boolean;
   /** Fase da aposta: a final comprime a janela do bônus de coragem. */
   stage?: Stage;
+  /** Oscilação do intervalo atual, inteiro em [−10, 10] (D19). Padrão 0. */
+  driftPct?: number;
 }
 
 /** Cortes do bônus de coragem por fase (ms): a final usa metade do tempo. */
@@ -61,16 +63,17 @@ function assertInt(name: string, value: number, min: number): void {
  * floor((M+s)·10000·(100+bônus)·num / (vagas·(O+s)·100·den)), depois o clamp.
  */
 export function quoteOdd(input: OddQuoteInput): OddQuote {
-  const { marketTotal, optionTotal, slots, stake, elapsedMs, boosted, stage = "qualif" } = input;
+  const { marketTotal, optionTotal, slots, stake, elapsedMs, boosted, stage = "qualif", driftPct = 0 } = input;
   assertInt("marketTotal", marketTotal, 1);
   assertInt("optionTotal", optionTotal, 1);
   assertInt("slots", slots, 1);
   assertInt("stake", stake, 0);
+  if (!Number.isInteger(driftPct) || Math.abs(driftPct) > 100) throw new RangeError(`oscilação inválida: ${driftPct}`);
 
   const bonusPct = courageBonusPct(elapsedMs, stage);
   const [num, den] = boosted ? [3, 2] : [1, 1];
-  const numerator = (marketTotal + stake) * BP * (100 + bonusPct) * num;
-  const denominator = slots * (optionTotal + stake) * 100 * den;
+  const numerator = (marketTotal + stake) * BP * (100 + bonusPct) * (100 + driftPct) * num;
+  const denominator = slots * (optionTotal + stake) * 100 * 100 * den;
   const raw = Math.floor(numerator / denominator);
 
   const max = boosted ? ODD_MAX_BOOSTED_BP : ODD_MAX_BP;

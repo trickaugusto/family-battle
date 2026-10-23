@@ -11,11 +11,15 @@ import type { Phase, Stage } from "../../game/types";
 /** Uma linha do top 3 de um mercado: posição, número da degustação e odd. */
 export interface TvTopOption {
   rank: number;
+  /** Id da opção, pra o cliente rastrear a leitura anterior e a seta ↑/↓. */
+  optionId: string;
   number: number | null;
   /** Rótulo pronto da opção ("#3" pra prato, "Apertada"/"Lavada" pra margem). */
   label: string;
   /** Odd formatada ("9,00x"). */
   odd: string;
+  /** Odd exibida em pontos-base (pra comparar com a leitura anterior). */
+  oddBp: number;
   /** Turbinada ativa nesta opção agora. */
   boosted: boolean;
 }
@@ -60,8 +64,9 @@ export function tvTopOptions(market: OddsMarket, n = 3): TvTopOption[] {
       elapsedMs: SETTLED_ELAPSED_MS,
       boosted: o.boosted,
       stage,
+      driftPct: o.driftPct,
     });
-    return { oddBp, number: o.dishNumber, label: optionLabel(o), boosted: o.boosted };
+    return { oddBp, optionId: o.optionId, number: o.dishNumber, label: optionLabel(o), boosted: o.boosted };
   });
 
   scored.sort((a, b) => {
@@ -74,9 +79,11 @@ export function tvTopOptions(market: OddsMarket, n = 3): TvTopOption[] {
 
   return scored.slice(0, n).map((s, i) => ({
     rank: i + 1,
+    optionId: s.optionId,
     number: s.number,
     label: s.label,
     odd: formatOdd(s.oddBp),
+    oddBp: s.oddBp,
     boosted: s.boosted,
   }));
 }
@@ -146,4 +153,37 @@ export function bettingClosed(phase: Phase, closesAtMs: number | null, nowMs: nu
   if (!BETTING_PHASES[phase]) return false;
   if (closesAtMs === null) return false;
   return nowMs >= closesAtMs;
+}
+
+/**
+ * Direção da seta ao lado da odd: "up" quando subiu, "down" quando caiu em
+ * relação à leitura anterior. Null na primeira leitura (`prevBp` nulo) ou sem
+ * mudança — nada de seta. Compara pontos-base inteiros, sem tolerância.
+ */
+export function oddTrend(prevBp: number | null, nextBp: number): "up" | "down" | null {
+  if (prevBp === null || prevBp === nextBp) return null;
+  return nextBp > prevBp ? "up" : "down";
+}
+
+/**
+ * Aviso grande e passageiro quando o degrau do bônus de coragem cai
+ * (30→20→10→0, ver `courageBonusPct`). Null quando o degrau não mudou ou subiu
+ * (não acontece no relógio real). Ao chegar a 0, anuncia o fim; nos outros
+ * degraus, o novo valor.
+ */
+export function courageDropNotice(prevPct: number, nextPct: number): string | null {
+  if (nextPct >= prevPct) return null;
+  if (nextPct === 0) return "Acabou o bônus de coragem";
+  return `Bônus de coragem caiu pra ${nextPct}%`;
+}
+
+/**
+ * Ids das opções que acabaram de virar turbinadas: estão em `next` mas não
+ * estavam em `prev` (ambos listas de optionIds turbinados agora). Preserva a
+ * ordem de `next`. Vazio quando nada entrou (inclusive quando turbinadas só
+ * terminaram).
+ */
+export function newlyBoosted(prev: string[], next: string[]): string[] {
+  const before = new Set(prev);
+  return next.filter((id) => !before.has(id));
 }

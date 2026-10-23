@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { authedClient, authUid } from "../../rls/helpers";
 import { readOdds } from "../../../lib/server/read/odds";
+import { driftAt } from "../../../lib/game/drift";
 import { readWallet } from "../../../lib/server/read/wallet";
 import { readVotes } from "../../../lib/server/read/votes";
 import { readMe } from "../../../lib/server/read/me";
@@ -75,6 +76,29 @@ afterAll(async () => {
 });
 
 describe("readOdds", () => {
+  it("should expose the drift of the current interval and when it changes, never the seed", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "qualif_betting");
+    const SEED = 555_000_111;
+    await queryTestDb(`update bet_windows set boost_seed = ${SEED}, opens_at = now() - interval '20 seconds' where game_id = '${env.battleId}'`);
+    const odds = await readOdds(client, env.code);
+    const opt = odds!.markets[0]!.options[0]!;
+    const elapsed = odds!.serverNowMs - odds!.window!.opensAtMs;
+    const expected = driftAt(SEED, opt.optionId, elapsed);
+    expect(opt.driftPct).toBe(expected.pct);
+    expect(odds!.window!.driftChangesAtMs).toBe(odds!.window!.opensAtMs + expected.changesAtMs);
+    expect(JSON.stringify(odds)).not.toContain(String(SEED));
+  });
+
+  it("should not drift without an open window", async () => {
+    const client = await authedClient();
+    const env = await seedBound(client, "qualif_betting");
+    await queryTestDb(`update bet_windows set boost_seed = 1, opens_at = now() - interval '20 minutes', closes_at = now() - interval '1 minute' where game_id = '${env.battleId}'`);
+    const odds = await readOdds(client, env.code);
+    expect(odds!.markets[0]!.options[0]!.driftPct).toBe(0);
+    expect(odds!.window!.driftChangesAtMs).toBeNull();
+  });
+
   it("should return the markets, options and window with a server clock", async () => {
     const client = await authedClient();
     const env = await seedBound(client, "qualif_betting");

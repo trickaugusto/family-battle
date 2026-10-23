@@ -102,7 +102,7 @@ describe("advancePhase to qualif_betting", () => {
     expect(await marketKinds(env.battleId, "qualif")).toEqual(["lantern", "leader", "runner_up"]);
   });
 
-  it("should seed each option with staked_total 10 and one option per dish per market", async () => {
+  it("should seed each option with 6 to 14 coins and one option per dish per market", async () => {
     const env = await seedEvent("tasting");
     for (let i = 1; i <= 5; i += 1) await addDish(env, i);
     await advanceTo(env, "qualif_betting");
@@ -112,7 +112,8 @@ describe("advancePhase to qualif_betting", () => {
        where m.game_id = '${env.battleId}' and m.kind = 'leader'`,
     );
     expect(rows).toHaveLength(5);
-    expect(rows.every((r) => r.staked_total === 10)).toBe(true);
+    expect(rows.every((r) => r.staked_total >= 6 && r.staked_total <= 14)).toBe(true);
+    expect(new Set(rows.map((r) => r.staked_total)).size).toBeGreaterThan(1);
   });
 
   it("should store a boost seed on the window", async () => {

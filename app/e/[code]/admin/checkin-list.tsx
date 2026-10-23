@@ -43,6 +43,9 @@ export function CheckinList({ code, identity }: { code: string; identity: string
       <p className={styles.statusLabel}>
         {confirmed} de {dishes.length} confirmados
       </p>
+      <p className={styles.tastingHint}>
+        Os números da degustação saem quando você começar a degustação; aí aparece a mesa com qual número vai em qual prato.
+      </p>
       {dishes.map((d) => {
         const confirmBusy = pending && busy?.dishId === d.dishId && busy.action === "confirm";
         const absentBusy = pending && busy?.dishId === d.dishId && busy.action === "absent";

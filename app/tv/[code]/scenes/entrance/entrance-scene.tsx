@@ -74,17 +74,16 @@ export default async function EntranceScene({ code }: TvSceneProps) {
           </div>
           {entrance ? (
             <div className={styles.sponsorSeal}>
-              <div
-                className={styles.sponsorLogo}
-                style={
-                  entrance.logoUrl
-                    ? { backgroundImage: `url(${entrance.logoUrl})` }
-                    : undefined
-                }
-                role="img"
-                aria-label={entrance.name}
-              >
-                {entrance.logoUrl ? null : "[logo]"}
+              <div className={styles.sponsorLogo}>
+                {entrance.logoUrl ? (
+                  <img
+                    className={styles.sponsorLogoImg}
+                    src={entrance.logoUrl}
+                    alt={entrance.name}
+                  />
+                ) : (
+                  <span className={styles.sponsorLogoEmpty}>[logo]</span>
+                )}
               </div>
               <div className={styles.sponsorText}>
                 <div className={styles.sponsorKicker}>A ENTRADA É UM OFERECIMENTO DE</div>

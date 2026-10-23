@@ -102,6 +102,65 @@
 
 .optBoosted {
   border-color: var(--pink);
+  animation: turboPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes turboPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pink) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 0%, transparent);
+  }
+}
+
+.trend {
+  margin-left: 2px;
+  font-size: 13px;
+  vertical-align: super;
+}
+
+.trendUp {
+  color: var(--accent);
+}
+
+.trendDown {
+  color: var(--error);
+}
+
+.optSelected .trendUp,
+.optSelected .trendDown {
+  color: var(--bg);
+}
+
+.turboNotice {
+  background: var(--pill-gold-bg);
+  color: var(--pink);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  animation: turboNoticeIn 0.25s ease-out;
+}
+
+@keyframes turboNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optBoosted,
+  .turboNotice {
+    animation: none;
+  }
 }
 
 .optLabel {

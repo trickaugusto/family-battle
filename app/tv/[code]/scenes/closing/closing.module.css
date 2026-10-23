@@ -1,6 +1,6 @@
 .screen {
   width: 1920px;
-  height: 1080px;
+  height: var(--tv-scene-h, 1080px);
   box-sizing: border-box;
   background: #0e0c16;
   color: #f5f3ff;

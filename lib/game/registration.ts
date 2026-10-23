@@ -4,7 +4,8 @@
  * transação, da unicidade do nome e dos bônus tardios.
  */
 
-import type { Role } from "./types";
+import { isAtOrAfter } from "./phases";
+import type { Phase, Role } from "./types";
 
 const MAX_NAME = 40;
 
@@ -25,4 +26,14 @@ export function roleFromChoice(choice: RoleChoice): {
   return choice === "cook"
     ? { role: "cook", cookStatus: "active" }
     : { role: "guest", cookStatus: null };
+}
+
+/**
+ * Pode se cadastrar com essa escolha nesta fase? Cozinheiro só no `setup` (a
+ * inscrição fecha antes do sorteio); quem só come e vota entra até o evento
+ * encerrar. Mesma regra no servidor e na tela de cadastro.
+ */
+export function canSignupAs(choice: RoleChoice, phase: Phase): boolean {
+  if (choice === "cook") return phase === "setup";
+  return !isAtOrAfter(phase, "closed");
 }
