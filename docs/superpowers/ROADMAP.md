@@ -57,7 +57,7 @@ Controle de andamento do MVP (Natal 2026). Qualquer sessão nova começa por aqu
 > | --- | --- | --- | --- | --- |
 > | W19 | Cadastros: textos que não cabem, foto já enviada no `<PhotoInput>` (`currentUrl`), "Salvo ✓" nos troféus, aviso de não pago | `ctx_091ecedee5b2` | `ajuste2-cadastros-fotos` | em andamento |
 > | W20 | TV centralizada/escalada em qualquer monitor, margem colada, estado "todo mundo respondeu" | `ctx_a264fd636929` | `ajuste2-tv-odds` | em andamento |
-> | W21 | TV sem texto piscando nas revelações, "VENDAS E REVENDAS" legível | `ctx_dbcc7c04d443` | `ajuste2-tv-cenas` | em andamento |
+> | W21 | TV sem texto piscando nas revelações, "VENDAS E REVENDAS" legível | `ctx_dbcc7c04d443` | `ajuste2-tv-cenas` | **mergeado** |
 >
 > **Em aberto com o usuário:** odds mais dinâmicas (variação a cada X segundos) — muda regra do jogo, aguardando decisão.
 >
