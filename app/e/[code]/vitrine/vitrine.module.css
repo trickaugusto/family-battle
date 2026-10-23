@@ -134,6 +134,7 @@
   justify-content: center;
   text-align: center;
   object-fit: cover;
+  object-position: center;
 }
 
 /* Quando é uma foto de verdade (um <img>), sem borda tracejada. */
