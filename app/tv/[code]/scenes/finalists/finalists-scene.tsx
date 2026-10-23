@@ -18,10 +18,11 @@ import styles from "./finalists.module.css";
  * (step 0) o número e a nota dos finalistas nem são renderizados — a TV é uma
  * tela só, então o dado não pode sair adiantado no HTML.
  *
- * Drama (mesma pegada do "VENDIDO!" do leilão): ao entrar, o título pulsa no
- * suspense; ao revelar, os cartões acendem **um de cada vez** (stagger) crescendo,
- * e no instante da revelação sobe uma chuva de confete determinística. Tudo
- * respeita `prefers-reduced-motion` (troca seca, sem movimento).
+ * Drama (mesma pegada do "VENDIDO!" do leilão): ao entrar, o título faz **uma**
+ * entrada (sem loop — não pisca); ao revelar, os cartões acendem **um de cada
+ * vez** (stagger) crescendo, e no instante da revelação sobe uma chuva de
+ * confete determinística. Tudo respeita `prefers-reduced-motion` (troca seca,
+ * sem movimento).
  */
 export default function FinalistsScene({ code, identity, revealStep }: TvSceneProps) {
   const reveal = useReveal(code, identity);
@@ -64,18 +65,14 @@ export default function FinalistsScene({ code, identity, revealStep }: TvScenePr
           className={styles.headline}
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
           animate={
-            reduce
-              ? { opacity: 1 }
-              : revealed
-                ? { opacity: 1, scale: 1 }
-                : { opacity: 1, scale: [1, 1.04, 1] }
+            reduce ? { opacity: 1 } : revealed ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1 }
           }
           transition={
             reduce
               ? { duration: 0.3 }
               : revealed
                 ? { type: "spring", stiffness: 320, damping: 20 }
-                : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+                : { duration: 0.5, ease: "easeOut" }
           }
         >
           {finalistsHeadline(step)}
