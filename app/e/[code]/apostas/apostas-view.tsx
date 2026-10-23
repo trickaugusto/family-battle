@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 
 import type { Stage } from "../../../../lib/game/types";
@@ -13,10 +13,14 @@ import {
   slipOddComparison,
 } from "../../../../lib/ui/odds-view";
 import { canStartBet, stepStake } from "../../../../lib/ui/stake-stepper";
-import { MARKET_LABEL, optionLabel } from "../../../../lib/ui/bet-ticket-view";
-import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
+import { MARKET_LABEL } from "../../../../lib/ui/bet-ticket-view";
 import { Skeleton } from "../../../_ui/skeleton";
 import { apostasCtaState } from "./apostas-cta";
+import { ApostasAvisos } from "./apostas-avisos";
+import { ApostasGrid } from "./apostas-grid";
+import { ApostasSlip } from "./apostas-slip";
+import { useOddTrends } from "./use-odd-trends";
+import { useTurboNotice } from "./use-turbo-notice";
 import { placeBetAction } from "../../../../lib/server/actions/battle";
 import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useMe, useOdds, useWallet } from "../../../../lib/realtime/hooks";
@@ -35,6 +39,8 @@ export function ApostasView({ code, participantId }: { code: string; participant
   const [stake, setStake] = useState(10);
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+  // Odd nova devolvida num reconfirm: enquanto setada, o botão vira "Travar a X?".
+  const [reconfirmOddBp, setReconfirmOddBp] = useState<number | null>(null);
 
   const markets = odds.data?.markets ?? [];
   const win = odds.data?.window ?? null;
@@ -47,6 +53,31 @@ export function ApostasView({ code, participantId }: { code: string; participant
   const myBetMarketIds = new Set((me.data?.bets ?? []).map((b) => b.marketId));
   const windowClosed = win ? nowMs >= win.closesAtMs : false;
   const finalBarred = win?.stage === "final" && (me.data?.isFinalist ?? false);
+
+  const marketTotal = current ? current.options.reduce((s, o) => s + o.stakedTotal, 0) || OPTION_SEED : OPTION_SEED;
+  // Odds exibidas (com driftPct) por opção, pra alimentar as setas ↑/↓.
+  const oddByOption = useMemo(() => {
+    const map = new Map<string, number>();
+    if (current) {
+      for (const o of current.options) {
+        map.set(
+          o.optionId,
+          displayOdd({
+            marketTotal,
+            optionTotal: o.stakedTotal,
+            slots: current.slots,
+            elapsedMs,
+            boosted: o.boosted,
+            stage,
+            driftPct: o.driftPct,
+          }),
+        );
+      }
+    }
+    return map;
+  }, [current, marketTotal, elapsedMs, stage]);
+  const trends = useOddTrends(oddByOption);
+  const turboNotice = useTurboNotice(current?.options ?? [], current?.marketId ?? "");
 
   // Espera o dado da pessoa atual (odds + meu bilhete + carteira) antes de
   // renderizar, pra que uma troca de pessoa nunca mostre o estado de outra.
@@ -81,9 +112,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
     );
   }
 
-  const marketTotal = current.options.reduce((s, o) => s + o.stakedTotal, 0) || OPTION_SEED;
   const alreadyBet = myBetMarketIds.has(current.marketId);
-
   const balance = wallet.data?.balance ?? null;
   const canBet = canStartBet(balance);
   // Mantém o stake dentro da faixa quando o saldo muda (ex.: depois de apostar).
@@ -98,35 +127,58 @@ export function ApostasView({ code, participantId }: { code: string; participant
         elapsedMs,
         boosted: selectedOpt.boosted,
         stage,
+        driftPct: selectedOpt.driftPct,
       })
     : null;
   // A odd que trava (e vai como expectedOddBp) é a já com a sua aposta — igual ao servidor.
   const slipOddBp = slipOdds?.stakedOddBp ?? null;
   const insufficient = !canBet || !canPlaceBet({ stake: safeStake, balance });
-  const cta = apostasCtaState({ pending, selectedOption, insufficient, slipOddBp, stake: safeStake });
+  const cta = apostasCtaState({ pending, selectedOption, insufficient, slipOddBp, stake: safeStake, reconfirmOddBp });
+
+  const stepStakeBy = (delta: number): void => {
+    setStake((s) => stepStake({ current: s, delta, balance }));
+    setReconfirmOddBp(null);
+  };
+
+  const selectOption = (optionId: string): void => {
+    setSelectedOption(optionId);
+    setReconfirmOddBp(null);
+  };
+
+  const switchMarket = (kind: string): void => {
+    setActiveMarket(kind);
+    setSelectedOption(null);
+    setReconfirmOddBp(null);
+  };
 
   const submit = (): void => {
     if (!selectedOption || slipOddBp === null || !canBet) return;
+    // Num reconfirm pendente, trava na odd nova que o servidor devolveu; senão,
+    // na odd do slip (ambas já com driftPct — a mesma conta do servidor).
+    const expectedOddBp = reconfirmOddBp ?? slipOddBp;
     setMessage(null);
     startTransition(async () => {
       const result = await placeBetAction(code, {
         optionId: selectedOption,
         stake: safeStake,
-        expectedOddBp: slipOddBp,
+        expectedOddBp,
         idempotencyKey: crypto.randomUUID(),
       });
       if (result.ok) {
         setSelectedOption(null);
+        setReconfirmOddBp(null);
         void odds.refetch();
         void me.refetch();
         void wallet.refetch();
         return;
       }
       if (result.reason === "reconfirm") {
-        setMessage(`A odd mudou para ${formatOdd(result.oddBp)}. Confirme de novo.`);
+        setReconfirmOddBp(result.oddBp);
+        setMessage(`A odd mudou para ${formatOdd(result.oddBp)}. Toque de novo pra travar nela.`);
         void odds.refetch();
         return;
       }
+      setReconfirmOddBp(null);
       setMessage(betReasonText(result.reason));
     });
   };
@@ -140,12 +192,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
         <span className={styles.balance}>◉ {wallet.data?.balance ?? "—"}</span>
       </header>
 
-      {banner ? (
-        <div className={styles.courage}>
-          <span>Bônus de coragem +{banner.pct}%</span>
-          <span>cai em {Math.max(0, Math.ceil(banner.dropsInMs / 1000))}s</span>
-        </div>
-      ) : null}
+      <ApostasAvisos banner={banner} turboNotice={turboNotice} />
 
       <nav className={styles.tabs}>
         {markets.map((m) => (
@@ -153,10 +200,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
             key={m.marketId}
             type="button"
             className={`${styles.tab} ${m.kind === current.kind ? styles.tabActive : ""}`}
-            onClick={() => {
-              setActiveMarket(m.kind);
-              setSelectedOption(null);
-            }}
+            onClick={() => switchMarket(m.kind)}
           >
             {MARKET_LABEL[m.kind]?.tab ?? m.kind}
             {myBetMarketIds.has(m.marketId) ? " ✓" : ""}
@@ -166,24 +210,17 @@ export function ApostasView({ code, participantId }: { code: string; participant
 
       <p className={styles.desc}>{MARKET_LABEL[current.kind]?.desc ?? ""}</p>
 
-      <div className={styles.grid}>
-        {current.options.map((o) => (
-          <button
-            key={o.optionId}
-            type="button"
-            disabled={alreadyBet}
-            className={`${styles.optCard} ${selectedOption === o.optionId ? styles.optSelected : ""} ${o.boosted ? styles.optBoosted : ""}`}
-            aria-label={`${optionLabel(o)}, odd ${formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted, stage }))}`}
-            onClick={() => setSelectedOption(o.optionId)}
-          >
-            <span className={styles.optLabel}>{optionLabel(o)}</span>
-            <span className={styles.optOdd}>
-              {formatOdd(displayOdd({ marketTotal, optionTotal: o.stakedTotal, slots: current.slots, elapsedMs, boosted: o.boosted, stage }))}
-            </span>
-            {o.boosted ? <span className={styles.turbo}>TURBO</span> : null}
-          </button>
-        ))}
-      </div>
+      <ApostasGrid
+        options={current.options}
+        marketTotal={marketTotal}
+        slots={current.slots}
+        elapsedMs={elapsedMs}
+        stage={stage}
+        selectedOption={selectedOption}
+        alreadyBet={alreadyBet}
+        trends={trends}
+        onSelect={selectOption}
+      />
 
       {alreadyBet ? (
         <div className={styles.ticket}>
@@ -191,52 +228,15 @@ export function ApostasView({ code, participantId }: { code: string; participant
           <p className={styles.ticketNote}>1 opção por mercado. Não dá pra trocar nem cancelar.</p>
         </div>
       ) : (
-        <div className={styles.slip}>
-          <div className={styles.slipTop}>
-            <span>{selectedOption ? "Odd já com a sua aposta e o bônus" : "Escolha uma opção"}</span>
-            <span className={styles.slipOdd}>{slipOddBp !== null ? formatOdd(slipOddBp) : "—"}</span>
-          </div>
-          {slipOdds ? (
-            <div className={styles.slipExplain}>
-              <span className={styles.slipCompare}>
-                Odd agora {formatOdd(slipOdds.listOddBp)} → com a sua aposta {formatOdd(slipOdds.stakedOddBp)}
-              </span>
-              <span className={styles.slipHint}>
-                Sua aposta entra no pote; quanto mais você põe, menor a sua odd.
-              </span>
-            </div>
-          ) : null}
-          <div className={styles.stepper}>
-            <button
-              type="button"
-              aria-label="Diminuir aposta"
-              onClick={() => setStake((s) => stepStake({ current: s, delta: -10, balance }))}
-            >
-              −
-            </button>
-            <span className={styles.stake}>
-              {safeStake}
-              <small>moedas · 10 a 100</small>
-            </span>
-            <button
-              type="button"
-              aria-label="Aumentar aposta"
-              onClick={() => setStake((s) => stepStake({ current: s, delta: 10, balance }))}
-            >
-              +
-            </button>
-          </div>
-          <button
-            type="button"
-            className={`${styles.cta} ${actionButtonClass}`}
-            disabled={cta.disabled}
-            aria-busy={cta.busy}
-            onClick={submit}
-          >
-            {cta.label}
-            {cta.busy ? <ButtonSpinner /> : null}
-          </button>
-        </div>
+        <ApostasSlip
+          selectedOption={selectedOption}
+          slipOddBp={slipOddBp}
+          slipOdds={slipOdds}
+          stake={safeStake}
+          cta={cta}
+          onStep={stepStakeBy}
+          onSubmit={submit}
+        />
       )}
 
       {message ? <p className={styles.message}>{message}</p> : null}

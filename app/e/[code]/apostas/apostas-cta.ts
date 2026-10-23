@@ -1,4 +1,5 @@
 import { payout } from "../../../../lib/game/odds";
+import { formatOdd } from "../../../../lib/ui/odds-view";
 import { buttonState, type ButtonState } from "../../../../lib/ui/button-state";
 
 export interface ApostasCtaInput {
@@ -10,15 +11,29 @@ export interface ApostasCtaInput {
   slipOddBp: number | null;
   /** Moedas apostadas. */
   stake: number;
+  /**
+   * Odd nova que o servidor devolveu num `reconfirm` (D19): a oscilação mudou
+   * no meio do toque. Quando presente, o botão pede pra travar nela ("Travar a
+   * 2,10x?") e um toque confirma. null quando não há reconfirmação pendente.
+   */
+  reconfirmOddBp?: number | null;
 }
 
 /**
  * Rótulo ocioso do botão principal de apostas (sem JSX, sem I/O). Decide entre
- * convidar a tocar numa opção, avisar saldo insuficiente ou mostrar o payout.
+ * convidar a tocar numa opção, avisar saldo insuficiente, pedir a
+ * reconfirmação da odd nova ou mostrar o payout.
  */
-export function apostasCtaLabel({ selectedOption, insufficient, slipOddBp, stake }: ApostasCtaInput): string {
+export function apostasCtaLabel({
+  selectedOption,
+  insufficient,
+  slipOddBp,
+  stake,
+  reconfirmOddBp = null,
+}: ApostasCtaInput): string {
   if (!selectedOption) return "Toque numa opção";
   if (insufficient) return "Saldo insuficiente";
+  if (reconfirmOddBp !== null) return `Travar a ${formatOdd(reconfirmOddBp)}?`;
   if (slipOddBp === null) return "Toque numa opção";
   return `Travar aposta · paga ${payout(stake, slipOddBp)}`;
 }
