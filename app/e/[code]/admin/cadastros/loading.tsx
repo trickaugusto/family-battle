@@ -15,10 +15,10 @@ export default function CadastrosLoading() {
       </header>
 
       <div className={styles.tabs}>
-        <Skeleton variant="line" height="44px" />
-        <Skeleton variant="line" height="44px" />
-        <Skeleton variant="line" height="44px" />
-        <Skeleton variant="line" height="44px" />
+        <Skeleton variant="line" width="110px" height="44px" />
+        <Skeleton variant="line" width="118px" height="44px" />
+        <Skeleton variant="line" width="100px" height="44px" />
+        <Skeleton variant="line" width="100px" height="44px" />
       </div>
 
       <div className={styles.poolHeader}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { fitWithin, isAcceptedImage } from "../../lib/ui/image-file";
 import { photoButtonLabel, type PhotoStatus } from "../../lib/ui/photo-input-label";
@@ -16,6 +16,13 @@ export interface PhotoInputProps {
   kind: PhotoKind;
   /** Id da linha dona da foto: patrocinador, presente ou prato. */
   targetId: string;
+  /**
+   * URL assinada da foto já enviada (logo/presente/sobremesa), quando existe.
+   * Com ela o botão vira "Trocar foto" e a miniatura aparece de cara; sem ela,
+   * o fluxo é o de sempre ("Escolher foto"). Opcional pra não quebrar quem já
+   * usa o componente sem passar nada.
+   */
+  currentUrl?: string | null;
   /** Chamado depois do upload e da gravação do caminho no servidor. */
   onUploaded?: (path: string) => void;
 }
@@ -65,12 +72,24 @@ function toJpeg(img: HTMLImageElement): Promise<Blob> {
  * nunca escolhe onde grava. Estados: "Escolher foto" → "Enviando…" → "Foto
  * enviada ✓"; erro vira mensagem no lugar, sem `alert`.
  */
-export function PhotoInput({ code, kind, targetId, onUploaded }: PhotoInputProps) {
+export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded }: PhotoInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<PhotoStatus>("idle");
   const [error, setError] = useState<string | null>(null);
+  // Blob local do upload recém-concluído: mostra a miniatura nova na hora, sem
+  // esperar a releitura do servidor trazer a URL assinada.
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
+
+  // Revoga o blob ao trocar de preview ou ao desmontar (evita vazar object URL).
+  useEffect(() => {
+    return () => {
+      if (localPreview) URL.revokeObjectURL(localPreview);
+    };
+  }, [localPreview]);
 
   const busy = status === "uploading";
+  const thumb = localPreview ?? currentUrl ?? null;
+  const hasPhoto = thumb !== null;
 
   const upload = async (file: File): Promise<void> => {
     if (!isAcceptedImage(file.type, file.size)) {
@@ -97,6 +116,10 @@ export function PhotoInput({ code, kind, targetId, onUploaded }: PhotoInputProps
       const attached = await attachMediaAction(code, { kind, id: targetId });
       if (!attached.ok) throw new Error(attached.reason);
 
+      setLocalPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(jpeg);
+      });
       setStatus("done");
       onUploaded?.(attached.path);
     } catch {
@@ -114,6 +137,7 @@ export function PhotoInput({ code, kind, targetId, onUploaded }: PhotoInputProps
 
   return (
     <div className={styles.wrap}>
+      {thumb ? <img className={styles.thumb} src={thumb} alt="" /> : null}
       <input
         ref={inputRef}
         type="file"
@@ -130,7 +154,7 @@ export function PhotoInput({ code, kind, targetId, onUploaded }: PhotoInputProps
         aria-busy={busy}
         onClick={() => inputRef.current?.click()}
       >
-        {photoButtonLabel(status)}
+        {photoButtonLabel(status, hasPhoto)}
       </button>
       {error ? (
         <span className={styles.error} role="alert">

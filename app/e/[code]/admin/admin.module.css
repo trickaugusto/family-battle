@@ -136,15 +136,28 @@
   text-align: center;
 }
 
-/* cadastros */
+/* cadastros — abas roláveis na horizontal pra o texto caber sem quebrar
+   (4 rótulos longos não cabem lado a lado em ~390 px). Cada aba dimensiona
+   pelo conteúdo e mantém alvo de toque ≥44 px. */
 .tabs {
   display: flex;
   gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
   border-radius: 12px;
   border: 1.5px solid var(--border);
   background: var(--surface);

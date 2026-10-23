@@ -21,6 +21,7 @@ export function DishPhoto({
 }) {
   const me = useMe(code, identity);
   const dishId = me.data?.ownDishId ?? null;
+  const photoUrl = me.data?.ownDishPhotoUrl ?? null;
 
   if (!dishId || phase === "closed") return null;
 
@@ -31,7 +32,7 @@ export function DishPhoto({
       <p className={styles.actionDone}>
         Fundo neutro: nada que mostre a sua casa ou diga quem é você. A foto aparece na degustação sem revelar o cozinheiro.
       </p>
-      <PhotoInput code={code} kind="dish" targetId={dishId} />
+      <PhotoInput code={code} kind="dish" targetId={dishId} currentUrl={photoUrl} />
     </section>
   );
 }

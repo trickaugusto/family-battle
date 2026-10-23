@@ -175,8 +175,10 @@ function SponsorRow({
           {sponsor.slogan ? <span className={styles.slogan}>{sponsor.slogan}</span> : null}
         </span>
       </div>
+      <div className={styles.sponsorLogo}>
+        <PhotoInput code={code} kind="sponsor-logo" targetId={sponsor.id} currentUrl={sponsor.logoUrl} />
+      </div>
       <div className={styles.sponsorActions}>
-        <PhotoInput code={code} kind="sponsor-logo" targetId={sponsor.id} />
         <button
           type="button"
           className={`${styles.pay} ${sponsor.paid ? styles.payOn : ""}`}
@@ -197,6 +199,9 @@ function SponsorRow({
           {remove.label}
         </button>
       </div>
+      {!sponsor.paid ? (
+        <p className={styles.unpaidWarn}>Não aparece na TV nem no celular até marcar Pago.</p>
+      ) : null}
     </div>
   );
 }

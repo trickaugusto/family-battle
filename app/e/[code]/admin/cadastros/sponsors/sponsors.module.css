@@ -174,10 +174,25 @@
   gap: 8px;
 }
 
-/* Logo (PhotoInput), Pago e Remover dividem a linha de ações por igual. */
+/* Logo (PhotoInput) em linha própria pra a miniatura e o botão caberem. */
+.sponsorLogo {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pago e Remover dividem a linha de ações por igual. */
 .sponsorActions > * {
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* Aviso do patrocinador não pago: a RLS o esconde da TV e do celular. */
+.unpaidWarn {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--error);
+  line-height: 1.4;
 }
 
 .pill {
@@ -351,6 +366,12 @@
   background: var(--disabled);
   color: var(--muted);
   cursor: not-allowed;
+}
+
+/* "Salvo ✓": confirma a gravação por ~2 s sem mudar o layout do botão. */
+.saveOk {
+  background: var(--pill-success-bg);
+  color: var(--accent);
 }
 
 .error {
