@@ -164,3 +164,15 @@ export function oddTrend(prevBp: number | null, nextBp: number): "up" | "down" |
   if (prevBp === null || prevBp === nextBp) return null;
   return nextBp > prevBp ? "up" : "down";
 }
+
+/**
+ * Aviso grande e passageiro quando o degrau do bônus de coragem cai
+ * (30→20→10→0, ver `courageBonusPct`). Null quando o degrau não mudou ou subiu
+ * (não acontece no relógio real). Ao chegar a 0, anuncia o fim; nos outros
+ * degraus, o novo valor.
+ */
+export function courageDropNotice(prevPct: number, nextPct: number): string | null {
+  if (nextPct >= prevPct) return null;
+  if (nextPct === 0) return "Acabou o bônus de coragem";
+  return `Bônus de coragem caiu pra ${nextPct}%`;
+}

@@ -4,6 +4,7 @@ import type { OddsMarket, OddsOption } from "../../lib/server/read/odds";
 import {
   bettingClosed,
   countdown,
+  courageDropNotice,
   oddTrend,
   optionLabel,
   potLine,
@@ -248,5 +249,25 @@ describe("oddTrend", () => {
 
   it("should show no arrow on the first reading", () => {
     expect(oddTrend(null, 30_000)).toBeNull();
+  });
+});
+
+describe("courageDropNotice", () => {
+  it("should announce the new step when the courage bonus drops", () => {
+    expect(courageDropNotice(30, 20)).toBe("Bônus de coragem caiu pra 20%");
+    expect(courageDropNotice(20, 10)).toBe("Bônus de coragem caiu pra 10%");
+  });
+
+  it("should announce the end when the courage bonus reaches zero", () => {
+    expect(courageDropNotice(10, 0)).toBe("Acabou o bônus de coragem");
+  });
+
+  it("should stay silent when the step did not change", () => {
+    expect(courageDropNotice(30, 30)).toBeNull();
+    expect(courageDropNotice(0, 0)).toBeNull();
+  });
+
+  it("should stay silent when the bonus did not fall", () => {
+    expect(courageDropNotice(20, 30)).toBeNull();
   });
 });

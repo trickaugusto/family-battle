@@ -9,6 +9,7 @@ import { useClosing, useOdds, useVotes } from "../../../../../lib/realtime/hooks
 import { Skeleton } from "../../../../_ui/skeleton";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
 import { OddArrow } from "./odd-arrow";
+import { CourageNotice } from "./courage-notice";
 import {
   bettingClosed,
   countdown,
@@ -225,6 +226,8 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
           <div className={styles.nextTurbo}>próxima turbinada a qualquer momento</div>
         </div>
       )}
+
+      <CourageNotice bonusPct={bonusPct} />
 
       <div className={styles.markets}>
         {(data?.markets ?? []).map((m) => {
