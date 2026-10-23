@@ -29,7 +29,16 @@ const PROGRESS: Record<string, number> = { name: 1, signup: 1, confirm: 1, pin: 
  * pra quem criou agora, início pra quem voltou); aqui só seguramos a tela do
  * PIN enquanto a navegação acontece.
  */
-export function EntryFlow({ code, people }: { code: string; people: RosterPerson[] }) {
+export function EntryFlow({
+  code,
+  people,
+  cookSignupOpen,
+}: {
+  code: string;
+  people: RosterPerson[];
+  /** Cadastro de cozinheiro ainda aberto (só no setup). */
+  cookSignupOpen: boolean;
+}) {
   const [state, dispatch] = useReducer(entryReducer, undefined, initialEntryState);
   const submitting = useRef(false);
   const [pinInFlight, setPinInFlight] = useState(false);
@@ -100,6 +109,7 @@ export function EntryFlow({ code, people }: { code: string; people: RosterPerson
           choice={state.signupChoice}
           error={state.error}
           pending={registering}
+          cookOpen={cookSignupOpen}
           onName={(name) => dispatch({ type: "signupName", name })}
           onChoice={(choice) => dispatch({ type: "signupChoice", choice })}
           onSubmit={() => void submitSignup()}

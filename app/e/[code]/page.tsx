@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { normalizeEventCode } from "../../../lib/game/identity";
-import type { Role } from "../../../lib/game/types";
+import { canSignupAs } from "../../../lib/game/registration";
+import type { Phase, Role } from "../../../lib/game/types";
 import { createSessionClient } from "../../../lib/server/supabase/session-client";
 import { getAuthUid } from "../../../lib/server/session";
 import { isWelcome } from "../../../lib/ui/entry-routes";
@@ -101,5 +102,5 @@ export default async function EventPage({
     hasPin: r.has_pin,
   }));
 
-  return <EntryFlow code={ev.code} people={people} />;
+  return <EntryFlow code={ev.code} people={people} cookSignupOpen={canSignupAs("cook", ev.phase as Phase)} />;
 }

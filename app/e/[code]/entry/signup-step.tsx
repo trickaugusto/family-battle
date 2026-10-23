@@ -10,6 +10,7 @@ export function SignupStep({
   choice,
   error,
   pending,
+  cookOpen,
   onName,
   onChoice,
   onSubmit,
@@ -19,6 +20,8 @@ export function SignupStep({
   choice: SignupChoice;
   error: string | null;
   pending: boolean;
+  /** Fora do setup a opção de cozinhar fica desligada, com o motivo. */
+  cookOpen: boolean;
   onName: (name: string) => void;
   onChoice: (choice: SignupChoice) => void;
   onSubmit: () => void;
@@ -48,6 +51,7 @@ export function SignupStep({
           type="button"
           className={`${styles.choice} ${choice === "cook" ? styles.choiceOn : ""}`}
           aria-pressed={choice === "cook"}
+          disabled={!cookOpen}
           onClick={() => onChoice("cook")}
         >
           Vou cozinhar
@@ -61,6 +65,12 @@ export function SignupStep({
           Só como e voto
         </button>
       </div>
+
+      {!cookOpen ? (
+        <p className={styles.footerNote}>
+          O cadastro de cozinheiro fechou quando o sorteio foi liberado. Dá pra entrar como quem só come e vota.
+        </p>
+      ) : null}
 
       {choice === "cook" ? (
         <p className={styles.footerNote}>Cozinheiro paga R$10 de inscrição (Pix) depois do PIN.</p>

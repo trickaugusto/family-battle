@@ -4,8 +4,7 @@ import { sql } from "drizzle-orm";
 
 import { lateJoinCredits } from "../../game/bonuses";
 import { parseGameConfig } from "../../game/config";
-import { isAtOrAfter } from "../../game/phases";
-import { normalizeName, roleFromChoice, type RoleChoice } from "../../game/registration";
+import { canSignupAs, normalizeName, roleFromChoice, type RoleChoice } from "../../game/registration";
 import type { Phase } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { bindDevice } from "../identity/device";
@@ -35,13 +34,6 @@ async function loadEvent(tx: Tx, code: string): Promise<EventRow | null> {
   return rows[0] ?? null;
 }
 
-/** Cadastro aberto é recusado quando a fase já não cabe pra escolha. */
-function registrationClosed(phase: Phase, choice: RoleChoice): boolean {
-  // Cozinheiro só entra em setup; depois de draw_open o sorteio já rodou.
-  if (choice === "cook") return phase !== "setup";
-  // Convidado entra até o leilão; depois disso não há mais bônus coletivo a dar.
-  return isAtOrAfter(phase, "closed");
-}
 
 async function insertParticipant(
   tx: Tx,
@@ -80,7 +72,7 @@ export function createParticipant(input: CreateInput): Promise<CreateResult> {
   return withTx(async (tx): Promise<CreateResult> => {
     const ev = await loadEvent(tx, input.eventCode);
     if (!ev) return { ok: false, reason: "event_not_found" };
-    if (registrationClosed(ev.phase, input.choice)) return { ok: false, reason: "closed" };
+    if (!canSignupAs(input.choice, ev.phase)) return { ok: false, reason: "closed" };
 
     // A unicidade do nome é checada dentro do fn idempotente: assim um replay
     // da mesma chave devolve o resultado gravado em vez de re-checar o nome.
