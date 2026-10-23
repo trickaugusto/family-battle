@@ -666,6 +666,11 @@
 }
 
 .tastingRow {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -710,5 +715,92 @@
   color: var(--muted);
   background: var(--surface-2);
   border: 1px dashed var(--border);
+}
+
+/* Modal de detalhes do prato (mesa da degustação). */
+.dishOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 12, 22, 0.78);
+}
+
+.dishModal {
+  width: 100%;
+  max-width: 380px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.dishModalPhoto,
+.dishModalNoPhoto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+
+.dishModalPhoto {
+  object-fit: cover;
+  object-position: center;
+}
+
+.dishModalNoPhoto {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+}
+
+.dishModalHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dishModalTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.dishModalFacts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.dishModalFacts dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dishModalFacts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dishModalClose {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 

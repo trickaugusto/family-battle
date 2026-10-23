@@ -4,7 +4,7 @@ import type { CheckinDish } from "../../lib/server/read/checkin";
 import { tastingTable } from "../../lib/ui/tasting-table";
 
 function dish(partial: Partial<CheckinDish> & { dishId: string }): CheckinDish {
-  return { cookName: "X", dessertName: "Doce", checkin: "confirmed", tastingNumber: null, photoUrl: null, ...partial };
+  return { cookName: "X", dessertName: "Doce", checkin: "confirmed", tastingNumber: null, photoUrl: null, ingredientName: "Coco", ...partial };
 }
 
 describe("tastingTable", () => {

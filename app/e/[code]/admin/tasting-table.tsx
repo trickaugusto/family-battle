@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
+
 import { Skeleton } from "../../../_ui/skeleton";
 import { useCheckinDishes } from "../../../../lib/realtime/hooks";
-import { tastingTable } from "../../../../lib/ui/tasting-table";
+import { tastingTable, type TastingTableRow } from "../../../../lib/ui/tasting-table";
+import { TastingDishModal } from "./tasting-dish-modal";
 import styles from "./admin.module.css";
 
 /**
@@ -11,6 +14,7 @@ import styles from "./admin.module.css";
  */
 export function TastingTable({ code, identity }: { code: string; identity: string }) {
   const checkin = useCheckinDishes(code, identity);
+  const [open, setOpen] = useState<TastingTableRow | null>(null);
   if (checkin.isPending) return <Skeleton variant="line" count={3} />;
 
   const rows = tastingTable(checkin.data?.dishes ?? []);
@@ -19,10 +23,16 @@ export function TastingTable({ code, identity }: { code: string; identity: strin
   return (
     <div className={styles.tastingTable}>
       <p className={styles.tastingHint}>
-        Mesa da degustação · só você vê. Ponha cada número na frente do prato.
+        Mesa da degustação · só você vê. Ponha cada número na frente do prato. Toque pra ver detalhes.
       </p>
       {rows.map((r) => (
-        <div key={r.dishId} className={styles.tastingRow}>
+        <button
+          key={r.dishId}
+          type="button"
+          className={styles.tastingRow}
+          onClick={() => setOpen(r)}
+          aria-label={`Ver detalhes do prato ${r.number}, ${r.dessertName}`}
+        >
           <span className={styles.tastingNumber}>{r.number}</span>
           {r.photoUrl ? (
             <img className={styles.tastingPhoto} src={r.photoUrl} alt={`Foto de ${r.dessertName}`} />
@@ -33,8 +43,9 @@ export function TastingTable({ code, identity }: { code: string; identity: strin
             {r.dessertName}
             <small>de {r.cookName}</small>
           </span>
-        </div>
+        </button>
       ))}
+      {open ? <TastingDishModal row={open} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }

@@ -14,6 +14,8 @@ export interface CheckinDish {
   tastingNumber: number | null;
   /** Foto da sobremesa (URL assinada), se o cozinheiro subiu. */
   photoUrl: string | null;
+  /** Ingrediente secreto (só o organizador vê esta leitura). */
+  ingredientName: string;
 }
 
 /**
@@ -31,6 +33,7 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
     checkin: string;
     tasting_number: number | null;
     photo_path: string | null;
+    ingredient_name: string;
   }>(sql`
     with admin_event as (
       select p.event_id
@@ -43,13 +46,15 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
       join admin_event ae on ae.event_id = g.event_id
       where g.type = 'battle'
     )
-    select d.id as dish_id, m.name as cook_name, de.name as dessert_name, d.checkin, d.tasting_number, d.photo_path
+    select d.id as dish_id, m.name as cook_name, de.name as dessert_name, d.checkin, d.tasting_number, d.photo_path,
+           i.name as ingredient_name
     from dishes d
     join battle b on b.id = d.game_id
     join dish_secrets ds on ds.dish_id = d.id
     join participants p on p.id = ds.cook_id
     join members m on m.id = p.member_id
     join desserts de on de.id = ds.dessert_id
+    join ingredients i on i.id = ds.ingredient_id
     order by m.name
   `);
   const urls = await signMediaUrls(rows.map((r) => r.photo_path));
@@ -60,5 +65,6 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
     checkin: r.checkin,
     tastingNumber: r.tasting_number,
     photoUrl: r.photo_path ? urls.get(r.photo_path) ?? null : null,
+    ingredientName: r.ingredient_name,
   }));
 }

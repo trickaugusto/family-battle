@@ -72,6 +72,7 @@ describe("readCheckinDishes", () => {
     expect(dishes).toHaveLength(2);
     const first = dishes.find((d) => d.dishId === d1)!;
     expect(first.cookName).toBe("Lu");
+    expect(first.ingredientName).toBe("Café");
     expect(first.checkin).toBe("confirmed");
   });
 
