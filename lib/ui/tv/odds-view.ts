@@ -122,6 +122,15 @@ export function progressLine(voted: number, total: number): string {
   return `${voted} de ${total} já responderam · faltam ${missing}`;
 }
 
+/**
+ * Todos já responderam: a tela de espera troca pro estado de concluído
+ * ("Todo mundo respondeu ✓"). Só vale com um universo não vazio (`total > 0`);
+ * sem gente contada, a espera segue em aberto.
+ */
+export function waitingDone(voted: number, total: number): boolean {
+  return total > 0 && voted >= total;
+}
+
 /** Fases em que existe janela de aposta (as outras só mostram espera/odds liquidadas). */
 const BETTING_PHASES: Partial<Record<Phase, true>> = {
   qualif_betting: true,

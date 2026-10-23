@@ -14,6 +14,7 @@ import {
   potLine,
   progressLine,
   tvTopOptions,
+  waitingDone,
   waitingLabel,
 } from "../../../../../lib/ui/tv/odds-view";
 import styles from "./odds.module.css";
@@ -50,7 +51,8 @@ function useClock(): number {
  * completou o questionário, no voto da final os finalistas já saem do total.
  */
 function ProgressCounter({ voted, total }: { voted: number; total: number }) {
-  const pct = total > 0 ? Math.min(100, Math.round((voted / total) * 100)) : 0;
+  const done = waitingDone(voted, total);
+  const pct = done ? 100 : total > 0 ? Math.min(100, Math.round((voted / total) * 100)) : 0;
   return (
     <div className={styles.progress}>
       <div
@@ -62,7 +64,9 @@ function ProgressCounter({ voted, total }: { voted: number; total: number }) {
       >
         <div className={styles.progressFill} style={{ width: `${pct}%` }} />
       </div>
-      <div className={styles.progressText}>{progressLine(voted, total)}</div>
+      <div className={`${styles.progressText} ${done ? styles.progressDone : ""}`}>
+        {done ? "Todo mundo respondeu ✓ · aguardando o próximo passo" : progressLine(voted, total)}
+      </div>
     </div>
   );
 }

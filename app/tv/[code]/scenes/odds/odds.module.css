@@ -215,6 +215,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
 }
 
 .rowBoosted {
@@ -226,6 +227,7 @@
   display: flex;
   align-items: baseline;
   gap: 16px;
+  min-width: 0;
 }
 
 .rank {
@@ -239,6 +241,10 @@
   font-weight: 800;
   font-size: 44px;
   line-height: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .odd {
@@ -247,6 +253,8 @@
   font-size: 40px;
   color: #d4ff3a;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .oddBoosted {
@@ -321,6 +329,10 @@
   font-size: 44px;
   color: #f5f3ff;
   font-variant-numeric: tabular-nums;
+}
+
+.progressDone {
+  color: #d4ff3a;
 }
 
 .closedStamp {
