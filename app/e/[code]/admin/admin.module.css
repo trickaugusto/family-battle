@@ -651,3 +651,41 @@
   font-size: 20px;
   margin: 0;
 }
+
+/* Mesa da degustação: número grande à esquerda, prato e cozinheiro ao lado. */
+.tastingTable {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tastingHint {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tastingRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.tastingNumber {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+}
+

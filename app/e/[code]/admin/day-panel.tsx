@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import type { Phase } from "../../../../lib/game/types";
 import { AuctioneerPanel } from "./auctioneer/auctioneer-panel";
 import { CheckinList } from "./checkin-list";
+import { TastingTable } from "./tasting-table";
 import { CloseEventControl } from "./close-event";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
 import { advanceCtaState, nextRevealLabel } from "../../../../lib/ui/admin-day-cta";
@@ -97,6 +98,8 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
       <span className={styles.chip}>{step?.chip ?? "ENCERRADO"}</span>
 
       {phase === "checkin" ? <CheckinList code={code} identity={identity} /> : null}
+
+      {phase === "tasting" || phase === "qualif_betting" ? <TastingTable code={code} identity={identity} /> : null}
 
       {phase === "auction" ? <AuctioneerPanel code={code} identity={identity} /> : null}
 

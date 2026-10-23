@@ -74,6 +74,14 @@ describe("readCheckinDishes", () => {
     expect(first.checkin).toBe("confirmed");
   });
 
+  it("should expose the tasting number once the tasting starts", async () => {
+    const env = await seedEvent("tasting");
+    const d1 = await addDish(env, "Lu", "confirmed");
+    await queryTestDb(`update dishes set tasting_number = 3 where id = '${d1}'`);
+    const dishes = await readCheckinDishes(env.adminAuthUid);
+    expect(dishes.find((d) => d.dishId === d1)!.tastingNumber).toBe(3);
+  });
+
   it("should return an empty list for a non-admin device", async () => {
     const env = await seedEvent("checkin");
     await addDish(env, "Lu", "pending");

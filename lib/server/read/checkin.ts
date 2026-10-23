@@ -9,6 +9,8 @@ export interface CheckinDish {
   cookName: string;
   dessertName: string;
   checkin: string;
+  /** Número da degustação (sai ao começar a degustação); null antes. */
+  tastingNumber: number | null;
 }
 
 /**
@@ -24,6 +26,7 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
     cook_name: string;
     dessert_name: string;
     checkin: string;
+    tasting_number: number | null;
   }>(sql`
     with admin_event as (
       select p.event_id
@@ -36,7 +39,7 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
       join admin_event ae on ae.event_id = g.event_id
       where g.type = 'battle'
     )
-    select d.id as dish_id, m.name as cook_name, de.name as dessert_name, d.checkin
+    select d.id as dish_id, m.name as cook_name, de.name as dessert_name, d.checkin, d.tasting_number
     from dishes d
     join battle b on b.id = d.game_id
     join dish_secrets ds on ds.dish_id = d.id
@@ -50,5 +53,6 @@ export async function readCheckinDishes(adminAuthUid: string): Promise<CheckinDi
     cookName: r.cook_name,
     dessertName: r.dessert_name,
     checkin: r.checkin,
+    tastingNumber: r.tasting_number,
   }));
 }
