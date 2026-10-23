@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { fitWithin, isAcceptedImage } from "../../lib/ui/image-file";
+import { jpegQualityFor } from "../../lib/ui/jpeg-quality";
 import { photoButtonLabel, type PhotoStatus } from "../../lib/ui/photo-input-label";
 import { attachMediaAction, requestUploadAction } from "../../lib/server/actions/media";
 import styles from "./photo-input.module.css";
@@ -27,8 +28,7 @@ export interface PhotoInputProps {
   onUploaded?: (path: string) => void;
 }
 
-/** Compressão da imagem: lado maior ≤1280 (de `fitWithin`), JPEG 0,82. */
-const JPEG_QUALITY = 0.82;
+/** Compressão da imagem: lado maior ≤1280 (de `fitWithin`), JPEG por tipo (`jpegQualityFor`). */
 
 /** Lê o arquivo num `<img>` carregado, pra ter as dimensões reais. */
 function loadImage(file: File): Promise<HTMLImageElement> {
@@ -48,19 +48,23 @@ function loadImage(file: File): Promise<HTMLImageElement> {
 }
 
 /** Desenha a imagem reduzida num canvas e exporta JPEG. */
-function toJpeg(img: HTMLImageElement): Promise<Blob> {
+function toJpeg(img: HTMLImageElement, kind: PhotoKind): Promise<Blob> {
   const { width, height } = fitWithin(img.naturalWidth, img.naturalHeight);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return Promise.reject(new Error("canvas"));
+  // JPEG não tem canal alfa: sem isto, o transparente de um PNG (logo) vira
+  // preto. Pinta o fundo de branco antes de desenhar pra o logo ficar limpo.
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
   ctx.drawImage(img, 0, 0, width, height);
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("encode"))),
       "image/jpeg",
-      JPEG_QUALITY,
+      jpegQualityFor(kind),
     );
   });
 }
@@ -101,7 +105,7 @@ export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded }: Pho
     setError(null);
     try {
       const img = await loadImage(file);
-      const jpeg = await toJpeg(img);
+      const jpeg = await toJpeg(img, kind);
 
       const ticket = await requestUploadAction({ kind, id: targetId });
       if (!ticket.ok) throw new Error(ticket.reason);
@@ -137,7 +141,7 @@ export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded }: Pho
 
   return (
     <div className={styles.wrap}>
-      {thumb ? <img className={styles.thumb} src={thumb} alt="" /> : null}
+      {thumb ? <img className={styles.thumb} data-kind={kind} src={thumb} alt="" /> : null}
       <input
         ref={inputRef}
         type="file"
