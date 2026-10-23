@@ -49,6 +49,13 @@ describe("advanceReveal", () => {
     expect(await revealStepOf(env.eventId)).toBe(1);
   });
 
+  it("should stop the qualif reveal at the finalists step", async () => {
+    const env = await seedEvent("qualif_revealed", 1);
+    const result = await advanceReveal({ adminAuthUid: env.adminAuthUid });
+    expect(result).toEqual({ ok: false, reason: "already_last" });
+    expect(await revealStepOf(env.eventId)).toBe(1);
+  });
+
   it("should cap reveal_step at the last sub-step", async () => {
     const env = await seedEvent("grand_reveal", 2);
     const result = await advanceReveal({ adminAuthUid: env.adminAuthUid });

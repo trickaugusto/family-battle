@@ -1,7 +1,5 @@
 import type { Phase } from "../game/types";
 
-/** Último índice de sub-passo de uma revelação (0,1,2 → 3 passos). */
-export const REVEAL_MAX_STEP = 2;
 
 export interface RevealView {
   /** Rótulo do sub-passo atual. */
@@ -13,7 +11,9 @@ export interface RevealView {
 }
 
 const STEPS: Partial<Record<Phase, readonly string[]>> = {
-  qualif_revealed: ["Suspense", "Finalistas", "Apostas pagas"],
+  // Sem "Apostas pagas": o pagamento já acontece quando a fase abre, então
+  // revelar os finalistas encerra a revelação (igual à final).
+  qualif_revealed: ["Suspense", "Finalistas"],
   grand_reveal: ["Suspense", "Campeão", "Quem fez"],
 };
 
@@ -25,6 +25,12 @@ const STEPS: Partial<Record<Phase, readonly string[]>> = {
 export function revealView(phase: Phase, step: number): RevealView | null {
   const steps = STEPS[phase];
   if (!steps) return null;
-  const clamped = Math.min(Math.max(step, 0), REVEAL_MAX_STEP);
-  return { label: steps[clamped]!, steps, isLast: clamped >= REVEAL_MAX_STEP };
+  const max = steps.length - 1;
+  const clamped = Math.min(Math.max(step, 0), max);
+  return { label: steps[clamped]!, steps, isLast: clamped >= max };
+}
+
+/** Último índice de sub-passo da fase (0 fora das revelações). */
+export function revealMaxStep(phase: Phase): number {
+  return (STEPS[phase]?.length ?? 1) - 1;
 }

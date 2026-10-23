@@ -2,7 +2,8 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { REVEAL_MAX_STEP } from "../../ui/reveal-view";
+import { revealMaxStep } from "../../ui/reveal-view";
+import type { Phase } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { adminEventId } from "../identity/admin";
 
@@ -14,7 +15,7 @@ const REVEAL_PHASES = new Set(["qualif_revealed", "grand_reveal"]);
 
 /**
  * O organizador avança o sub-passo de suspense (`events.reveal_step`) dentro
- * de uma fase de revelação, com teto em `REVEAL_MAX_STEP`. A TV/o celular dos
+ * de uma fase de revelação, com teto no último sub-passo da fase (`revealMaxStep`). A TV/o celular dos
  * participantes só acompanham (B3).
  */
 export function advanceReveal(input: { adminAuthUid: string }): Promise<AdvanceRevealResult> {
@@ -27,7 +28,7 @@ export function advanceReveal(input: { adminAuthUid: string }): Promise<AdvanceR
     `);
     const ev = rows[0]!;
     if (!REVEAL_PHASES.has(ev.phase)) return { ok: false, reason: "wrong_phase" };
-    if (ev.reveal_step >= REVEAL_MAX_STEP) return { ok: false, reason: "already_last" };
+    if (ev.reveal_step >= revealMaxStep(ev.phase as Phase)) return { ok: false, reason: "already_last" };
 
     const next = ev.reveal_step + 1;
     await tx.execute(sql`update events set reveal_step = ${next} where id = ${eventId}`);
