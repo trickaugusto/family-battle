@@ -1,49 +1,91 @@
-/* Chrome de patrocínio da TV (1920×1080): faixa prata no rodapé e carrossel
-   ouro na lateral. Nada clicável — a TV não tem botão. */
+/* Trilho de patrocínio da TV (1920×1080): rodapé fixo de 120 px que a cena
+   não ocupa (ela encolheu por --tv-scene-h). Esquerda = faixa prata em
+   marquee contínuo; direita = slot ouro em rodízio de 6 s. Paleta igual à das
+   cenas (hardcoded), pra o trilho casar com o fundo escuro. Nada clicável. */
 
-.silverBand {
+.rail {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 96px;
-  overflow: hidden;
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
+  height: 120px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  padding: 16px 48px;
+  background: #14121e;
+  border-top: 2px solid #26223a;
+}
+
+/* --- Faixa prata (esquerda): logos + nomes passando devagar, em cores. --- */
+
+.silver {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+
+.silverTag {
+  flex-shrink: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #8a84a8;
+}
+
+.silverViewport {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
 
 .silverTrack {
   display: flex;
   align-items: center;
-  gap: 72px;
-  padding: 0 48px;
+  gap: 56px;
+  width: max-content;
   white-space: nowrap;
-  animation: fb-silver-marquee 40s linear infinite;
+  animation: fb-silver-marquee 42s linear infinite;
 }
 
-.silverLogo {
+.silverItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Regra de imagem: caixa fixa de 64 px, fundo neutro claro, logo `contain`. */
+.silverLogoBox {
+  flex-shrink: 0;
+  width: 112px;
+  height: 64px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  padding: 8px 12px;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 56px;
 }
 
-.silverImg {
-  height: 56px;
-  width: auto;
+.silverLogo {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: grayscale(1) brightness(1.6);
-  opacity: 0.85;
 }
 
 .silverName {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: "Bricolage Grotesque", sans-serif;
   font-size: 28px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #cfc9e8;
+  letter-spacing: 0.02em;
 }
 
 @keyframes fb-silver-marquee {
@@ -56,57 +98,126 @@
   }
 }
 
-.goldCarousel {
-  position: absolute;
-  top: 96px;
-  right: 48px;
-  width: 360px;
-  padding: 40px 36px;
+/* --- Slot ouro (direita): um patrocinador por vez, fade na troca. --- */
+
+.gold {
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 20px;
-  background: var(--pill-gold-bg);
-  border: 1px solid var(--gold);
-  border-radius: 24px;
+  max-width: 720px;
+  padding-left: 32px;
+  border-left: 2px solid #26223a;
+}
+
+.goldTag {
+  flex-shrink: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffc53d;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  height: 88px;
   text-align: center;
 }
 
-.goldKicker {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0.18em;
-  color: var(--gold);
+/* Regra de imagem: caixa fixa, fundo claro, logo `contain` (nunca cortar). */
+.goldLogoBox {
+  flex-shrink: 0;
+  width: 148px;
+  height: 88px;
+  border-radius: 14px;
+  background: #fffdf5;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 2px solid #ffc53d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.goldImg {
-  max-width: 240px;
-  max-height: 160px;
-  width: auto;
-  height: auto;
+.goldLogo {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  animation: fb-gold-fade 0.5s ease both;
+}
+
+.goldText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .goldName {
-  font-family: var(--font-display);
+  font-family: "Bricolage Grotesque", sans-serif;
   font-weight: 800;
-  font-size: 40px;
-  line-height: 1.1;
-  color: var(--text);
+  font-size: 34px;
+  line-height: 1.05;
+  color: #f5f3ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fb-gold-fade 0.5s ease both;
 }
 
 .goldSlogan {
+  font-size: 20px;
+  color: #a49fbf;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes fb-gold-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Convite discreto quando não há patrocinador a mostrar. --- */
+
+.inviteLeft {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.goldInvite {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 32px;
+  border-left: 2px solid #26223a;
+}
+
+.inviteText {
+  font-family: "Bricolage Grotesque", sans-serif;
   font-size: 24px;
-  color: var(--muted);
-  line-height: 1.3;
+  font-weight: 700;
+  color: #4a4466;
+  letter-spacing: 0.02em;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Troca seca: sem a marquee rolando, os logos prata ficam parados. */
+  /* Troca seca: marquee parado e logos ouro sem fade. */
   .silverTrack {
     animation: none;
-    justify-content: center;
-    width: 100%;
+  }
+  .goldLogo,
+  .goldName {
+    animation: none;
   }
 }
