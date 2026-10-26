@@ -49,8 +49,12 @@ export function optionLabel(option: OddsOption): string {
 const SETTLED_ELAPSED_MS = 10 * 60 * 1000;
 
 /**
- * Top `n` opções de um mercado pela odd exibida (maior primeiro), com
- * desempate pelo número da degustação (menor primeiro). O default é 3.
+ * Top `n` opções de um mercado pelos favoritos: maior total apostado primeiro
+ * (como o design da TV, que destaca em quem a família está apostando), com
+ * desempate pelo número da degustação (menor primeiro). O default é 3. A odd é
+ * calculada e exibida em cada linha, mas não decide a ordem — num mercado
+ * pari-mutuel o favorito tem a menor odd, então ordenar por odd mostraria os
+ * azarões. O drift (D19) oscila a odd exibida sem mexer no ranking.
  */
 export function tvTopOptions(market: OddsMarket, n = 3): TvTopOption[] {
   const marketTotal = market.options.reduce((sum, o) => sum + o.stakedTotal, 0);
@@ -66,11 +70,11 @@ export function tvTopOptions(market: OddsMarket, n = 3): TvTopOption[] {
       stage,
       driftPct: o.driftPct,
     });
-    return { oddBp, optionId: o.optionId, number: o.dishNumber, label: optionLabel(o), boosted: o.boosted };
+    return { oddBp, stakedTotal: o.stakedTotal, optionId: o.optionId, number: o.dishNumber, label: optionLabel(o), boosted: o.boosted };
   });
 
   scored.sort((a, b) => {
-    if (b.oddBp !== a.oddBp) return b.oddBp - a.oddBp;
+    if (b.stakedTotal !== a.stakedTotal) return b.stakedTotal - a.stakedTotal;
     // Desempate estável pelo número da degustação (null por último).
     const an = a.number ?? Number.POSITIVE_INFINITY;
     const bn = b.number ?? Number.POSITIVE_INFINITY;
