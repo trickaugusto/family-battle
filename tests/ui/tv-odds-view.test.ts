@@ -37,22 +37,22 @@ const market: OddsMarket = {
   stage: "qualif",
   slots: 1,
   options: [
-    option(1, 80), // low odd (big pool)
-    option(2, 10), // high odd (small pool)
+    option(1, 80), // favorite (biggest pool, lowest odd)
+    option(2, 10), // longshot (smallest pool, highest odd)
     option(3, 20),
     option(4, 40),
   ],
 };
 
 describe("tvTopOptions", () => {
-  it("should pick the three best odds of a market", () => {
+  it("should pick the three most-backed options, favorite first", () => {
     const top = tvTopOptions(market);
     expect(top).toHaveLength(3);
-    // smallest pool → highest odd → rank 1
+    // biggest pool → favorite → rank 1; the longshot (#2, pool 10) is cut.
     expect(top[0]!.rank).toBe(1);
-    expect(top[0]!.number).toBe(2);
-    expect(top[1]!.number).toBe(3);
-    expect(top[2]!.number).toBe(4);
+    expect(top[0]!.number).toBe(1);
+    expect(top[1]!.number).toBe(4);
+    expect(top[2]!.number).toBe(3);
     expect(top[0]!.odd).toMatch(/x$/);
   });
 
@@ -67,7 +67,7 @@ describe("tvTopOptions", () => {
 
   it("should label dish rows by tasting number", () => {
     const top = tvTopOptions(market);
-    expect(top.map((o) => o.label)).toEqual(["#2", "#3", "#4"]);
+    expect(top.map((o) => o.label)).toEqual(["#1", "#4", "#3"]);
   });
 
   it("should label margin rows by the key name", () => {
@@ -85,8 +85,8 @@ describe("tvTopOptions", () => {
     expect(top.map((o) => o.label).sort()).toEqual(["Apertada", "Lavada"]);
   });
 
-  it("should apply each option's drift to the displayed odd and the ranking", () => {
-    // Two nearly-tied pools: #1 (pool 20) is just above #2 (pool 22) at drift 0.
+  it("should apply each option's drift to the displayed odd but not to the ranking", () => {
+    // #2 has the bigger pool, so it is the favorite and ranks first.
     const noDrift: OddsMarket = {
       marketId: "md",
       kind: "leader",
@@ -94,18 +94,22 @@ describe("tvTopOptions", () => {
       slots: 1,
       options: [option(1, 20), option(2, 22)],
     };
-    expect(tvTopOptions(noDrift, 2).map((o) => o.number)).toEqual([1, 2]);
+    expect(tvTopOptions(noDrift, 2).map((o) => o.number)).toEqual([2, 1]);
 
-    // Drift #1 down 10% and #2 up 10%: the ranking flips.
+    // Drift the favorite's odd down and the longshot's up: the ranking holds
+    // (it follows the pool, not the odd), but the displayed odd moves.
     const withDrift: OddsMarket = {
       ...noDrift,
       options: [
-        { ...option(1, 20), driftPct: -10 },
-        { ...option(2, 22), driftPct: 10 },
+        { ...option(1, 20), driftPct: 10 },
+        { ...option(2, 22), driftPct: -10 },
       ],
     };
     const top = tvTopOptions(withDrift, 2);
     expect(top.map((o) => o.number)).toEqual([2, 1]);
+    // The favorite's odd is lower with the negative drift than without it.
+    const favoriteNoDrift = tvTopOptions(noDrift, 2)[0]!;
+    expect(top[0]!.oddBp).toBeLessThan(favoriteNoDrift.oddBp);
   });
 });
 
