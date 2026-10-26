@@ -8,7 +8,8 @@ import type { RealtimeTopic } from "./topics";
  * a Vercel não segura socket; o Supabase segura). A mensagem carrega só o
  * tópico do que mudou — nenhum dado. Chamada depois do commit de cada ação do
  * dia; uma falha de emissão não derruba a ação (o cliente recupera no reconnect
- * ou no visibilitychange, spec §5).
+ * ou no visibilitychange, spec §5). O aviso vai pro canal privado (R12 fechado):
+ * só quem tem device no evento recebe.
  */
 export async function emitTopic(code: string, topic: RealtimeTopic): Promise<void> {
   const env = loadServerEnv();
@@ -16,13 +17,9 @@ export async function emitTopic(code: string, topic: RealtimeTopic): Promise<voi
   try {
     await fetch(url, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      },
+      headers: authHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
       body: JSON.stringify({
-        messages: [{ topic: `event:${code}`, event: "notice", payload: { t: topic } }],
+        messages: [{ topic: `event:${code}`, event: "notice", payload: { t: topic }, private: true }],
       }),
       // O commit já aconteceu; o aviso não pode prender a server action. Se o
       // Supabase demorar, aborta em 2s — o cliente recupera no reconnect/visibility.
@@ -31,4 +28,14 @@ export async function emitTopic(code: string, topic: RealtimeTopic): Promise<voi
   } catch {
     // Aviso é só um atalho de recarga; perdê-lo (timeout ou rede) não quebra nada.
   }
+}
+
+/**
+ * A service role antiga é um JWT e vai também como `Bearer`. A secret key nova
+ * (`sb_secret_…`) não é JWT: vai só no `apikey`, e o gateway resolve o papel.
+ */
+function authHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = { "content-type": "application/json", apikey: key };
+  if (key.startsWith("eyJ")) headers.authorization = `Bearer ${key}`;
+  return headers;
 }

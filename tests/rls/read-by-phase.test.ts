@@ -6,7 +6,8 @@ import { authedClient, authUid } from "./helpers";
 /**
  * Leituras liberadas por fase (spec seção 2.3):
  * - dish_secrets só é legível a partir de grand_reveal (ou pelo admin);
- * - balance_ranking só devolve dados a partir de auction.
+ * - balance_ranking só devolve dados a partir de auction, e só do evento
+ *   do próprio chamador.
  * O leitor precisa de um device vinculado ao evento.
  */
 
@@ -105,5 +106,25 @@ describe("balance_ranking", () => {
 
     const { data } = await client.rpc("balance_ranking", { p_event_id: fx.eventId });
     expect((data ?? []).length).toBeGreaterThan(0);
+  });
+
+  it("should return no rows when the caller belongs to another event", async () => {
+    const client = await authedClient();
+    const uid = await authUid(client);
+    await seedBound(uid, "auction");
+    const outsider = await authedClient();
+    const other = await seedBound(await authUid(outsider), "auction");
+
+    const { data } = await client.rpc("balance_ranking", { p_event_id: other.eventId });
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("should return no rows to a session without a device", async () => {
+    const bound = await authedClient();
+    const fx = await seedBound(await authUid(bound), "auction");
+    const stranger = await authedClient();
+
+    const { data } = await stranger.rpc("balance_ranking", { p_event_id: fx.eventId });
+    expect(data ?? []).toHaveLength(0);
   });
 });

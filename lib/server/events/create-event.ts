@@ -2,7 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { DEFAULT_CONFIG } from "../../game/config";
+import { DEFAULT_CONFIG, type GameConfig } from "../../game/config";
 import { normalizeEventCode } from "../../game/identity";
 import { withTx } from "../db";
 
@@ -11,6 +11,8 @@ export interface CreateEventInput {
   eventName: string;
   code: string;
   adminName: string;
+  /** Config do evento; sem ela, a canônica (`DEFAULT_CONFIG`). O ensaio troca as janelas. */
+  config?: GameConfig;
 }
 
 /**
@@ -31,7 +33,7 @@ export function createEvent(input: CreateEventInput): Promise<{ eventId: string;
 
     const ev = await tx.execute<{ id: string }>(sql`
       insert into events (family_id, name, code, phase, config)
-      values (${familyId}, ${input.eventName}, ${code}, 'setup', ${JSON.stringify(DEFAULT_CONFIG)}::jsonb)
+      values (${familyId}, ${input.eventName}, ${code}, 'setup', ${JSON.stringify(input.config ?? DEFAULT_CONFIG)}::jsonb)
       returning id
     `);
     const eventId = ev[0]!.id;

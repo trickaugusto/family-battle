@@ -40,7 +40,7 @@ Pendências de negócio que **não bloqueiam o código**: preço de cada cota de
 | --- | --- | --- | --- |
 | R1 | iPhone esquece o login (Safari apaga storage JS após 7 dias). | Sessão anônima criada **no servidor**, cookie httpOnly longo via `Set-Cookie`; PIN digitado 2× na criação; admin reseta PIN no dia. | Seção 2.2 |
 | R2 | Limite de logins anônimos do Supabase por IP (todos saem pelo mesmo Wi-Fi). | Subir o limite no painel antes do ensaio (~100). | Seção 9, checklist |
-| R3 | Supabase Free pausa após 7 dias sem uso, entre o sorteio e o Natal. | Ping diário (GitHub Action) de dezembro até o evento. | Seção 9, checklist |
+| R3 | Supabase Free pausa após 7 dias sem uso, entre o sorteio e o Natal. | Ping diário pela **Vercel Cron** (Plano 8): `vercel.json` chama `/api/health` todo dia às 12h UTC, que confere o `CRON_SECRET` e faz um `select 1`. Sem GitHub Action nem segredo no GitHub. | Seção 9, checklist |
 | R4 | Celular do admin é ponto único de falha. | 2º aparelho logado como admin desde o começo; carregador; procedimento de reset de PIN pelo painel. | Revisão §4 |
 | R5 | Escolha de nome errada "rouba" a identidade de outro. | Confirmação "Você é a Tia Lu?" antes de criar o PIN; admin vê quantos aparelhos cada pessoa tem. | Seção 2.2 |
 | R6 | A odd muda entre ver e confirmar. | Cliente manda `expected_odd`; se a do servidor for menor, devolve a nova pra reconfirmar. | Seção 6.2 |
@@ -49,7 +49,8 @@ Pendências de negócio que **não bloqueiam o código**: preço de cada cota de
 | R9 | Cozinheiro aposta Lanterna no próprio prato e lucra sabendo que deu errado. | Intencional; fica como brincadeira. | Seção 6.2; regras |
 | R10 | Cota Entrada aparece pouco (QR só na chegada). | QR pequeno no canto de todas as cenas da TV, sempre com o selo Entrada. | Revisão §5 |
 | R11 | Fase só avança e não tem volta; toque errado revela/fecha antes da hora. | Confirmação com pendências ("3 pessoas ainda não responderam. Revelar mesmo assim?"). | Seção 4 |
-| R12 | Canal Broadcast do Realtime é público e gravável (quem sabe o código de 4 letras publica avisos → amplificação de recarga; sem vazamento de dado, pois o aviso não carrega dado). | **Aceito no MVP local** (revisão do Plano 5, 15/10). Fechar com canal privado + RLS em `realtime.messages` quando migrar pro Supabase Cloud (Plano 8). Rastreado no ROADMAP → "Dívida técnica mapeada". | Seção 5; `lib/realtime/channel.ts` |
+| R12 | Canal Broadcast do Realtime é público e gravável (quem sabe o código de 4 letras publica avisos → amplificação de recarga; sem vazamento de dado, pois o aviso não carrega dado). | **Fechado (Plano 8, 26/10).** Canal `event:{code}` privado: policy de `select` em `realtime.messages` só pro device do evento (migration `0015`), nenhuma policy de escrita (só o servidor publica, com `private: true`), e "Allow public access" do Realtime desligado no painel da nuvem. Aceito no MVP local até então (revisão do Plano 5, 15/10). | Seção 5; `lib/realtime/channel.ts`, `lib/realtime/emit.ts` |
+| R13 | O canal privado precisa do JWT da sessão no navegador, mas o cookie é httpOnly (R1). | Route handler `GET /api/e/[code]/realtime-token` devolve o token da sessão (`no-store`) **só** pra device do evento. Trade-off aceito: é o mesmo token que o servidor já usa nas leituras RLS daquela pessoa, não dá escrita nenhuma (não há policy de escrita) e expira em 1 h; o cliente guarda e pede outro 60 s antes de expirar (`lib/realtime/token.ts`). | Seção 5; Plano 8 Parte B |
 
 ## Lacunas do spec resolvidas (B)
 
