@@ -69,6 +69,13 @@ describe("salesFeed", () => {
     expect(feed[0]!.price).toBe("50");
   });
 
+  it("should keep up to twenty rows by default", () => {
+    const sales = Array.from({ length: 25 }, (_, i) => sale(i + 1, (i + 1) * 1000));
+    const feed = salesFeed(sales, []);
+    expect(feed).toHaveLength(20);
+    expect(feed[0]!.item).toBe("Presente nº 25");
+  });
+
   it("should cap the feed with the limit", () => {
     const sales = [sale(1, 1000), sale(2, 2000), sale(3, 3000), sale(4, 4000)];
     expect(salesFeed(sales, [], 2)).toHaveLength(2);

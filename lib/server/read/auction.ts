@@ -69,7 +69,7 @@ export interface AuctionRead {
   resales: AuctionResale[];
 }
 
-const RECENT = 5;
+const RECENT = 20;
 /** Quantos o "A seguir" da TV mostra. */
 const UPCOMING = 6;
 

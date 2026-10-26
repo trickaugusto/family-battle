@@ -83,7 +83,7 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
           Você ganhou 20 moedas por responder. Quando todo mundo terminar, abrem as apostas da
           classificatória. Os acertos do ingrediente (+10 cada) caem juntos na revelação dos finalistas.
         </p>
-        <Link href={`/e/${code}`} className={styles.back}>
+        <Link href={`/e/${code}`} className={`${styles.cta} ${styles.ctaLink}`}>
           Voltar ao início
         </Link>
       </main>

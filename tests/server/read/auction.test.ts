@@ -53,6 +53,17 @@ describe("readAuction", () => {
     expect(typeof read!.resales[0]!.atMs).toBe("number");
   });
 
+  it("should list up to twenty recent sales, newest first", async () => {
+    const client = await authedClient();
+    const env = await seedAuctionEvent("auction");
+    const me = await addPerson(env, "Tia Ana", "guest", 0, await authUid(client));
+    for (let n = 1; n <= 22; n += 1) await addSoldItem(env, n, me.id, { price: 10 });
+    await testSql`update auction_items set sold_at = now() - make_interval(secs => 100 - number) where game_id = ${env.auctionId}`;
+    const read = await readAuction(client, await codeOf(env.eventId));
+    expect(read!.recentSales).toHaveLength(20);
+    expect(read!.recentSales[0]!.number).toBe(22);
+  });
+
   it("should keep both empty before the auction", async () => {
     const client = await authedClient();
     const env = await seedAuctionEvent("grand_reveal");

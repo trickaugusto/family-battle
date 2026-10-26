@@ -95,7 +95,7 @@ export function FinalView({ code, participantId }: { code: string; participantId
         <p className={styles.note}>
           Quando todo mundo votar, abrem as apostas da final: Duelo e Lavada ou apertada.
         </p>
-        <Link href={`/e/${code}`} className={styles.back}>Voltar ao início</Link>
+        <Link href={`/e/${code}`} className={styles.cta}>Voltar ao início</Link>
       </main>
     );
   }

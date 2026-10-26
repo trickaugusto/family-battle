@@ -37,7 +37,8 @@ export interface SalesFeedRow {
   price: string;
 }
 
-const DEFAULT_FEED = 6;
+/** O painel rola (ajuste do ensaio, 26/10); 20 cobre um leilão inteiro de família. */
+const DEFAULT_FEED = 20;
 
 type FeedEntry = { atMs: number; row: SalesFeedRow };
 

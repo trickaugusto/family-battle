@@ -4,6 +4,8 @@ export interface DrawStatus {
   canDraw: DrawKind[];
   needsBothDraw: boolean;
   canReroll: boolean;
+  /** Já dá pra sair da tela: sobremesa e ingrediente sorteados (o re-roll é opcional). */
+  canFinish: boolean;
   done: boolean;
 }
 
@@ -24,5 +26,5 @@ export function drawStatus(input: {
   const bothDrawn = input.hasDessert && input.hasIngredient;
   const needsBothDraw = !input.hasDessert && !input.hasIngredient;
   const canReroll = bothDrawn && !input.rerollUsed;
-  return { canDraw, needsBothDraw, canReroll, done: bothDrawn && input.rerollUsed };
+  return { canDraw, needsBothDraw, canReroll, canFinish: bothDrawn, done: bothDrawn && input.rerollUsed };
 }

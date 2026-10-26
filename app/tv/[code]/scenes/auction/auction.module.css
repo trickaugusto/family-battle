@@ -218,6 +218,24 @@
   overflow: hidden;
 }
 
+/* Lista de vendas e revendas: rola dentro do painel (o título fica fixo) em
+   vez de cortar o que não cabe (ajuste do ensaio, 26/10). */
+.feedList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4466 transparent;
+}
+
+.feedList > * {
+  flex-shrink: 0;
+}
+
 .panelTitle {
   font-size: 22px;
   font-weight: 800;

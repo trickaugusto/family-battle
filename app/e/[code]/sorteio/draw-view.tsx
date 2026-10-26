@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { buttonState } from "../../../../lib/ui/button-state";
@@ -93,6 +94,11 @@ export function DrawView({ code, draw, pool }: { code: string; draw: MyDraw; poo
             {drawButton.label}
             {drawButton.busy ? <ButtonSpinner /> : null}
           </button>
+        ) : null}
+        {status.canFinish && !busy ? (
+          <Link href={`/e/${code}`} className={`${styles.primary} ${styles.finish}`}>
+            Pronto, voltar ao início
+          </Link>
         ) : null}
         {status.canReroll ? <RerollOptions code={code} busy={busy} spin={spin} /> : null}
         {status.done ? <p className={styles.note}>Re-roll usado · essa é a definitiva.</p> : null}

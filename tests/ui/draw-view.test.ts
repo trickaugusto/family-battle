@@ -42,4 +42,14 @@ describe("drawStatus", () => {
     const s = drawStatus({ hasDessert: true, hasIngredient: false, rerollUsed: false });
     expect(s.canDraw).toEqual(["ingredient"]);
   });
+
+  it("should not let the cook finish before both kinds are drawn", () => {
+    expect(drawStatus({ hasDessert: false, hasIngredient: false, rerollUsed: false }).canFinish).toBe(false);
+    expect(drawStatus({ hasDessert: true, hasIngredient: false, rerollUsed: false }).canFinish).toBe(false);
+  });
+
+  it("should let the cook finish once both are drawn and keep it after the reroll", () => {
+    expect(drawStatus({ hasDessert: true, hasIngredient: true, rerollUsed: false }).canFinish).toBe(true);
+    expect(drawStatus({ hasDessert: true, hasIngredient: true, rerollUsed: true }).canFinish).toBe(true);
+  });
 });

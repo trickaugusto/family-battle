@@ -152,7 +152,9 @@ export default function AuctionScene({ code, identity }: TvSceneProps) {
           <div className={`${styles.panel} ${styles.panelGrow}`}>
             <div className={styles.panelTitle}>VENDAS E REVENDAS</div>
             {feed.length > 0 ? (
-              feed.map((row, i) => <SaleRow key={`${row.item}-${i}`} row={row} />)
+              <div className={styles.feedList}>
+                {feed.map((row, i) => <SaleRow key={`${row.item}-${i}`} row={row} />)}
+              </div>
             ) : (
               <div className={styles.emptyLine}>Nenhuma venda ainda.</div>
             )}

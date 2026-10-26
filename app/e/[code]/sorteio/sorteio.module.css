@@ -80,6 +80,14 @@
   font-size: 17px;
 }
 
+/* O Link de saída usa o visual do botão principal. */
+.finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .primary:disabled {
   background: var(--disabled);
   color: var(--muted);
