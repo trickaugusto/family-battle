@@ -20,3 +20,9 @@
 - [x] Suíte completa, lint, typecheck, build; `npm run seed`; ROADMAP; PR; merge.
 
 **Resultado (26/10):** suíte completa 1066 testes verdes em 159 arquivos; lint, typecheck e build limpos. Painel da TV conferido no navegador com 14 vendas no mock: a lista rola até a primeira venda, título fixo. As telas do sorteio e do voto mudaram só de botão (o link já existia).
+
+### Task 5 — build de preview da Vercel sem segredos
+O preview da branch falhou no `next build` ("Failed to collect configuration"): `lib/server/db.ts` lia `DATABASE_URL` no import, e os segredos só existem no ambiente Production (de propósito: preview não aponta pro banco de produção).
+- [x] RED → GREEN: `tests/server/db-lazy.test.ts` (o módulo carrega sem env; o primeiro uso sem `DATABASE_URL` lança). A conexão abre no primeiro uso, atrás de um `Proxy`.
+- [x] `next build` com `DATABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` vazios passa; suíte completa 1068 testes verdes em 160 arquivos.
+
