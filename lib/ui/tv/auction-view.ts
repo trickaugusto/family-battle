@@ -81,6 +81,22 @@ export function salesFeed(
     .map((e) => e.row);
 }
 
+/** Quantas transações cabem na lista sem rolar (a TV não tem scroll). */
+const VISIBLE_TRANSACTIONS = 5;
+
+/**
+ * "Últimas transações": as `limit` mais recentes (vendas e revendas
+ * intercaladas) e quantas ficaram de fora, pro "+N" no fim da lista.
+ */
+export function latestTransactions(
+  sales: readonly AuctionSale[],
+  resales: AuctionRead["resales"],
+  limit = VISIBLE_TRANSACTIONS,
+): { rows: SalesFeedRow[]; extra: number } {
+  const all = salesFeed(sales, resales, Number.POSITIVE_INFINITY);
+  return { rows: all.slice(0, limit), extra: Math.max(0, all.length - limit) };
+}
+
 /** "Presente nº 8", pros próximos da fila ("A seguir:"). */
 export function upcomingLabels(upcoming: AuctionRead["upcoming"]): string[] {
   return upcoming.map((u) => giftLabel(u.number));

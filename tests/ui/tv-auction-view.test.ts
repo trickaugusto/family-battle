@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AuctionPass, AuctionRead, AuctionResale, AuctionSale, RankingRow } from "../../lib/server/read/auction";
 import {
   blockPosition,
+  latestTransactions,
   richestRows,
   salesFeed,
   tvAuctionMoment,
@@ -164,5 +165,26 @@ describe("tvAuctionMoment", () => {
     const stale = read({ lastSale: sale(4, 1_000), serverNowMs: 100_000 });
     const result = tvAuctionMoment(stale, seeded);
     expect(result.moment).toBeNull();
+  });
+});
+
+describe("latestTransactions", () => {
+  it("should show the newest transactions and count the rest", () => {
+    const sales = [1, 2, 3, 4, 5, 6, 7].map((n) => sale(n, n * 1000));
+    const { rows, extra } = latestTransactions(sales, [], 5);
+    expect(rows.map((r) => r.item)).toEqual([
+      "Presente nº 7",
+      "Presente nº 6",
+      "Presente nº 5",
+      "Presente nº 4",
+      "Presente nº 3",
+    ]);
+    expect(extra).toBe(2);
+  });
+
+  it("should have no extra when everything fits", () => {
+    const { rows, extra } = latestTransactions([sale(1, 1000)], [resale(2, 2000)], 5);
+    expect(rows).toHaveLength(2);
+    expect(extra).toBe(0);
   });
 });
