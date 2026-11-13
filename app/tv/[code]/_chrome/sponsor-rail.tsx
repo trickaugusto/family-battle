@@ -77,13 +77,15 @@ export function SponsorRail({
 
       {goldVisible ? (
         <aside className={styles.gold}>
-          <span className={styles.goldTag}>OFERECIMENTO</span>
-          {gold.logoUrl ? (
-            <span className={styles.goldLogoBox}>
-              {/* key força o fade quando o patrocinador troca a cada 6 s. */}
-              <img key={gold.id} src={gold.logoUrl} alt="" className={styles.goldLogo} />
-            </span>
-          ) : null}
+          <span className={styles.goldBrand}>
+            <span className={styles.goldTag}>OFERECIMENTO</span>
+            {gold.logoUrl ? (
+              <span className={styles.goldLogoBox}>
+                {/* key força o fade quando o patrocinador troca a cada 6 s. */}
+                <img key={gold.id} src={gold.logoUrl} alt="" className={styles.goldLogo} />
+              </span>
+            ) : null}
+          </span>
           <span className={styles.goldText}>
             <span key={gold.id} className={styles.goldName}>
               {gold.name}
