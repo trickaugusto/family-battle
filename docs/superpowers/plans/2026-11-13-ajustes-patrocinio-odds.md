@@ -15,23 +15,23 @@
 - [x] **C1. Selo da Entrada sumido na TV** — investigar a causa (skill `systematic-debugging`) e corrigir com teste.
 - [x] **C2. Odds (A, B, C)** em `lib/game/odds.ts` e `lib/game/drift.ts`: `quoteOdd` ignora a própria stake; `ODD_MAX_BP` 6x; `OPENING_STAKE` 60–120; viés de oscilação pelo nível da odd. Testes RED→GREEN em `tests/game`.
 - [x] **C3. `placeBet`** trava a odd exibida (stake 0 no quote); reconfirmação continua quando a odd exibida muda. Testes de servidor.
-- [ ] **C4. Integração:** merge dos workers, suíte completa, lint, typecheck, build, mock com patrocinadores refeito, prints de conferência, D23 no `DECISOES.md`, regras de negócio (§ Apostas), ROADMAP, PR.
+- [x] **C4. Integração:** merge dos workers, suíte completa, lint, typecheck, build, mock com patrocinadores refeito, prints de conferência, D23 no `DECISOES.md`, regras de negócio (§ Apostas), ROADMAP, PR.
 
 ## W-TV — `app/tv/**`, `lib/ui/tv/**`
 
-- [ ] "OFERECIMENTO" vira rótulo em cima do logo (hoje vertical e vazando).
-- [ ] Logo da Prata inteiro na faixa (sem corte) e logo alto legível no carrossel Ouro (`contain` numa caixa fixa).
-- [ ] Master em tela cheia na troca de fase (~5 s), rodízio pelo `masterForMoment`, mesmas exceções do celular (`lib/ui/master-moment.ts`).
-- [ ] Relógio das apostas contando sozinho a cada 1 s (hoje só anda no polling de 2 s).
-- [ ] Leilão: "Vendas e revendas" vira "Últimas transações", sem scroll, as mais recentes e um "+N" no fim; tira o "A seguir" e a lista ocupa o espaço; "Presente nº 12" sem quebrar linha.
+- [x] "OFERECIMENTO" vira rótulo em cima do logo (hoje vertical e vazando).
+- [x] Logo da Prata inteiro na faixa (sem corte) e logo alto legível no carrossel Ouro (`contain` numa caixa fixa).
+- [x] Master em tela cheia na troca de fase (~5 s), rodízio pelo `masterForMoment`, mesmas exceções do celular (`lib/ui/master-moment.ts`).
+- [x] Relógio das apostas contando sozinho a cada 1 s (hoje só anda no polling de 2 s).
+- [x] Leilão: "Vendas e revendas" vira "Últimas transações", sem scroll, as mais recentes e um "+N" no fim; tira o "A seguir" e a lista ocupa o espaço; "Presente nº 12" sem quebrar linha.
 
 ## W-CEL — `app/e/[code]/**` (menos `admin/`), `lib/ui/**` (menos `tv/`)
 
-- [ ] Botão "Vou cozinhar" com aparência de desativado quando o cadastro de cozinheiro fechou.
-- [ ] Home esconde o card "Foto da sua sobremesa" a partir do leilão.
-- [ ] Slip de aposta: uma odd só (a da opção, já com bônus), "paga = stake × odd", sem "com a sua aposta". Contrato: o cliente chama `quoteOdd` com `stake: 0`, como a lista.
+- [x] Botão "Vou cozinhar" com aparência de desativado quando o cadastro de cozinheiro fechou.
+- [x] Home esconde o card "Foto da sua sobremesa" a partir do leilão.
+- [x] Slip de aposta: uma odd só (a da opção, já com bônus), "paga = stake × odd", sem "com a sua aposta". Contrato: o cliente chama `quoteOdd` com `stake: 0`, como a lista.
 
 ## W-ADM — `app/e/[code]/admin/**`, `app/_ui/admin-*`
 
-- [ ] Botão fixo "Painel" em toda tela quando o participante logado é admin (fora do próprio painel).
-- [ ] Cartão "Explicar a dinâmica do leilão" no painel em `grand_reveal`, antes do "Iniciar leilão": +100 moedas pra todos e saldo no app; presentes mistério (nem o leiloeiro sabe); lance no grito e o leiloeiro registra; depois de abrir, vitrine com foto e preço livre pra revender; moedas zeram no fim.
+- [x] Botão fixo "Painel" em toda tela quando o participante logado é admin (fora do próprio painel).
+- [x] Cartão "Explicar a dinâmica do leilão" no painel em `grand_reveal`, antes do "Iniciar leilão": +100 moedas pra todos e saldo no app; presentes mistério (nem o leiloeiro sabe); lance no grito e o leiloeiro registra; depois de abrir, vitrine com foto e preço livre pra revender; moedas zeram no fim.
