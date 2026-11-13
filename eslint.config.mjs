@@ -10,6 +10,7 @@ export default tseslint.config(
       "coverage/**",
       ".superpowers/**",
       "supabase/**",
+      "brag-output/**",
     ],
   },
   js.configs.recommended,

@@ -20,14 +20,14 @@ describe("formatOdd", () => {
 
 describe("displayOdd", () => {
   it("should quote the list odd with stake zero", () => {
-    // marketTotal 90, optionTotal 10, 1 vaga, sem bônus, sem turbo.
-    const bp = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
-    expect(formatOdd(bp)).toBe("9,00x");
+    // marketTotal 50, optionTotal 10, 1 vaga, sem bônus, sem turbo (abaixo do teto de 6x).
+    const bp = displayOdd({ marketTotal: 50, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
+    expect(formatOdd(bp)).toBe("5,00x");
   });
 
   it("should apply the courage bonus in the first minute", () => {
-    const plain = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
-    const early = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
+    const plain = displayOdd({ marketTotal: 30, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
+    const early = displayOdd({ marketTotal: 30, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
     expect(early).toBeGreaterThan(plain);
   });
 
