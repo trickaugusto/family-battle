@@ -85,6 +85,15 @@ export function quoteOdd(input: OddQuoteInput): OddQuote {
   return { oddBp, bonusPct, boosted };
 }
 
+/**
+ * Odd da opção só pelo mercado (sem bônus, turbinada nem oscilação), com o
+ * clamp normal. É a base do viés da oscilação (D23): TV, celular e servidor
+ * usam a mesma, então a odd exibida e a travada batem.
+ */
+export function baseOddBp(input: { marketTotal: number; optionTotal: number; slots: number }): number {
+  return quoteOdd({ ...input, stake: 0, elapsedMs: COURAGE_CUTOFFS_MS.qualif[2], boosted: false }).oddBp;
+}
+
 /** Pagamento do bilhete vencedor: floor(stake × odd), em moedas inteiras. */
 export function payout(stake: number, oddBp: number): number {
   assertInt("stake", stake, 0);

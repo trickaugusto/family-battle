@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { placeBet } from "../../../lib/server/battle/bet";
-import { BP, quoteOdd } from "../../../lib/game/odds";
+import { BP, baseOddBp, quoteOdd } from "../../../lib/game/odds";
 import { driftAt } from "../../../lib/game/drift";
 
 const NOW = 1_700_000_000_000;
@@ -78,6 +78,14 @@ async function addPerson(env: Env, name: string, role: string, balance: number):
   return { participantId: p!.id, authUid };
 }
 
+/** Odd que a tela mostra pra 1ª opção agora (stake 0, mesma conta do cliente). */
+async function oddShownNow(env: Env): Promise<number> {
+  const [w] = await queryTestDb<{ opens_ms: string }>(
+    `select (extract(epoch from opens_at) * 1000)::bigint::text as opens_ms from bet_windows where game_id = '${env.battleId}'`,
+  );
+  return quoteOdd({ marketTotal: 30, optionTotal: 10, slots: 1, stake: 0, elapsedMs: NOW - Number(w!.opens_ms), boosted: false }).oddBp;
+}
+
 async function balanceOf(participantId: string): Promise<number> {
   const rows = await queryTestDb<{ balance: number }>(
     `select balance from wallets where participant_id = '${participantId}'`,
@@ -106,7 +114,8 @@ describe("placeBet", () => {
     const SEED = 987_654_321;
     await queryTestDb(`update bet_windows set boost_seed = ${SEED} where game_id = '${env.battleId}'`);
     const elapsed = 30_000;
-    const drift = driftAt(SEED, env.options[0]!, elapsed).pct;
+    const base = baseOddBp({ marketTotal: 30, optionTotal: 10, slots: 1 });
+    const drift = driftAt(SEED, env.options[0]!, elapsed, base).pct;
     const expected = quoteOdd({ marketTotal: 30, optionTotal: 10, slots: 1, stake: 50, elapsedMs: elapsed, boosted: false, driftPct: drift });
     const result = await placeBet({
       authUid: bettor.authUid,
@@ -119,6 +128,23 @@ describe("placeBet", () => {
     expect(result.ok).toBe(true);
     const [bet] = await queryTestDb<{ locked_odd: string }>(`select locked_odd::text from bets where participant_id = '${bettor.participantId}'`);
     expect(Math.round(Number(bet!.locked_odd) * BP)).toBe(expected.oddBp);
+  });
+
+  it("should lock the odd shown on screen, without the own stake shrinking it (D23)", async () => {
+    const { env, bettor } = await seedQualifMarket();
+    const shown = await oddShownNow(env);
+    const result = await placeBet({
+      authUid: bettor.authUid,
+      optionId: env.options[0]!,
+      stake: 100,
+      expectedOddBp: shown,
+      idempotencyKey: randomUUID(),
+      nowMs: NOW,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.oddBp).toBe(shown);
+    expect(result.payout).toBe(Math.floor((100 * shown) / BP));
   });
 
   it("should lock a ticket, debit the stake and bump the option totals", async () => {

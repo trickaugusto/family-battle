@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sql } from "drizzle-orm";
 
 import { driftAt } from "../../game/drift";
+import { baseOddBp } from "../../game/odds";
 import { db } from "../db";
 
 import { battleId, resolveEvent } from "./event";
@@ -56,7 +57,7 @@ async function driftClock(
   opensAtMs: number,
   closesAtMs: number,
   nowMs: number,
-): Promise<{ pctOf: (optionId: string) => number; changesAtMs: number } | null> {
+): Promise<{ pctOf: (optionId: string, baseBp: number) => number; changesAtMs: number } | null> {
   if (nowMs < opensAtMs || nowMs >= closesAtMs) return null;
   const rows = await db.execute<{ seed: string | null }>(sql`
     select boost_seed::text as seed from bet_windows where game_id = ${gameId} and stage = ${stage}
@@ -66,9 +67,14 @@ async function driftClock(
   const elapsed = nowMs - opensAtMs;
   const s = Number(seed);
   return {
-    pctOf: (optionId) => driftAt(s, optionId, elapsed).pct,
+    pctOf: (optionId, baseBp) => driftAt(s, optionId, elapsed, baseBp).pct,
     changesAtMs: Math.min(opensAtMs + driftAt(s, "", elapsed).changesAtMs, closesAtMs),
   };
+}
+
+/** Total do mercado (soma do pote de todas as opções dele). */
+function sumStaked(options: readonly { staked_total: number }[]): number {
+  return options.reduce((sum, o) => sum + o.staked_total, 0);
 }
 
 /**
@@ -136,7 +142,7 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
     slots: m.slots,
     options: (options ?? [])
       .filter((o) => o.market_id === m.id)
-      .map((o) => ({
+      .map((o, _i, mine) => ({
         optionId: o.id,
         dishId: o.dish_id,
         dishNumber: o.dish_id ? (numberByDish.get(o.dish_id) ?? null) : null,
@@ -144,7 +150,9 @@ export async function readOdds(client: SupabaseClient, code: string): Promise<Od
         stakedTotal: o.staked_total,
         realStaked: o.real_staked,
         boosted: activeOptionIds.has(o.id),
-        driftPct: drift ? drift.pctOf(o.id) : 0,
+        driftPct: drift
+          ? drift.pctOf(o.id, baseOddBp({ marketTotal: sumStaked(mine), optionTotal: o.staked_total, slots: m.slots }))
+          : 0,
       })),
   }));
 

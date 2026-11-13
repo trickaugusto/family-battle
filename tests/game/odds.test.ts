@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bpFromNumeric, bpToNumeric, courageBonusPct, payout, quoteOdd } from "../../lib/game/odds";
+import { baseOddBp, bpFromNumeric, bpToNumeric, courageBonusPct, payout, quoteOdd } from "../../lib/game/odds";
 
 const base = { marketTotal: 40, optionTotal: 10, slots: 1, stake: 0, elapsedMs: 600_000, boosted: false };
 
@@ -96,6 +96,15 @@ describe("quoteOdd", () => {
     expect(() => quoteOdd({ ...base, optionTotal: 0 })).toThrow(RangeError);
     expect(() => quoteOdd({ ...base, slots: 0 })).toThrow(RangeError);
     expect(() => quoteOdd({ ...base, marketTotal: Number.NaN })).toThrow(RangeError);
+  });
+});
+
+describe("baseOddBp", () => {
+  it("should be the market odd without bonus, boost or drift, so every screen leans the drift the same way", () => {
+    expect(baseOddBp({ marketTotal: 40, optionTotal: 10, slots: 1 })).toBe(40_000);
+    expect(baseOddBp({ marketTotal: 80, optionTotal: 10, slots: 2 })).toBe(40_000);
+    expect(baseOddBp({ marketTotal: 1000, optionTotal: 10, slots: 1 })).toBe(60_000);
+    expect(baseOddBp({ marketTotal: 10, optionTotal: 10, slots: 1 })).toBe(11_000);
   });
 });
 
