@@ -10,7 +10,7 @@ import {
   courageBanner,
   displayOdd,
   formatOdd,
-  slipOddComparison,
+  slipQuote,
 } from "../../../../lib/ui/odds-view";
 import { canStartBet, stepStake } from "../../../../lib/ui/stake-stepper";
 import { MARKET_LABEL } from "../../../../lib/ui/bet-ticket-view";
@@ -118,8 +118,8 @@ export function ApostasView({ code, participantId }: { code: string; participant
   // Mantém o stake dentro da faixa quando o saldo muda (ex.: depois de apostar).
   const safeStake = stepStake({ current: stake, delta: 0, balance });
   const selectedOpt = selectedOption ? current.options.find((o) => o.optionId === selectedOption) ?? null : null;
-  const slipOdds = selectedOpt
-    ? slipOddComparison({
+  const slip = selectedOpt
+    ? slipQuote({
         marketTotal,
         optionTotal: selectedOpt.stakedTotal || OPTION_SEED,
         slots: current.slots,
@@ -130,8 +130,8 @@ export function ApostasView({ code, participantId }: { code: string; participant
         driftPct: selectedOpt.driftPct,
       })
     : null;
-  // A odd que trava (e vai como expectedOddBp) é a já com a sua aposta — igual ao servidor.
-  const slipOddBp = slipOdds?.stakedOddBp ?? null;
+  // A odd da tela é a que trava (D23): vai como expectedOddBp, igual ao servidor.
+  const slipOddBp = slip?.oddBp ?? null;
   const insufficient = !canBet || !canPlaceBet({ stake: safeStake, balance });
   const cta = apostasCtaState({ pending, selectedOption, insufficient, slipOddBp, stake: safeStake, reconfirmOddBp });
 
@@ -231,7 +231,7 @@ export function ApostasView({ code, participantId }: { code: string; participant
         <ApostasSlip
           selectedOption={selectedOption}
           slipOddBp={slipOddBp}
-          slipOdds={slipOdds}
+          slipPayout={slip?.payout ?? null}
           stake={safeStake}
           cta={cta}
           onStep={stepStakeBy}

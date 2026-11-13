@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Phase, Role } from "../../../../lib/game/types";
-import { homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
+import { dishPhotoVisible, homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../../../lib/ui/home-view";
 import { roleToggle } from "../../../../lib/ui/role-toggle-view";
 import { buildBetTicket } from "../../../../lib/ui/bet-ticket-view";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
@@ -135,7 +135,7 @@ export async function Home({
 
       {ticket.length > 0 ? <BetTicket code={code} rows={ticket} /> : null}
 
-      {role === "cook" ? <DishPhoto code={code} identity={participantId} phase={phase} /> : null}
+      {role === "cook" && dishPhotoVisible(phaseValue) ? <DishPhoto code={code} identity={participantId} phase={phase} /> : null}
 
       {isCook && drawComplete && myDraw ? (
         <DrawReveal

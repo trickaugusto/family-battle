@@ -191,3 +191,8 @@ export function timelineIndex(phase: Phase): number {
       return 7; // Leilão
   }
 }
+
+/** O card "Foto da sua sobremesa" some a partir do leilão (a foto já foi usada). */
+export function dishPhotoVisible(phase: Phase): boolean {
+  return phase !== "auction" && phase !== "closed";
+}

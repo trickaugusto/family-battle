@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
+import { dishPhotoVisible, homeCta, nowCard, roleLabel, tastingDone, TIMELINE, timelineIndex } from "../../lib/ui/home-view";
 
 describe("roleLabel", () => {
   it("should label roles without gender", () => {
@@ -137,5 +137,17 @@ describe("timelineIndex", () => {
 
   it("should have 8 timeline labels", () => {
     expect(TIMELINE).toHaveLength(8);
+  });
+});
+
+describe("dishPhotoVisible", () => {
+  it("should show the dish photo card before the auction", () => {
+    expect(dishPhotoVisible("tasting")).toBe(true);
+    expect(dishPhotoVisible("grand_reveal")).toBe(true);
+  });
+
+  it("should hide the dish photo card from the auction on", () => {
+    expect(dishPhotoVisible("auction")).toBe(false);
+    expect(dishPhotoVisible("closed")).toBe(false);
   });
 });

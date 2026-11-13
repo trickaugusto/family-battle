@@ -227,12 +227,6 @@
   color: var(--text);
 }
 
-.slipHint {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
 .stepper {
   display: flex;
   align-items: center;

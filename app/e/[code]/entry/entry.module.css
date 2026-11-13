@@ -158,6 +158,12 @@
   font-size: 15px;
 }
 
+.choice:disabled {
+  opacity: 0.4;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 .choiceOn {
   border-color: var(--accent);
   color: var(--accent);
