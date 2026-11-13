@@ -167,9 +167,10 @@ Cada mercado tem a sua própria odd por opção, recalculada a cada aposta:
 \text{odd} = \frac{\text{total apostado no mercado} \div \text{vagas}}{\text{total apostado naquela opção}}
 ```
 
-- A própria aposta entra na conta antes de travar. Quem aposta pesado derruba a própria odd.
-- Semente de 10 moedas por opção, pra odd nascer igual pra todos.
-- Odd mínima 1,1x e máxima 10x (15x durante uma turbinada).
+- A odd que aparece na tela é a odd que trava (D23): o bilhete paga valor apostado × odd exibida. A própria aposta não muda a própria odd; ela entra no pote e mexe na odd dos próximos.
+- Pote inicial sorteado entre 60 e 120 moedas por opção, pra uma aposta só não jogar o mercado pro extremo.
+- A odd oscila entre −10% e +10% em intervalos de 5 a 15 s, com viés pro meio: a partir de 4x oscila entre −10% e +3%, e até 1,6x entre −3% e +10%.
+- Odd mínima 1,1x e máxima 6x (9x durante uma turbinada).
 - Quem perde, perde as moedas pro app. Quem ganha, recebe do app.
 - Odds visíveis até o fim da janela. A TV mostra o top 3 de cada mercado e a turbinada da vez.
 
@@ -211,7 +212,7 @@ A moeda se chama só "moedas" e vale apenas dentro do evento. Há dois caminhos 
 | Comissão de torcida | Finalistas | 10% do apostado neles no duelo |
 | Iniciar leilão | Todos | +100 |
 
-Sem contar as apostas, quem só votou chega no leilão com 220 moedas, o admin com 250, um cozinheiro com 270 e o campeão com 770. Uma aposta de 100 a 10x rende até 1.000.
+Sem contar as apostas, quem só votou chega no leilão com 220 moedas, o admin com 250, um cozinheiro com 270 e o campeão com 770. Uma aposta de 100 a 6x rende até 600.
 
 - As moedas zeram no fim do evento e não passam pro próximo ano.
 - Não existe botão de enviar moedas. A única forma de moeda passar de uma pessoa pra outra é a compra de um presente na vitrine de revenda. Como o preço é livre, dá pra usar a vitrine pra passar moedas pra alguém, e isso é aceito: vale a boa-fé da família.
