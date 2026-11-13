@@ -45,12 +45,13 @@ describe("quoteOdd", () => {
     expect(quoteOdd(base).oddBp).toBe(40_000);
   });
 
-  it("should include the own stake and the courage bonus before locking", () => {
+  it("should ignore the own stake, so the odd on screen is the odd that locks (D23)", () => {
     expect(quoteOdd({ ...base, stake: 100, elapsedMs: 0 })).toEqual({
-      oddBp: 16_545,
+      oddBp: 52_000,
       bonusPct: 30,
       boosted: false,
     });
+    expect(quoteOdd({ ...base, stake: 100 })).toEqual(quoteOdd(base));
   });
 
   it("should quote exactly 2.3x without float drift", () => {
@@ -61,14 +62,14 @@ describe("quoteOdd", () => {
     expect(quoteOdd({ ...base, marketTotal: 80, slots: 2 }).oddBp).toBe(40_000);
   });
 
-  it("should clamp at 1.1x and 10x", () => {
+  it("should clamp at 1.1x and 6x", () => {
     expect(quoteOdd({ ...base, optionTotal: 40 }).oddBp).toBe(11_000);
-    expect(quoteOdd({ ...base, marketTotal: 1000 }).oddBp).toBe(100_000);
+    expect(quoteOdd({ ...base, marketTotal: 1000 }).oddBp).toBe(60_000);
   });
 
-  it("should multiply by 1.5 and cap at 15x when boosted", () => {
+  it("should multiply by 1.5 and cap at 9x when boosted", () => {
     expect(quoteOdd({ ...base, boosted: true })).toEqual({ oddBp: 60_000, bonusPct: 0, boosted: true });
-    expect(quoteOdd({ ...base, marketTotal: 1000, boosted: true }).oddBp).toBe(150_000);
+    expect(quoteOdd({ ...base, marketTotal: 1000, boosted: true }).oddBp).toBe(90_000);
   });
 
   it("should quote the same odd with a zero drift as without one", () => {
@@ -81,7 +82,7 @@ describe("quoteOdd", () => {
   });
 
   it("should keep the clamps after the drift", () => {
-    expect(quoteOdd({ ...base, optionTotal: 1, marketTotal: 1000, driftPct: 10 }).oddBp).toBe(100_000);
+    expect(quoteOdd({ ...base, optionTotal: 1, marketTotal: 1000, driftPct: 10 }).oddBp).toBe(60_000);
     expect(quoteOdd({ ...base, marketTotal: 10, optionTotal: 10, driftPct: -10 }).oddBp).toBe(11_000);
   });
 
