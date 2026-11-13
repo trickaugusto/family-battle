@@ -13,8 +13,8 @@
 ## Coordenador (núcleo, TDD, banco)
 
 - [x] **C1. Selo da Entrada sumido na TV** — investigar a causa (skill `systematic-debugging`) e corrigir com teste.
-- [ ] **C2. Odds (A, B, C)** em `lib/game/odds.ts` e `lib/game/drift.ts`: `quoteOdd` ignora a própria stake; `ODD_MAX_BP` 6x; `OPENING_STAKE` 60–120; viés de oscilação pelo nível da odd. Testes RED→GREEN em `tests/game`.
-- [ ] **C3. `placeBet`** trava a odd exibida (stake 0 no quote); reconfirmação continua quando a odd exibida muda. Testes de servidor.
+- [x] **C2. Odds (A, B, C)** em `lib/game/odds.ts` e `lib/game/drift.ts`: `quoteOdd` ignora a própria stake; `ODD_MAX_BP` 6x; `OPENING_STAKE` 60–120; viés de oscilação pelo nível da odd. Testes RED→GREEN em `tests/game`.
+- [x] **C3. `placeBet`** trava a odd exibida (stake 0 no quote); reconfirmação continua quando a odd exibida muda. Testes de servidor.
 - [ ] **C4. Integração:** merge dos workers, suíte completa, lint, typecheck, build, mock com patrocinadores refeito, prints de conferência, D23 no `DECISOES.md`, regras de negócio (§ Apostas), ROADMAP, PR.
 
 ## W-TV — `app/tv/**`, `lib/ui/tv/**`
