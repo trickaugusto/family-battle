@@ -5,9 +5,8 @@ import { momentAnnouncement } from "../../../../../lib/ui/auction-moment";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
 import {
   blockPosition,
+  latestTransactions,
   richestRows,
-  salesFeed,
-  upcomingLabels,
   type SalesFeedRow,
 } from "../../../../../lib/ui/tv/auction-view";
 import { Skeleton } from "../../../../_ui/skeleton";
@@ -37,7 +36,7 @@ function MysteryIcon() {
   );
 }
 
-/** Uma linha de "VENDAS E REVENDAS". A cena só mostra o estado (R12). */
+/** Uma linha de "ÚLTIMAS TRANSAÇÕES". A cena só mostra o estado (R12). */
 function SaleRow({ row }: { row: SalesFeedRow }) {
   const house = row.tag === "CASA";
   return (
@@ -77,9 +76,8 @@ export default function AuctionScene({ code, identity }: TvSceneProps) {
   const data = auction.data;
   const current = data?.current ?? null;
   const gold = sponsors.data?.golds[0] ?? null;
-  const feed = salesFeed(data?.recentSales ?? [], data?.resales ?? []);
+  const { rows: feed, extra } = latestTransactions(data?.recentSales ?? [], data?.resales ?? []);
   const rich = richestRows(data?.ranking ?? []);
-  const queue = upcomingLabels(data?.upcoming ?? []);
 
   return (
     <div className={styles.screen}>
@@ -150,29 +148,17 @@ export default function AuctionScene({ code, identity }: TvSceneProps) {
           </div>
 
           <div className={`${styles.panel} ${styles.panelGrow}`}>
-            <div className={styles.panelTitle}>VENDAS E REVENDAS</div>
+            <div className={styles.panelTitle}>ÚLTIMAS TRANSAÇÕES</div>
             {feed.length > 0 ? (
               <div className={styles.feedList}>
                 {feed.map((row, i) => <SaleRow key={`${row.item}-${i}`} row={row} />)}
+                {extra > 0 ? <div className={styles.feedMore}>+{extra}</div> : null}
               </div>
             ) : (
               <div className={styles.emptyLine}>Nenhuma venda ainda.</div>
             )}
           </div>
         </div>
-      </div>
-
-      <div className={styles.upcoming}>
-        A seguir:
-        {queue.length > 0 ? (
-          queue.map((label) => (
-            <span key={label} className={styles.pill}>
-              {label}
-            </span>
-          ))
-        ) : (
-          <span className={styles.emptyLine}>fila vazia</span>
-        )}
       </div>
     </div>
   );

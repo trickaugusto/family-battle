@@ -63,11 +63,11 @@
 /* Regra de imagem: caixa fixa de 64 px, fundo neutro claro, logo `contain`. */
 .silverLogoBox {
   flex-shrink: 0;
-  width: 112px;
+  width: 144px;
   height: 64px;
   border-radius: 12px;
   background: #f5f3ff;
-  padding: 8px 12px;
+  padding: 6px 10px;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -75,8 +75,11 @@
 }
 
 .silverLogo {
-  width: 100%;
-  height: 100%;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
 }
 
@@ -105,7 +108,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  max-width: 720px;
+  max-width: 800px;
   padding-left: 32px;
   border-left: 2px solid #26223a;
 }
@@ -116,21 +119,29 @@
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.16em;
+  line-height: 1;
   color: #ffc53d;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  height: 88px;
-  text-align: center;
+  white-space: nowrap;
+}
+
+/* Rótulo em cima do logo: tag (16 px) + logo (64 px) cabem nos 88 px do trilho. */
+.goldBrand {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
 }
 
 /* Regra de imagem: caixa fixa, fundo claro, logo `contain` (nunca cortar). */
 .goldLogoBox {
   flex-shrink: 0;
-  width: 148px;
-  height: 88px;
+  width: 220px;
+  height: 66px;
   border-radius: 14px;
   background: #fffdf5;
-  padding: 10px 14px;
+  padding: 6px 12px;
   box-sizing: border-box;
   border: 2px solid #ffc53d;
   display: inline-flex;
@@ -139,8 +150,11 @@
 }
 
 .goldLogo {
-  width: 100%;
-  height: 100%;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
   animation: fb-gold-fade 0.5s ease both;
 }

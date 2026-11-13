@@ -24,6 +24,7 @@ import {
   waitingDone,
   waitingLabel,
 } from "../../../../../lib/ui/tv/odds-view";
+import { serverClockNow } from "../../../../../lib/ui/tv/clock";
 import styles from "./odds.module.css";
 
 /** Título e descrição de cada mercado da classificatória/final (artboard). */
@@ -171,16 +172,16 @@ export default function OddsScene({ code, identity, phase }: TvSceneProps) {
 
   const window = data?.window ?? null;
   const serverNow = data?.serverNowMs ?? now;
-  // Deriva do relógio local a partir do instante do servidor, pra o cronômetro
-  // andar entre os repolls de 3s do `useOdds`.
-  const nowMs = now - (now - serverNow);
+  // Ancorado no instante do servidor da última leitura e somado ao tempo local
+  // decorrido: o cronômetro anda a cada 1 s, não só nos repolls do `useOdds`.
+  const nowMs = data ? serverClockNow(serverNow, odds.dataUpdatedAt, now) : now;
 
   // 2) Apostas fechadas: a janela passou mas a fase ainda é de aposta.
   if (bettingClosed(typedPhase, window?.closesAtMs ?? null, nowMs)) {
     return <ClosedScreen />;
   }
 
-  const elapsedMs = window ? Math.max(0, serverNow - window.opensAtMs) : 0;
+  const elapsedMs = window ? Math.max(0, nowMs - window.opensAtMs) : 0;
   const stage: Stage = window?.stage === "final" ? "final" : "qualif";
   const bonusPct = window ? courageBonusPct(elapsedMs, stage) : 0;
 
