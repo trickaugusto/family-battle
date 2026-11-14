@@ -6,7 +6,7 @@ import { validateBet, needsReconfirm, type BetError } from "../../game/bet-rules
 import { activeBoostOn, type PlannedBoost } from "../../game/boosts";
 import { parseGameConfig } from "../../game/config";
 import { driftAt } from "../../game/drift";
-import { bpToNumeric, quoteOdd } from "../../game/odds";
+import { baseOddBp, bpToNumeric, quoteOdd } from "../../game/odds";
 import type { Role, Stage } from "../../game/types";
 import { withTx, type Tx } from "../db";
 import { withIdempotency } from "../idempotency";
@@ -183,7 +183,15 @@ export function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
         boosted,
         stage: opt.stage,
         // Mesma oscilação que `readOdds` mostrou neste instante.
-        driftPct: opt.seed === null ? 0 : driftAt(opt.seed, input.optionId, input.nowMs - opt.opensAtMs).pct,
+        driftPct:
+          opt.seed === null
+            ? 0
+            : driftAt(
+                opt.seed,
+                input.optionId,
+                input.nowMs - opt.opensAtMs,
+                baseOddBp({ marketTotal: totals.market, optionTotal: totals.option, slots: opt.slots }),
+              ).pct,
       });
 
       if (needsReconfirm(quote.oddBp, input.expectedOddBp)) {

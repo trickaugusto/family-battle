@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   DRIFT_MAX_MS,
   DRIFT_MAX_PCT,
+  DRIFT_HIGH_BP,
+  DRIFT_LOW_BP,
+  DRIFT_LEAN_PCT,
   DRIFT_MIN_MS,
   driftAt,
   driftBucketAt,
@@ -79,8 +82,39 @@ describe("driftAt", () => {
   });
 });
 
+describe("driftAt leaning toward the middle (D23)", () => {
+  const samples = (baseOddBp: number) => {
+    const out: number[] = [];
+    for (let i = 0; i < 40; i++) for (let t = 0; t < 600_000; t += 9_000) out.push(driftAt(SEED + i, "opt-a", t, baseOddBp).pct);
+    return out;
+  };
+
+  it("should lean down when the odd is high, and never push it up past the lean", () => {
+    const pcts = samples(DRIFT_HIGH_BP);
+    expect(Math.max(...pcts)).toBeLessThanOrEqual(DRIFT_LEAN_PCT);
+    expect(Math.min(...pcts)).toBe(-DRIFT_MAX_PCT);
+  });
+
+  it("should lean up when the odd is low, and never pull it down past the lean", () => {
+    const pcts = samples(DRIFT_LOW_BP);
+    expect(Math.min(...pcts)).toBeGreaterThanOrEqual(-DRIFT_LEAN_PCT);
+    expect(Math.max(...pcts)).toBe(DRIFT_MAX_PCT);
+  });
+
+  it("should stay symmetric in the middle", () => {
+    const pcts = samples(30_000);
+    expect(Math.min(...pcts)).toBe(-DRIFT_MAX_PCT);
+    expect(Math.max(...pcts)).toBe(DRIFT_MAX_PCT);
+  });
+
+  it("should keep the old symmetric drift when no base odd is given", () => {
+    expect(driftAt(SEED, "opt-a", 42_000)).toEqual(driftAt(SEED, "opt-a", 42_000, 30_000));
+  });
+});
+
 describe("openingStake", () => {
-  it("should seed each option with 6 to 14 coins", () => {
+  it("should seed each option with 60 to 120 coins, so one bet does not swing the market (D23)", () => {
+    expect([OPENING_STAKE_MIN, OPENING_STAKE_MAX]).toEqual([60, 120]);
     const rng = createRng(SEED);
     const seen = new Set<number>();
     for (let i = 0; i < 500; i++) {

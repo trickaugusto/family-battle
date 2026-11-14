@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 
 import type { Role } from "../../../../../lib/game/types";
 import { createSessionClient } from "../../../../../lib/server/supabase/session-client";
-import type { SponsorsRead } from "../../../../../lib/server/read/sponsors";
+import { readSponsors } from "../../../../../lib/server/read/sponsors";
 import type { TvSceneProps } from "../../../../../lib/ui/tv/props";
 import { entryUrl, joinedLine, rosterMarks } from "../../../../../lib/ui/tv/entrance-view";
 import { EntryQr } from "./qr";
@@ -24,22 +24,6 @@ async function resolveOrigin(): Promise<string> {
 }
 
 /**
- * Patrocinador de cota `entrance` pela rota de leitura (Task 5 do coordenador).
- * Programado contra o tipo `SponsorsRead`: enquanto a rota não existe no
- * worktree, a chamada falha e o selo some — isso é esperado, não é bug da cena.
- */
-async function loadEntranceSponsor(origin: string, code: string): Promise<SponsorsRead["entrance"]> {
-  try {
-    const res = await fetch(`${origin}/api/e/${code}/sponsors`, { cache: "no-store" });
-    if (!res.ok) return null;
-    const data = (await res.json()) as SponsorsRead;
-    return data.entrance;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * Cena `entrance` da TV (do `setup` ao `checkin`): QR real pro cadastro,
  * selo do patrocinador de cota `entrance`, código de 4 letras gigante como
  * alternativa, e a lista "JÁ ENTRARAM" com o contador.
@@ -51,7 +35,9 @@ async function loadEntranceSponsor(origin: string, code: string): Promise<Sponso
 export default async function EntranceScene({ code }: TvSceneProps) {
   const client = await createSessionClient();
   const origin = await resolveOrigin();
-  const entrance = await loadEntranceSponsor(origin, code);
+  // Lê com a sessão da TV (RLS de `kind='tv'`). Um fetch HTTP daqui sairia sem
+  // os cookies dela, chegaria anônimo e a RLS esconderia o patrocinador.
+  const entrance = (await readSponsors(client, code))?.entrance ?? null;
 
   const roster = ((await client.rpc("event_roster", { p_code: code })).data ?? []) as RosterRow[];
   const marks = rosterMarks(

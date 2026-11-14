@@ -8,6 +8,7 @@ import { AuctioneerPanel } from "./auctioneer/auctioneer-panel";
 import { CheckinStep } from "./checkin-step";
 import { TastingTable } from "./tasting-table";
 import { CloseEventControl } from "./close-event";
+import { AUCTION_EXPLAINER, showAuctionExplainer } from "../../../../lib/ui/auction-explainer";
 import { dayStep, isRevealPhase } from "../../../../lib/ui/day-step";
 import { advanceCtaState, dayCtaEmphasis, nextRevealLabel } from "../../../../lib/ui/admin-day-cta";
 import { buttonState } from "../../../../lib/ui/button-state";
@@ -169,6 +170,16 @@ export function DayPanel({ code, phase, identity }: { code: string; phase: Phase
           {closeNowCta.label}
           {closeNowCta.busy ? <ButtonSpinner /> : null}
         </button>
+      ) : null}
+      {showAuctionExplainer(phase) ? (
+        <div className={styles.explainer}>
+          <strong className={styles.explainerTitle}>{AUCTION_EXPLAINER.title}</strong>
+          <ul className={styles.explainerList}>
+            {AUCTION_EXPLAINER.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {step && !step.final && !waitingNumbering ? (
         <button

@@ -14,6 +14,7 @@ import FinalistsScene from "./scenes/finalists/finalists-scene";
 import GrandScene from "./scenes/grand/grand-scene";
 import AuctionScene from "./scenes/auction/auction-scene";
 import ClosingScene from "./scenes/closing/closing-scene";
+import { TvMaster } from "./_chrome/tv-master";
 import { SponsorRail } from "./_chrome/sponsor-rail";
 import { useWakeLock } from "./_chrome/use-wake-lock";
 import styles from "./tv.module.css";
@@ -75,6 +76,7 @@ export function TvShell({
           entrance
         )}
       </div>
+      {isPhase(phase) ? <TvMaster phase={phase} masters={sponsors.data?.masters} /> : null}
       {chrome ? (
         <SponsorRail
           golds={sponsors.data?.golds ?? []}

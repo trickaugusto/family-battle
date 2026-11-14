@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { payout } from "../../lib/game/odds";
+
 import {
   betReasonText,
   canPlaceBet,
   courageBanner,
   displayOdd,
   formatOdd,
-  slipOddComparison,
+  slipQuote,
 } from "../../lib/ui/odds-view";
 
 describe("formatOdd", () => {
@@ -18,14 +20,14 @@ describe("formatOdd", () => {
 
 describe("displayOdd", () => {
   it("should quote the list odd with stake zero", () => {
-    // marketTotal 90, optionTotal 10, 1 vaga, sem bônus, sem turbo.
-    const bp = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
-    expect(formatOdd(bp)).toBe("9,00x");
+    // marketTotal 50, optionTotal 10, 1 vaga, sem bônus, sem turbo (abaixo do teto de 6x).
+    const bp = displayOdd({ marketTotal: 50, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
+    expect(formatOdd(bp)).toBe("5,00x");
   });
 
   it("should apply the courage bonus in the first minute", () => {
-    const plain = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
-    const early = displayOdd({ marketTotal: 90, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
+    const plain = displayOdd({ marketTotal: 30, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false });
+    const early = displayOdd({ marketTotal: 30, optionTotal: 10, slots: 1, elapsedMs: 0, boosted: false });
     expect(early).toBeGreaterThan(plain);
   });
 
@@ -80,21 +82,17 @@ describe("courageBanner", () => {
   });
 });
 
-describe("slipOddComparison", () => {
+describe("slipQuote", () => {
   const base = { marketTotal: 100, optionTotal: 10, slots: 1, elapsedMs: 200_000, boosted: false } as const;
 
-  it("should expose the list odd (stake zero) and the staked odd side by side", () => {
-    // Opção pequena (10) num pote de 100: odd de lista alta; apostar 100 derruba
-    // a sua odd porque a sua aposta entra no pote e na opção.
-    const cmp = slipOddComparison({ ...base, stake: 100 });
-    expect(cmp.listOddBp).toBe(displayOdd(base));
-    expect(cmp.stakedOddBp).toBeLessThan(cmp.listOddBp);
+  it("should use the displayed option odd regardless of the stake", () => {
+    expect(slipQuote({ ...base, stake: 10 }).oddBp).toBe(displayOdd(base));
+    expect(slipQuote({ ...base, stake: 100 }).oddBp).toBe(displayOdd(base));
   });
 
-  it("should barely move the odd when the stake is negligible against the pot", () => {
-    const big = { marketTotal: 1_000_000, optionTotal: 500_000, slots: 1, elapsedMs: 200_000, boosted: false } as const;
-    const cmp = slipOddComparison({ ...big, stake: 10 });
-    expect(cmp.listOddBp - cmp.stakedOddBp).toBeLessThanOrEqual(2);
+  it("should pay the stake times the displayed odd", () => {
+    const q = slipQuote({ ...base, stake: 50 });
+    expect(q.payout).toBe(payout(50, q.oddBp));
   });
 });
 

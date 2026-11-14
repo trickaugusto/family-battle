@@ -5,6 +5,7 @@ import { newCode, queryTestDb, resetDb, testSql } from "../../db/helpers";
 import { authedClient, authUid } from "../../rls/helpers";
 import { readOdds } from "../../../lib/server/read/odds";
 import { driftAt } from "../../../lib/game/drift";
+import { baseOddBp } from "../../../lib/game/odds";
 import { readWallet } from "../../../lib/server/read/wallet";
 import { readVotes } from "../../../lib/server/read/votes";
 import { readMe } from "../../../lib/server/read/me";
@@ -84,7 +85,13 @@ describe("readOdds", () => {
     const odds = await readOdds(client, env.code);
     const opt = odds!.markets[0]!.options[0]!;
     const elapsed = odds!.serverNowMs - odds!.window!.opensAtMs;
-    const expected = driftAt(SEED, opt.optionId, elapsed);
+    const market = odds!.markets[0]!;
+    const base = baseOddBp({
+      marketTotal: market.options.reduce((sum, o) => sum + o.stakedTotal, 0),
+      optionTotal: opt.stakedTotal,
+      slots: market.slots,
+    });
+    const expected = driftAt(SEED, opt.optionId, elapsed, base);
     expect(opt.driftPct).toBe(expected.pct);
     expect(odds!.window!.driftChangesAtMs).toBe(odds!.window!.opensAtMs + expected.changesAtMs);
     expect(JSON.stringify(odds)).not.toContain(String(SEED));

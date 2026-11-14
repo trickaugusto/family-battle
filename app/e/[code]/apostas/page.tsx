@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { normalizeEventCode } from "../../../../lib/game/identity";
@@ -6,7 +5,6 @@ import type { Phase } from "../../../../lib/game/types";
 import { getAuthUid } from "../../../../lib/server/session";
 import { createSessionClient } from "../../../../lib/server/supabase/session-client";
 import { ApostasView } from "./apostas-view";
-import styles from "./apostas.module.css";
 
 type EventRow = { id: string; code: string; phase: Phase };
 type DeviceRow = { participant_id: string | null; event_id: string };
@@ -31,14 +29,9 @@ export default async function ApostasPage({ params }: { params: Promise<{ code: 
   if (!device?.participant_id || device.event_id !== ev.id) redirect(`/e/${ev.code}`);
 
   if (!BETTING.includes(ev.phase)) {
-    return (
-      <main className={styles.screen}>
-        <Link href={`/e/${ev.code}`} className={styles.back} aria-label="Voltar ao início">
-          ‹
-        </Link>
-        <p className={styles.closed}>As apostas não estão abertas agora.</p>
-      </main>
-    );
+    // Fora da fase, volta pra home: ela escuta o canal e mostra o próximo passo.
+    // Um texto estático aqui deixava o celular preso, sem ouvir as trocas (#22).
+    redirect(`/e/${ev.code}`);
   }
 
   return <ApostasView code={ev.code} participantId={device.participant_id} />;

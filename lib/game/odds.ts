@@ -12,7 +12,10 @@ export interface OddQuoteInput {
   /** Total da opção, já incluindo a semente. */
   optionTotal: number;
   slots: number;
-  /** Stake do bilhete (0 pra odd exibida na lista). */
+  /**
+   * Stake do bilhete. Não entra na conta (D23): a odd da tela é a que trava.
+   * Fica no contrato só pra validar a entrada.
+   */
   stake: number;
   /** Tempo desde a abertura da janela. */
   elapsedMs: number;
@@ -60,7 +63,8 @@ function assertInt(name: string, value: number, min: number): void {
 
 /**
  * Odd travada do bilhete, só com inteiros e um floor no fim:
- * floor((M+s)·10000·(100+bônus)·num / (vagas·(O+s)·100·den)), depois o clamp.
+ * floor(M·10000·(100+bônus)·(100+osc)·num / (vagas·O·100·100·den)), depois o
+ * clamp. A própria stake não entra (D23): o bilhete trava a odd exibida.
  */
 export function quoteOdd(input: OddQuoteInput): OddQuote {
   const { marketTotal, optionTotal, slots, stake, elapsedMs, boosted, stage = "qualif", driftPct = 0 } = input;
@@ -72,13 +76,22 @@ export function quoteOdd(input: OddQuoteInput): OddQuote {
 
   const bonusPct = courageBonusPct(elapsedMs, stage);
   const [num, den] = boosted ? [3, 2] : [1, 1];
-  const numerator = (marketTotal + stake) * BP * (100 + bonusPct) * (100 + driftPct) * num;
-  const denominator = slots * (optionTotal + stake) * 100 * 100 * den;
+  const numerator = marketTotal * BP * (100 + bonusPct) * (100 + driftPct) * num;
+  const denominator = slots * optionTotal * 100 * 100 * den;
   const raw = Math.floor(numerator / denominator);
 
   const max = boosted ? ODD_MAX_BOOSTED_BP : ODD_MAX_BP;
   const oddBp = Math.min(Math.max(raw, ODD_MIN_BP), max);
   return { oddBp, bonusPct, boosted };
+}
+
+/**
+ * Odd da opção só pelo mercado (sem bônus, turbinada nem oscilação), com o
+ * clamp normal. É a base do viés da oscilação (D23): TV, celular e servidor
+ * usam a mesma, então a odd exibida e a travada batem.
+ */
+export function baseOddBp(input: { marketTotal: number; optionTotal: number; slots: number }): number {
+  return quoteOdd({ ...input, stake: 0, elapsedMs: COURAGE_CUTOFFS_MS.qualif[2], boosted: false }).oddBp;
 }
 
 /** Pagamento do bilhete vencedor: floor(stake × odd), em moedas inteiras. */

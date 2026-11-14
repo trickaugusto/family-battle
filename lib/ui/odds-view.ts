@@ -1,4 +1,4 @@
-import { BP, COURAGE_CUTOFFS_MS, courageBonusPct, quoteOdd } from "../game/odds";
+import { BP, COURAGE_CUTOFFS_MS, courageBonusPct, payout, quoteOdd } from "../game/odds";
 import type { Stage } from "../game/types";
 
 /** Pontos-base → "2,61x" (2 casas, vírgula). */
@@ -54,25 +54,18 @@ export interface SlipOddInput extends DisplayOddInput {
   stake: number;
 }
 
-export interface SlipOddComparison {
-  /** Odd da grade, antes da sua aposta (fórmula pura com stake = 0). */
-  listOddBp: number;
-  /** Odd já com a sua aposta somada ao pote e à opção (pari-mutuel). */
-  stakedOddBp: number;
+export interface SlipQuote {
+  /** A odd da opção (stake 0, já com bônus, turbinada e oscilação): a que trava. */
+  oddBp: number;
+  /** O que o bilhete paga: stake × odd exibida. */
+  payout: number;
 }
 
-/**
- * As duas odds que o slip mostra lado a lado. O mercado é pari-mutuel: a sua
- * aposta entra no pote e na opção, então a odd que você trava é quase sempre
- * menor que a da grade — quanto mais você põe numa opção pequena, menor fica.
- * Deixa isso explícito ("Odd agora X → com a sua aposta Y") sem mudar a conta.
- */
-export function slipOddComparison(input: SlipOddInput): SlipOddComparison {
+/** A odd única do slip e o quanto o bilhete paga com ela (D23: a odd da tela é a que trava). */
+export function slipQuote(input: SlipOddInput): SlipQuote {
   const { stake, ...rest } = input;
-  return {
-    listOddBp: quoteOdd({ ...rest, stake: 0 }).oddBp,
-    stakedOddBp: quoteOdd({ ...rest, stake }).oddBp,
-  };
+  const oddBp = displayOdd(rest);
+  return { oddBp, payout: payout(stake, oddBp) };
 }
 
 /**

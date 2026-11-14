@@ -4,8 +4,8 @@ import { MARKET_KINDS } from "./types";
 
 // Constantes fixas das regras (não configuráveis por evento).
 export const ODD_MIN_BP = 11_000;
-export const ODD_MAX_BP = 100_000;
-export const ODD_MAX_BOOSTED_BP = 150_000;
+export const ODD_MAX_BP = 60_000;
+export const ODD_MAX_BOOSTED_BP = 90_000;
 export const OPTION_SEED = 10;
 export const BOOST_DURATION_MS = 30_000;
 export const ENTRY_FEE_CENTS = 1_000;

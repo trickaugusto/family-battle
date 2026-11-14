@@ -107,6 +107,7 @@
   font-weight: 800;
   font-size: 96px;
   line-height: 0.95;
+  white-space: nowrap;
 }
 
 .hint {
@@ -218,18 +219,22 @@
   overflow: hidden;
 }
 
-/* Lista de vendas e revendas: rola dentro do painel (o título fica fixo) em
-   vez de cortar o que não cabe (ajuste do ensaio, 26/10). */
+/* Últimas transações: sem scroll (TV não rola); só as mais recentes e um "+N". */
 .feedList {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-right: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: #4a4466 transparent;
+}
+
+.feedMore {
+  align-self: flex-end;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: #a49fbf;
 }
 
 .feedList > * {
@@ -364,22 +369,6 @@
   font-size: 22px;
   color: #4a4466;
   font-weight: 600;
-}
-
-.upcoming {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-size: 22px;
-  color: #a49fbf;
-  font-weight: 600;
-}
-
-.pill {
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: #1a1726;
-  color: #f5f3ff;
 }
 
 /* Só pra leitor de tela: invisível, mas lido. */
