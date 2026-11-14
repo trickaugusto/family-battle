@@ -35,3 +35,9 @@
 
 - [x] Botão fixo "Painel" em toda tela quando o participante logado é admin (fora do próprio painel).
 - [x] Cartão "Explicar a dinâmica do leilão" no painel em `grand_reveal`, antes do "Iniciar leilão": +100 moedas pra todos e saldo no app; presentes mistério (nem o leiloeiro sabe); lance no grito e o leiloeiro registra; depois de abrir, vitrine com foto e preço livre pra revender; moedas zeram no fim.
+
+## Issue #22 (teste com a família, 14/11)
+
+- [x] Celular preso em "A degustação não está aberta agora": degustação e apostas fora da fase redirecionam pra home, que escuta o canal.
+- [x] Anúncios repetidos: **sem mudança**. Eram as janelas de 1 min do ensaio; no evento real as fases demoram (decisão do usuário).
+- [x] Evento `TEST` apagado da produção (`npm run rehearsal -- delete`): 0 eventos, 0 participantes, 0 fotos no bucket.
