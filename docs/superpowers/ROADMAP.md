@@ -238,9 +238,9 @@ Fluxo em uso: `writing-plans` (escrever cada plano) → `executing-plans` ou `su
 
 ## Pendências do usuário (não bloqueiam o código)
 
-- [ ] Preço de cada cota de patrocínio (Entrada, Master, Ouro, Prata).
-- [ ] Destino do dinheiro dos patrocínios.
-- [ ] Data e horário do evento (noite de 24 ou almoço de 25).
+- [x] Preço de cada cota de patrocínio — D22 (13/11): Entrada R$ 50, Master R$ 20, Ouro R$ 10, Prata R$ 5.
+- [x] Destino do dinheiro dos patrocínios — vai pro organizador, uso a decidir (D22).
+- [x] Data e horário do evento — 25/12, almoço; lançamento do link em 03/12.
 - [x] **Fotos** (do presente aberto e da sobremesa) — **decidido em 19/10: entram no Plano 7** (D16), junto do logo do patrocinador, no Supabase Storage. Contexto original: fora do Plano 6. Dá pra fazer de graça com o Supabase Storage do plano Free (1 GB de armazenamento, 5 GB de egress/mês; ~30 fotos JPEG de 1280px ≈ 6 MB). O Free não tem transformação de imagem, então comprimir no cliente (lado maior 1280px, JPEG) e subir por URL de upload assinada gerada no servidor. Decidir em qual plano entra (7 ou 8).
 
 ## Histórico
