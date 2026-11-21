@@ -99,7 +99,7 @@ O admin avança cada passo no celular. Antes de avançar, o app mostra o que est
 
 A classificatória usa um questionário de 4 perguntas por prato, escala de 1 a 5, mais um palpite do ingrediente secreto. A final é um voto direto entre os 2 finalistas.
 
-Na degustação, cada prato aparece com o número e o nome da sobremesa sorteada ("#3 · Pudim de leite"), pra família poder julgar se fez jus. O cozinheiro continua secreto.
+Na degustação, cada prato aparece com o número e o nome da sobremesa sorteada ("#3 · Pudim de leite"), pra família poder julgar se fez jus. A própria pergunta repete o nome ("Parece com a sobremesa sorteada (Pudim de leite)?"). O cozinheiro continua secreto.
 
 **Classificatória: questionário por prato**
 
@@ -108,7 +108,7 @@ Na degustação, cada prato aparece com o número e o nome da sobremesa sorteada
 | Quão gostoso está? | 40% |
 | Quão bonito / bem apresentado? | 15% |
 | Quão criativo / surpreendente? | 15% |
-| Fez jus à sobremesa sorteada? | 20% |
+| Parece com a sobremesa sorteada (nome do prato)? | 20% |
 | Ingrediente secreto: % da família que acertou o palpite | 10% |
 
 **Palpite do ingrediente:** "Qual foi o ingrediente secreto deste prato?", com 4 opções embaralhadas: a certa mais 3 sorteadas entre todos os ingredientes cadastrados, inclusive os de outros pratos. É obrigatório, como as outras perguntas. Quem acerta ganha +10 moedas por prato, creditadas juntas na revelação dos finalistas, sem dizer em qual prato acertou.

@@ -10,6 +10,7 @@ import { useEventChannel } from "../../../../lib/realtime/channel";
 import { useTasting } from "../../../../lib/realtime/hooks";
 import type { TastingDish } from "../../../../lib/server/read/tasting";
 import { tastingCta } from "./cta";
+import { faithfulLabel, INGREDIENT_HINT } from "./labels";
 import styles from "./degustacao.module.css";
 
 type Scores = { tasty: number; looks: number; creative: number; faithful: number; guess: number };
@@ -18,7 +19,7 @@ const QUESTIONS = [
   { key: "tasty", label: "Quão gostoso está?", weight: "40%" },
   { key: "looks", label: "Quão bonito / bem apresentado?", weight: "15%" },
   { key: "creative", label: "Quão criativo / surpreendente?", weight: "15%" },
-  { key: "faithful", label: "Fez jus à sobremesa sorteada?", weight: "20%" },
+  { key: "faithful", label: "Parece com a sobremesa sorteada?", weight: "20%" },
 ] as const;
 
 const EMPTY: Scores = { tasty: 0, looks: 0, creative: 0, faithful: 0, guess: 0 };
@@ -145,10 +146,12 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
 
       <DishHeader dish={dish} pos={index + 1} total={dishes.length} score={liveScore(scores)} />
 
-      {QUESTIONS.map((q) => (
+      {QUESTIONS.map((q) => {
+        const label = q.key === "faithful" ? faithfulLabel(dish.dessertName) : q.label;
+        return (
         <section key={q.key} className={styles.question}>
           <div className={styles.qRow}>
-            <span className={styles.qLabel}>{q.label}</span>
+            <span className={styles.qLabel}>{label}</span>
             <span className={styles.qWeight}>peso {q.weight}</span>
           </div>
           <div className={styles.scale}>
@@ -156,7 +159,7 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
               <button
                 key={v}
                 type="button"
-                aria-label={`${q.label} nota ${v}`}
+                aria-label={`${label} nota ${v}`}
                 className={`${styles.scaleBtn} ${scores[q.key] === v ? styles.scaleSelected : ""}`}
                 onClick={() => setScore(q.key, v)}
               >
@@ -165,12 +168,13 @@ export function DegustacaoView({ code, participantId }: { code: string; particip
             ))}
           </div>
         </section>
-      ))}
+        );
+      })}
 
       <section className={styles.question}>
         <div className={styles.qRow}>
           <span className={styles.qLabel}>Qual foi o ingrediente secreto?</span>
-          <span className={styles.qWeight}>peso 10% · +10 se acertar</span>
+          <span className={styles.qWeight}>{INGREDIENT_HINT}</span>
         </div>
         <div className={styles.guessGrid}>
           {dish.options.map((o) => (
