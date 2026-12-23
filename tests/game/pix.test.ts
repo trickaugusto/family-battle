@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPixPayload, crc16, whatsappLink } from "../../lib/game/pix";
+import { buildPixPayload, crc16, isPixPayload, resolvePixPayload, whatsappLink } from "../../lib/game/pix";
 
 describe("crc16", () => {
   it("should match the canonical CRC16-CCITT-FALSE check value of '123456789' as 29B1", () => {
@@ -62,5 +62,35 @@ describe("whatsappLink", () => {
     expect(whatsappLink("5511999999999", "Oi, tudo bem?")).toBe(
       "https://wa.me/5511999999999?text=Oi%2C%20tudo%20bem%3F",
     );
+  });
+});
+
+const BANK_PAYLOAD =
+  "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540510.005802BR5925Fulano de Tal da Silva Ex6009SAO PAULO62140510ExEmPlO1236304D4D7";
+
+describe("isPixPayload", () => {
+  it("should accept a full copia-e-cola code with a valid crc", () => {
+    expect(isPixPayload(BANK_PAYLOAD)).toBe(true);
+  });
+
+  it("should reject a plain pix key", () => {
+    expect(isPixPayload("+5511999999999")).toBe(false);
+  });
+
+  it("should reject a copia-e-cola code with a wrong crc", () => {
+    expect(isPixPayload(`${BANK_PAYLOAD.slice(0, -4)}0000`)).toBe(false);
+  });
+});
+
+describe("resolvePixPayload", () => {
+  const rest = { merchantName: "Patrick", merchantCity: "Sao Paulo", amountCents: 1000 };
+
+  it("should use a pasted copia-e-cola code as is and ignore surrounding whitespace", () => {
+    expect(resolvePixPayload({ key: ` ${BANK_PAYLOAD}\n`, ...rest })).toBe(BANK_PAYLOAD);
+  });
+
+  it("should build the payload from a plain key", () => {
+    const input = { key: "+5511999999999", ...rest };
+    expect(resolvePixPayload(input)).toBe(buildPixPayload(input));
   });
 });
