@@ -30,10 +30,10 @@ Guia do organizador, do lançamento até o fim do almoço do dia 25. Cada passo 
 
    | Cota | Preço | Vagas | Onde aparece |
    | --- | --- | --- | --- |
-   | Entrada | R$ 50 | 1 | Selo embaixo do QR na TV |
-   | Master | R$ 20 | 2 | Tela cheia no celular e na TV a cada troca de fase |
-   | Ouro | R$ 10 | até 4 | Carrossel na TV |
-   | Prata | R$ 5 | até 6 | Faixa no rodapé da TV |
+   | Entrada | R$ 16 | 1 | Selo embaixo do QR na TV |
+   | Master | R$ 8 | 2 | Tela cheia no celular e na TV a cada troca de fase |
+   | Ouro | R$ 4 | até 4 | Carrossel na TV |
+   | Prata | R$ 2 | até 6 | Faixa no rodapé da TV |
 
 9. **Troféus** (mesma tela, seção "Troféus oficiais"): pra cada troféu, escolha quem banca e qual é o prêmio. Quem só banca um troféu entra como Prata com "Pago" marcado, pra o nome aparecer no encerramento.
 10. **Presentes do leilão** (Cadastros → Presentes): cadastre a quantidade, de 20 a 30, e use "Gerar valores aleatoriamente" pros lances iniciais. Dá pra fazer isso até o dia.
