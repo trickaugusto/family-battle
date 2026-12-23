@@ -56,6 +56,25 @@ export function buildPixPayload(input: PixInput): string {
   return `${toCrc}${crc16(toCrc)}`;
 }
 
+/**
+ * É um copia-e-cola completo (gerado pelo banco)? Começa com o indicador
+ * "000201" e termina com o campo 63 trazendo o CRC certo do resto.
+ */
+export function isPixPayload(value: string): boolean {
+  if (!value.startsWith("000201") || value.length < 12) return false;
+  const body = value.slice(0, -4);
+  return body.endsWith("6304") && crc16(body) === value.slice(-4).toUpperCase();
+}
+
+/**
+ * Copia-e-cola a exibir: se `key` já é um código completo do banco, usa como
+ * veio (só sem espaços nas pontas); senão, monta a partir da chave.
+ */
+export function resolvePixPayload(input: PixInput): string {
+  const key = input.key.trim();
+  return isPixPayload(key) ? key : buildPixPayload({ ...input, key });
+}
+
 /** Link wa.me com o texto url-encoded, pro botão de comprovante. */
 export function whatsappLink(phoneDigits: string, text: string): string {
   return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`;

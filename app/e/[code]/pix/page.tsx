@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buildPixPayload, whatsappLink } from "../../../../lib/game/pix";
+import { isPixPayload, resolvePixPayload, whatsappLink } from "../../../../lib/game/pix";
 import { normalizeEventCode } from "../../../../lib/game/identity";
 import { receiptMessage } from "../../../../lib/ui/pix-view";
 import { getAuthUid } from "../../../../lib/server/session";
@@ -21,10 +21,12 @@ function pixSecrets(): {
   amountCents: number;
   whatsapp: string | null;
 } | null {
-  const key = process.env.PIX_KEY;
-  const merchantName = process.env.PIX_MERCHANT_NAME;
-  const merchantCity = process.env.PIX_MERCHANT_CITY;
-  if (!key || !merchantName || !merchantCity) return null;
+  const key = process.env.PIX_KEY?.trim();
+  // Copia-e-cola completo do banco dispensa nome e cidade (já vêm dentro dele).
+  const pasted = key ? isPixPayload(key) : false;
+  const merchantName = process.env.PIX_MERCHANT_NAME || (pasted ? "" : undefined);
+  const merchantCity = process.env.PIX_MERCHANT_CITY || (pasted ? "" : undefined);
+  if (!key || merchantName === undefined || merchantCity === undefined) return null;
   return {
     key,
     merchantName,
@@ -73,7 +75,7 @@ export default async function PixPage({ params }: { params: Promise<{ code: stri
     : undefined;
   const name = device?.participant_id ? await personName(client, device.participant_id) : "";
 
-  const payload = buildPixPayload({
+  const payload = resolvePixPayload({
     key: secrets.key,
     merchantName: secrets.merchantName,
     merchantCity: secrets.merchantCity,
