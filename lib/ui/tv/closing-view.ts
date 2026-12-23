@@ -59,6 +59,15 @@ export function awardLines(awards: readonly AwardRow[]): AwardLine[] {
   });
 }
 
+/**
+ * Título da seção de troféus: só cita os patrocinadores quando ao menos um
+ * troféu tem patrocinador; sem nenhum, fica "TROFÉUS OFICIAIS".
+ */
+export function awardsSectionTitle(awards: readonly AwardRow[]): string {
+  const sponsored = awards.some((a) => a.sponsorName);
+  return sponsored ? "TROFÉUS OFICIAIS · PRÊMIOS DOS PATROCINADORES" : "TROFÉUS OFICIAIS";
+}
+
 export interface BalanceRow {
   name: string;
   coins: string;

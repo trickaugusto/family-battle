@@ -4,6 +4,7 @@ import { Skeleton } from "../../../../_ui/skeleton";
 import { useClosing } from "../../../../../lib/realtime/hooks";
 import {
   awardLines,
+  awardsSectionTitle,
   balanceRows,
   closingSubtitle,
   giftLine,
@@ -40,7 +41,8 @@ export default function ClosingScene({ code, identity }: TvSceneProps) {
   const poorest = data?.poorest ?? null;
   const topGift = data?.topGift ?? null;
   const pot = data?.pot ?? null;
-  const awards = awardLines(data?.awards ?? []);
+  const awardRows = data?.awards ?? [];
+  const awards = awardLines(awardRows);
   const people = balanceRows(data?.balances ?? []);
 
   return (
@@ -87,7 +89,7 @@ export default function ClosingScene({ code, identity }: TvSceneProps) {
       </div>
 
       <section className={styles.awards}>
-        <div className={styles.sectionTitle}>TROFÉUS OFICIAIS · PRÊMIOS DOS PATROCINADORES</div>
+        <div className={styles.sectionTitle}>{awardsSectionTitle(awardRows)}</div>
         <div className={styles.awardCards}>
           {awards.map((a) => (
             <div key={a.title} className={styles.awardCard}>

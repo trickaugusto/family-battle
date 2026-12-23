@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AwardRow, ClosingBalance, ClosingGift, ClosingRead } from "../../lib/server/read/closing";
-import { awardLines, balanceRows, closingSubtitle, giftLine } from "../../lib/ui/tv/closing-view";
+import { awardLines, awardsSectionTitle, balanceRows, closingSubtitle, giftLine } from "../../lib/ui/tv/closing-view";
 
 function award(over: Partial<AwardRow>): AwardRow {
   return {
@@ -92,3 +92,16 @@ describe("balanceRows", () => {
 // Type guard: a full ClosingRead stays assignable to the view inputs.
 const _sample: ClosingRead["counts"] = { sold: 1, resales: 0 };
 void _sample;
+
+describe("awardsSectionTitle", () => {
+  it("should mention the sponsors when at least one trophy has a sponsor", () => {
+    const awards = [award({ sponsorName: null }), award({ kind: "fair_judge", sponsorName: "Padaria da Vó" })];
+    expect(awardsSectionTitle(awards)).toBe("TROFÉUS OFICIAIS · PRÊMIOS DOS PATROCINADORES");
+  });
+
+  it("should drop the sponsors part when no trophy has a sponsor", () => {
+    const awards = [award({ sponsorName: null }), award({ kind: "fair_judge", sponsorName: null })];
+    expect(awardsSectionTitle(awards)).toBe("TROFÉUS OFICIAIS");
+    expect(awardsSectionTitle([])).toBe("TROFÉUS OFICIAIS");
+  });
+});
