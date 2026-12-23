@@ -268,10 +268,10 @@ Por brincadeira, o evento tem patrocinadores (negócios ou "marcas" da família)
 
 | Cota | Vagas | Onde aparece | Preço |
 | --- | --- | --- | --- |
-| Entrada | 1, exclusiva | Selo embaixo do QR code de entrada na TV ("A entrada é um oferecimento de…"), visto por todo mundo ao chegar. A cota mais cara | R$ 50 |
-| Master | Mais de 1, em rodízio | Tela cheia no celular ao entrar e a cada troca de fase ("Oferecimento: …"); chamada na TV na grande revelação ("A grande revelação é oferecida por…") | R$ 20 |
-| Ouro | Mais de 1, em carrossel | Carrossel lateral na TV, com logo grande e slogan, mais tempo na tela | R$ 10 |
-| Prata | Sem limite | Logo pequeno na faixa de rodapé da TV, passando o tempo todo | R$ 5 |
+| Entrada | 1, exclusiva | Selo embaixo do QR code de entrada na TV ("A entrada é um oferecimento de…"), visto por todo mundo ao chegar. A cota mais cara | R$ 16 |
+| Master | Mais de 1, em rodízio | Tela cheia no celular ao entrar e a cada troca de fase ("Oferecimento: …"); chamada na TV na grande revelação ("A grande revelação é oferecida por…") | R$ 8 |
+| Ouro | Mais de 1, em carrossel | Carrossel lateral na TV, com logo grande e slogan, mais tempo na tela | R$ 4 |
+| Prata | Sem limite | Logo pequeno na faixa de rodapé da TV, passando o tempo todo | R$ 2 |
 
 - **Rodízio:** com mais de um patrocinador na mesma cota, cada um aparece por vez. No Ouro, o carrossel troca a cada poucos segundos. No Master, cada momento (entrada, troca de fase, grande revelação) é de um patrocinador, em rodízio.
 - Quanto mais visível e exclusivo o espaço, mais caro.
@@ -279,7 +279,7 @@ Por brincadeira, o evento tem patrocinadores (negócios ou "marcas" da família)
 - A faixa e o carrossel aparecem em todas as cenas da TV, menos nos momentos de revelação, que ficam limpos.
 - A tela cheia do Master no celular não aparece quando a fase nova é de apostas, pra não comer o bônus de coragem do 1º minuto.
 - **Vagas recomendadas** (o app não trava, o admin respeita na venda): Master **2**, Ouro **até 4**, Prata **até 6**. No Master, os 7 momentos do dia (check-in, degustação, finalistas, voto da final, grande revelação, leilão, encerramento) se dividem 3/4 com 2 patrocinadores; com 3, a divisão fica 3/3/1. No Ouro, o carrossel troca a cada 6 s, então 4 voltam a cada 24 s. Na Prata, até 6 nomes ainda dá pra ler na faixa.
-- Com tudo vendido: R$ 50 + 2×20 + 4×10 + 6×5 = R$ 160.
+- Com tudo vendido: R$ 16 + 2×8 + 4×4 + 6×2 = R$ 60.
 - O dinheiro dos patrocínios vai pro organizador, que decide o uso depois.
 
 **Troféus oficiais**
