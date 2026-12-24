@@ -4,6 +4,7 @@ import {
   RAIL_HEIGHT_PX,
   railShowsGold,
   railState,
+  silverMarquee,
   sceneHeightPx,
   type RailSlot,
 } from "../../lib/ui/tv/rail";
@@ -74,5 +75,33 @@ describe("railState", () => {
   it("should fall back to the invite when the only sponsors are gold but the scene hides gold", () => {
     const state: RailSlot = railState([gold("Doces da Dinda")], [], false);
     expect(state.kind).toBe("invite");
+  });
+});
+
+describe("silverMarquee", () => {
+  it("should repeat a single sponsor until the strip is covered", () => {
+    const m = silverMarquee(["A"]);
+    expect(m.half).toEqual(["A", "A", "A", "A", "A", "A"]);
+  });
+
+  it("should alternate two sponsors one after the other", () => {
+    const m = silverMarquee(["A", "B"]);
+    expect(m.half).toEqual(["A", "B", "A", "B", "A", "B"]);
+  });
+
+  it("should keep the list as is when it already covers the strip", () => {
+    const list = ["A", "B", "C", "D", "E", "F", "G"];
+    expect(silverMarquee(list).half).toEqual(list);
+  });
+
+  it("should scale the loop duration with the number of items shown", () => {
+    expect(silverMarquee(["A"]).durationSec).toBe(silverMarquee(["A", "B"]).durationSec);
+    expect(silverMarquee(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]).durationSec).toBeGreaterThan(
+      silverMarquee(["A"]).durationSec,
+    );
+  });
+
+  it("should return an empty loop when there are no sponsors", () => {
+    expect(silverMarquee([]).half).toEqual([]);
   });
 });
