@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Phase } from "../../lib/game/types";
 import { PHASES } from "../../lib/game/types";
-import { masterForMoment, momentIndexForPhase } from "../../lib/game/sponsorship";
+import { pickMaster } from "../../lib/game/sponsorship";
 import type { Sponsor } from "../../lib/server/read/sponsors";
 import { useSponsors } from "../../lib/realtime/hooks";
 import {
@@ -81,7 +81,7 @@ export function MasterOffering() {
       writeSeen(code, phase);
       return;
     }
-    const master = masterForMoment(paidMasters, momentIndexForPhase(phase));
+    const master = pickMaster(paidMasters, Math.random);
     if (!master) {
       writeSeen(code, phase);
       return;

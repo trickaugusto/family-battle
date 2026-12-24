@@ -3,50 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   GOLD_PERIOD_MS,
   goldAt,
-  masterForMoment,
-  momentIndexForPhase,
+  pickMaster,
   silverOrder,
 } from "../../lib/game/sponsorship";
-import { PHASES } from "../../lib/game/types";
 
 const named = (names: readonly string[]): { name: string }[] => names.map((name) => ({ name }));
-
-describe("masterForMoment", () => {
-  it("should rotate masters one per moment and wrap around", () => {
-    const masters = named(["A", "B", "C"]);
-    expect(masterForMoment(masters, 0)?.name).toBe("A");
-    expect(masterForMoment(masters, 1)?.name).toBe("B");
-    expect(masterForMoment(masters, 2)?.name).toBe("C");
-    expect(masterForMoment(masters, 3)?.name).toBe("A");
-    expect(masterForMoment(masters, 7)?.name).toBe("B");
-  });
-
-  it("should return null when there is no paid master", () => {
-    expect(masterForMoment([], 0)).toBeNull();
-    expect(masterForMoment([], 5)).toBeNull();
-  });
-
-  it("should treat a negative moment index as zero", () => {
-    const masters = named(["A", "B"]);
-    expect(masterForMoment(masters, -1)?.name).toBe("A");
-    expect(masterForMoment(masters, -10)?.name).toBe("A");
-  });
-});
-
-describe("momentIndexForPhase", () => {
-  it("should keep the same master for the same phase", () => {
-    const masters = named(["A", "B", "C"]);
-    const a = masterForMoment(masters, momentIndexForPhase("grand_reveal"));
-    const b = masterForMoment(masters, momentIndexForPhase("grand_reveal"));
-    expect(a?.name).toBe(b?.name);
-  });
-
-  it("should be the position of the phase in PHASES", () => {
-    expect(momentIndexForPhase("setup")).toBe(0);
-    expect(momentIndexForPhase("closed")).toBe(PHASES.length - 1);
-    expect(momentIndexForPhase("grand_reveal")).toBe(PHASES.indexOf("grand_reveal"));
-  });
-});
 
 describe("goldAt", () => {
   it("should advance the gold carousel every six seconds", () => {
@@ -82,5 +43,28 @@ describe("silverOrder", () => {
     const copy = [...silvers];
     silverOrder(silvers);
     expect(silvers).toEqual(copy);
+  });
+});
+
+describe("pickMaster", () => {
+  const masters = named(["A", "B"]);
+
+  it("should pick each master according to the random draw", () => {
+    expect(pickMaster(masters, () => 0)?.name).toBe("A");
+    expect(pickMaster(masters, () => 0.49)?.name).toBe("A");
+    expect(pickMaster(masters, () => 0.5)?.name).toBe("B");
+    expect(pickMaster(masters, () => 0.999)?.name).toBe("B");
+  });
+
+  it("should always pick the only master when there is one", () => {
+    expect(pickMaster(named(["A"]), () => 0.9)?.name).toBe("A");
+  });
+
+  it("should return null without masters", () => {
+    expect(pickMaster([], () => 0.3)).toBeNull();
+  });
+
+  it("should stay inside the list even when the draw returns 1", () => {
+    expect(pickMaster(masters, () => 1)?.name).toBe("B");
   });
 });

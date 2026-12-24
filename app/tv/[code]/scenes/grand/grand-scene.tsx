@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 
 import { Skeleton } from "../../../../_ui/skeleton";
-import { masterForMoment, momentIndexForPhase } from "../../../../../lib/game/sponsorship";
-import type { Phase } from "../../../../../lib/game/types";
+import { pickMaster } from "../../../../../lib/game/sponsorship";
 import { useClosing, useReveal, useSponsors } from "../../../../../lib/realtime/hooks";
 import { revealView } from "../../../../../lib/ui/reveal-view";
 import type { PodiumRow } from "../../../../../lib/ui/tv/grand-view";
@@ -33,11 +33,12 @@ const PODIUM_COINS = [500, 300, 150] as const;
  * (não há mais bloco "QUEM FEZ CADA PRATO": o pódio já mostra autor e
  * sobremesa, agora com a foto). Tudo respeita `prefers-reduced-motion`.
  */
-export default function GrandScene({ code, identity, phase, revealStep }: TvSceneProps) {
+export default function GrandScene({ code, identity, revealStep }: TvSceneProps) {
   const reveal = useReveal(code, identity);
   const closing = useClosing(code, identity);
   const sponsors = useSponsors(code, identity);
   const reduce = useReducedMotion() ?? false;
+  const [masterDraw] = useState(() => Math.random());
 
   if (reveal.isPending) {
     return (
@@ -53,10 +54,8 @@ export default function GrandScene({ code, identity, phase, revealStep }: TvScen
   const isPodium = view?.isLast ?? false;
   const championRevealed = step >= 1;
 
-  const master = masterForMoment(
-    sponsors.data?.masters ?? [],
-    momentIndexForPhase(phase as Phase),
-  );
+  // Sorteio fixo por montagem da cena: a chamada não troca a cada re-render.
+  const master = pickMaster(sponsors.data?.masters ?? [], () => masterDraw);
   const sponsorLine = grandSponsorLine(master);
 
   const cards = duelCards(results, step);
