@@ -1,30 +1,23 @@
-import { PHASES, type Phase } from "./types";
-
 /**
- * Rodízio do patrocínio (D17): tudo é função pura, sem estado no banco. A TV e
- * o celular derivam o mesmo patrocinador do mesmo instante, então os dois
- * mostram sempre a mesma coisa.
+ * Rodízio do patrocínio (D17): tudo é função pura, sem estado no banco. O ouro
+ * é dirigido pelo relógio (TV e celular iguais no mesmo instante); o master é
+ * sorteado a cada exibição (revisto em 24/12).
  */
 
 /** O carrossel ouro troca de patrocinador a cada 6 segundos. */
 export const GOLD_PERIOD_MS = 6_000;
 
 /**
- * Posição da fase em `PHASES`. É o "momento" que escolhe o master da vez: cada
- * fase tem um master fixo, então a chamada não pisca ao re-renderizar.
+ * Master sorteado pra uma exibição do cartão. Com mais de um master pago, cada
+ * aparição (celular ao entrar/trocar de fase, TV na troca, chamada da grande
+ * revelação) sorteia um, pra todos dividirem a exposição mesmo quando o evento
+ * fica parado numa fase. O sorteio (`random`, em [0, 1)) vem de quem chama:
+ * `lib/game` não usa aleatoriedade própria. Lista vazia ⇒ null.
  */
-export function momentIndexForPhase(phase: Phase): number {
-  return PHASES.indexOf(phase);
-}
-
-/**
- * Master da vez, por rodízio em módulo sobre a posição do momento. Lista vazia
- * ⇒ null; índice negativo é tratado como 0 (começo do rodízio).
- */
-export function masterForMoment<T>(masters: readonly T[], momentIndex: number): T | null {
+export function pickMaster<T>(masters: readonly T[], random: () => number): T | null {
   if (masters.length === 0) return null;
-  const safe = momentIndex < 0 ? 0 : momentIndex;
-  return masters[safe % masters.length] ?? null;
+  const index = Math.min(Math.floor(random() * masters.length), masters.length - 1);
+  return masters[Math.max(index, 0)] ?? null;
 }
 
 /**

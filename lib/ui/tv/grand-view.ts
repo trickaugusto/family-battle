@@ -11,7 +11,7 @@ function reais(cents: number): string {
 /**
  * Chamada própria da cota Master nesta cena (regras de negócio §
  * Patrocinadores): uma linha única no alto. Sem master pago, não sai nada —
- * `masterForMoment` já devolve só pago, mas a view blinda de novo.
+ * `pickMaster` sorteia entre os pagos, mas a view blinda de novo.
  */
 export function grandSponsorLine(master: Sponsor | null): string | null {
   if (!master || !master.paid) return null;

@@ -273,12 +273,12 @@ Por brincadeira, o evento tem patrocinadores (negócios ou "marcas" da família)
 | Ouro | Mais de 1, em carrossel | Carrossel lateral na TV, com logo grande e slogan, mais tempo na tela | R$ 4 |
 | Prata | Sem limite | Logo pequeno na faixa de rodapé da TV, passando o tempo todo | R$ 2 |
 
-- **Rodízio:** com mais de um patrocinador na mesma cota, cada um aparece por vez. No Ouro, o carrossel troca a cada poucos segundos. No Master, cada momento (entrada, troca de fase, grande revelação) é de um patrocinador, em rodízio.
+- **Rodízio:** com mais de um patrocinador na mesma cota, cada um aparece por vez. No Ouro, o carrossel troca a cada poucos segundos. No Master, cada aparição (entrada, troca de fase, grande revelação) sorteia um dos patrocinadores, pra todos aparecerem mesmo quando o evento fica parado numa fase.
 - Quanto mais visível e exclusivo o espaço, mais caro.
 - O admin cadastra cada patrocinador com nome, logo, slogan e cota, e marca quando pagou. Só patrocinador pago aparece.
 - A faixa e o carrossel aparecem em todas as cenas da TV, menos nos momentos de revelação, que ficam limpos.
 - A tela cheia do Master no celular não aparece quando a fase nova é de apostas, pra não comer o bônus de coragem do 1º minuto.
-- **Vagas recomendadas** (o app não trava, o admin respeita na venda): Master **2**, Ouro **até 4**, Prata **até 6**. No Master, os 7 momentos do dia (check-in, degustação, finalistas, voto da final, grande revelação, leilão, encerramento) se dividem 3/4 com 2 patrocinadores; com 3, a divisão fica 3/3/1. No Ouro, o carrossel troca a cada 6 s, então 4 voltam a cada 24 s. Na Prata, até 6 nomes ainda dá pra ler na faixa.
+- **Vagas recomendadas** (o app não trava, o admin respeita na venda): Master **2**, Ouro **até 4**, Prata **até 6**. No Master, o sorteio divide as aparições por igual, em média, entre os patrocinadores. No Ouro, o carrossel troca a cada 6 s, então 4 voltam a cada 24 s. Na Prata, até 6 nomes ainda dá pra ler na faixa.
 - Com tudo vendido: R$ 16 + 2×8 + 4×4 + 6×2 = R$ 60.
 - O dinheiro dos patrocínios vai pro organizador, que decide o uso depois.
 
