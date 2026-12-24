@@ -10,6 +10,7 @@ import { getAuthUid } from "../../../../lib/server/session";
 import { readDrawProgress } from "../../../../lib/server/read/draw-progress";
 import { AdvanceButton } from "./advance-button";
 import { DayPanel } from "./day-panel";
+import { DishPhotosCard } from "./dish-photos-card";
 import { DrawProgress } from "./draw-progress";
 import { EventQrCard } from "./event-qr-card";
 import { PrepChecklist } from "./prep-checklist";
@@ -121,6 +122,7 @@ export default async function AdminPanelPage({ params }: { params: Promise<{ cod
       <PrepChecklist code={ev.code} rows={checklist} />
 
       {drawProgress ? <DrawProgress progress={drawProgress} /> : null}
+      {ev.phase === "draw_closed" ? <DishPhotosCard code={ev.code} identity={authUid} /> : null}
 
       <div className={styles.spacer} />
 

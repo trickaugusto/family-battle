@@ -23,8 +23,8 @@ describe("queryKeysForTopic", () => {
     expect(queryKeysForTopic("wallet")).toEqual(["wallet"]);
   });
 
-  it("should refresh the vote progress and the tasting screen on a votes event", () => {
-    expect(queryKeysForTopic("votes").sort()).toEqual(["tasting", "votes"]);
+  it("should refresh the vote progress, the tasting screen and the admin dish list on a votes event", () => {
+    expect(queryKeysForTopic("votes").sort()).toEqual(["checkin", "tasting", "votes"]);
   });
 
   it("should refresh the auctioneer's buyer list when someone joins", () => {

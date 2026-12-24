@@ -836,3 +836,28 @@
   font-size: 14px;
   line-height: 1.4;
 }
+
+/* Fotos dos pratos (sorteio fechado e check-in). */
+.dishThumbLink {
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+
+.dishPhotoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #221e33;
+  padding-top: 8px;
+}
+
+.dishPhotoRow:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.dishPhotoRow .checkinName,
+.checkinRow .checkinName {
+  flex: 1 1 auto;
+}
