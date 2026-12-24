@@ -26,6 +26,11 @@ export interface PhotoInputProps {
   currentUrl?: string | null;
   /** Chamado depois do upload e da gravação do caminho no servidor. */
   onUploaded?: (path: string) => void;
+  /**
+   * Mostra a miniatura grande (4:3) acima do botão. Padrão true; a lista do
+   * check-in desliga porque já tem a própria miniatura pequena na linha.
+   */
+  showThumb?: boolean;
 }
 
 /** Compressão da imagem: lado maior ≤1280 (de `fitWithin`), JPEG por tipo (`jpegQualityFor`). */
@@ -76,7 +81,7 @@ function toJpeg(img: HTMLImageElement, kind: PhotoKind): Promise<Blob> {
  * nunca escolhe onde grava. Estados: "Escolher foto" → "Enviando…" → "Foto
  * enviada ✓"; erro vira mensagem no lugar, sem `alert`.
  */
-export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded }: PhotoInputProps) {
+export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded, showThumb = true }: PhotoInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<PhotoStatus>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +146,7 @@ export function PhotoInput({ code, kind, targetId, currentUrl, onUploaded }: Pho
 
   return (
     <div className={styles.wrap}>
-      {thumb ? <img className={styles.thumb} data-kind={kind} src={thumb} alt="" /> : null}
+      {showThumb && thumb ? <img className={styles.thumb} data-kind={kind} src={thumb} alt="" /> : null}
       <input
         ref={inputRef}
         type="file"
