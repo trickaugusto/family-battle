@@ -6,6 +6,7 @@ import { actionButtonClass, ButtonSpinner } from "../../../_ui/button-spinner";
 import { Skeleton } from "../../../_ui/skeleton";
 import { setCheckinAction } from "../../../../lib/server/actions/battle";
 import { useCheckinDishes } from "../../../../lib/realtime/hooks";
+import { DishThumb } from "./dish-thumb";
 import styles from "./admin.module.css";
 
 /** Qual botão está no ar: o prato e qual das duas ações. */
@@ -51,6 +52,7 @@ export function CheckinList({ code, identity }: { code: string; identity: string
         const absentBusy = pending && busy?.dishId === d.dishId && busy.action === "absent";
         return (
           <div key={d.dishId} className={styles.checkinRow}>
+            <DishThumb url={d.photoUrl} alt={`Foto de ${d.dessertName}`} />
             <span className={styles.checkinName}>
               {d.cookName}
               <small>{d.dessertName}</small>

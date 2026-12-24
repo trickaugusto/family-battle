@@ -40,8 +40,10 @@ const MAP: Record<RealtimeTopic, readonly QueryKey[]> = {
   bets: ["odds", "me"],
   // Lançamento no ledger: só a carteira.
   wallet: ["wallet"],
-  // Questionário/voto enviado: o contador e a tela de degustação.
-  votes: ["votes", "tasting"],
+  // Questionário/voto enviado: o contador e a tela de degustação. A foto do
+  // prato também sai por este aviso, então recarrega a lista de pratos do
+  // admin (fotos no sorteio fechado e no check-in).
+  votes: ["votes", "tasting", "checkin"],
   // Check-in de prato mexe na lista do painel; gente nova entra no "Quem
   // levou?" do leiloeiro (o ranking vem na leitura do leilão).
   people: ["checkin", "auction"],
