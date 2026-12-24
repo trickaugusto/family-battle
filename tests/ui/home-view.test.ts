@@ -11,6 +11,19 @@ describe("roleLabel", () => {
 });
 
 describe("nowCard", () => {
+  it("should not talk about the check-in yet when the draw is closed but the event day has not started", () => {
+    const card = nowCard("draw_closed");
+    expect(card.title).toBe("Sorteio fechado");
+    expect(card.sub).not.toContain("confirmando quem chegou");
+    expect(card.sub).toContain("foto");
+  });
+
+  it("should tell that the organizer is checking the dishes in during the check-in", () => {
+    const card = nowCard("checkin");
+    expect(card.title).toBe("Check-in dos pratos");
+    expect(card.sub).toContain("confirmando quem chegou");
+  });
+
   it("should point to the TV while the finalists are revealed", () => {
     const card = nowCard("qualif_revealed");
     expect(card.title).toBe("Olha a TV");

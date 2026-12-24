@@ -49,7 +49,16 @@ export function nowCard(phase: Phase, drawDone = false, isFinalist = false): Now
       tone: "lime",
     };
   }
-  if (phase === "draw_closed" || phase === "checkin") {
+  // O sorteio pode fechar na véspera (pra cozinheiro já mandar a foto): o card
+  // não pode falar de check-in acontecendo antes do dia do evento.
+  if (phase === "draw_closed") {
+    return {
+      title: "Sorteio fechado",
+      sub: "Cozinheiros: hora de preparar o prato e mandar a foto. O check-in abre no dia do evento.",
+      tone: "light",
+    };
+  }
+  if (phase === "checkin") {
     return {
       title: "Check-in dos pratos",
       sub: "O organizador está confirmando quem chegou. A degustação começa já já.",
