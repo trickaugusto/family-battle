@@ -64,3 +64,30 @@ export function railState<G, S>(
     hasSilver,
   };
 }
+
+/** Mínimo de itens por "metade" do marquee: cobre a faixa prata a 1920 px. */
+const MIN_MARQUEE_ITEMS = 6;
+
+/** Segundos que cada item leva pra atravessar (mantém a velocidade constante). */
+const SECONDS_PER_ITEM = 6;
+
+export interface SilverMarquee<T> {
+  /** Uma volta completa: a lista repetida até cobrir a faixa. O track renderiza 2x. */
+  half: T[];
+  /** Duração de uma volta, proporcional ao nº de itens. */
+  durationSec: number;
+}
+
+/**
+ * Monta a volta do marquee prata. Com poucos patrocinadores a fila duplicada
+ * ficava mais estreita que a faixa e o loop aparecia com buracos e saltos; aqui
+ * a lista é repetida em ordem (1 patrocinador = o mesmo sempre; 2 = um, outro,
+ * um, outro…) até ter ao menos `MIN_MARQUEE_ITEMS` itens. A duração cresce com
+ * o nº de itens pra velocidade ficar igual em qualquer quantidade.
+ */
+export function silverMarquee<T>(items: readonly T[]): SilverMarquee<T> {
+  if (items.length === 0) return { half: [], durationSec: 0 };
+  const copies = Math.ceil(MIN_MARQUEE_ITEMS / items.length);
+  const half = Array.from({ length: copies }, () => items).flat();
+  return { half, durationSec: half.length * SECONDS_PER_ITEM };
+}

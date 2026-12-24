@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { goldAt, silverOrder } from "../../../../lib/game/sponsorship";
-import { railState } from "../../../../lib/ui/tv/rail";
+import { railState, silverMarquee } from "../../../../lib/ui/tv/rail";
 import type { Sponsor } from "../../../../lib/server/read/sponsors";
 import styles from "./chrome.module.css";
 
@@ -43,6 +43,7 @@ export function SponsorRail({
   }, []);
 
   const ordered = silverOrder(silvers);
+  const marquee = silverMarquee(ordered);
   const gold = goldAt(golds, elapsedMs);
   const state = railState(golds, ordered, showGold);
   const goldVisible = state.hasGold && gold !== null;
@@ -53,9 +54,12 @@ export function SponsorRail({
         <div className={styles.silver}>
           <span className={styles.silverTag}>PATROCÍNIO</span>
           <div className={styles.silverViewport}>
-            {/* A fila é duplicada: o segundo bloco entra sem corte na marquee. */}
-            <div className={styles.silverTrack}>
-              {[...ordered, ...ordered].map((s, i) => (
+            {/* A volta é repetida até cobrir a faixa e duplicada: o segundo bloco entra sem corte na marquee. */}
+            <div
+              className={styles.silverTrack}
+              style={{ animationDuration: `${marquee.durationSec}s` }}
+            >
+              {[...marquee.half, ...marquee.half].map((s, i) => (
                 <span className={styles.silverItem} key={`${s.id}-${i}`}>
                   {s.logoUrl ? (
                     <span className={styles.silverLogoBox}>
