@@ -34,7 +34,7 @@ export function DishPhotosCard({ code, identity }: { code: string; identity: str
           {progress.sent} de {progress.total}
         </span>
       </div>
-      <ul className={styles.drawList}>
+      <ul className={styles.dishPhotoList}>
         {progress.rows.map((d) => (
           <li key={d.dishId} className={styles.dishPhotoRow}>
             <DishThumb url={d.photoUrl} alt={`Foto de ${d.dessertName}`} />
@@ -42,8 +42,12 @@ export function DishPhotosCard({ code, identity }: { code: string; identity: str
               {d.cookName}
               <small>{d.dessertName}</small>
             </span>
-            <span className={d.photoUrl ? styles.drawDone : styles.drawPending}>
-              {d.photoUrl ? "mandou ✓" : "falta"}
+            <span
+              className={d.photoUrl ? styles.dishPhotoOk : styles.dishPhotoMissing}
+              role="img"
+              aria-label={d.photoUrl ? "mandou a foto" : "falta a foto"}
+            >
+              {d.photoUrl ? "✓" : "!"}
             </span>
           </li>
         ))}
