@@ -838,6 +838,19 @@
 }
 
 /* Fotos dos pratos (sorteio fechado e check-in). */
+.checkinItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #221e33;
+  padding-top: 10px;
+}
+
+.checkinItem:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
 .dishThumbLink {
   flex: none;
   display: block;

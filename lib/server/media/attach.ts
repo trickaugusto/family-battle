@@ -12,7 +12,8 @@ import { mediaPath, type MediaKind } from "./paths";
  *
  * - `sponsor-logo`: o organizador, num patrocinador do evento dele.
  * - `gift`: o **dono atual** do presente (quem comprou no leilão ou na vitrine).
- * - `dish`: o **cozinheiro** do prato.
+ * - `dish`: o **cozinheiro** do prato ou o **organizador** do evento do prato
+ *   (pra fotografar no check-in quando o cozinheiro não consegue).
  */
 
 export type MediaTarget = { kind: MediaKind; id: string };
@@ -61,12 +62,24 @@ async function ownedEventId(tx: Tx, authUid: string, target: MediaTarget): Promi
     return rows.length > 0 ? me.eventId : null;
   }
 
+  return dishEventId(tx, authUid, me, target.id);
+}
+
+/** Prato do evento do requisitante, sendo ele o cozinheiro ou o organizador. */
+async function dishEventId(
+  tx: Tx,
+  authUid: string,
+  me: { participantId: string; eventId: string },
+  dishId: string,
+): Promise<string | null> {
+  const isAdmin = (await adminEventId(tx, authUid)) === me.eventId;
   const rows = await tx.execute<{ id: string }>(sql`
     select d.id
     from dishes d
     join dish_secrets ds on ds.dish_id = d.id
     join games g on g.id = d.game_id
-    where d.id = ${target.id} and ds.cook_id = ${me.participantId} and g.event_id = ${me.eventId}
+    where d.id = ${dishId} and g.event_id = ${me.eventId}
+      and (${isAdmin} or ds.cook_id = ${me.participantId})
   `);
   return rows.length > 0 ? me.eventId : null;
 }

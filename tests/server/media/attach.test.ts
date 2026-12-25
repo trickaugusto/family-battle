@@ -129,6 +129,43 @@ describe("media ownership", () => {
     expect(rows[0]!.photo_path).toBe(mediaPath(f.eventId, "dish", f.dishId));
   });
 
+  it("should let the organizer attach the photo of a dish of their event", async () => {
+    const f = await seed();
+    const target = { kind: "dish" as const, id: f.dishId };
+    expect(await resolveUploadPath(ADMIN, target)).toEqual({
+      ok: true,
+      path: mediaPath(f.eventId, "dish", f.dishId),
+    });
+    expect((await attachMedia(ADMIN, target)).ok).toBe(true);
+    const rows = await queryTestDb<{ photo_path: string }>(
+      `select photo_path from dishes where id = '${f.dishId}'`,
+    );
+    expect(rows[0]!.photo_path).toBe(mediaPath(f.eventId, "dish", f.dishId));
+  });
+
+  it("should refuse a dish photo from the organizer of another event", async () => {
+    const f = await seed();
+    const [fam] = await queryTestDb<{ id: string }>(`insert into families (name) values ('G') returning id`);
+    const [other] = await queryTestDb<{ id: string }>(
+      `insert into events (family_id, name, code, phase)
+       values ('${fam!.id}', 'outro', '${newCode()}', 'checkin') returning id`,
+    );
+    const [m] = await queryTestDb<{ id: string }>(
+      `insert into members (family_id, name) values ('${fam!.id}', 'Outro admin') returning id`,
+    );
+    const [p] = await queryTestDb<{ id: string }>(
+      `insert into participants (event_id, member_id, role) values ('${other!.id}', '${m!.id}', 'admin') returning id`,
+    );
+    const otherAdmin = "99999999-9999-4999-8999-999999999999";
+    await queryTestDb(
+      `insert into devices (auth_uid, event_id, participant_id, kind)
+       values ('${otherAdmin}', '${other!.id}', '${p!.id}', 'participant')`,
+    );
+    const target = { kind: "dish" as const, id: f.dishId };
+    expect(await resolveUploadPath(otherAdmin, target)).toEqual({ ok: false, reason: "forbidden" });
+    expect(await attachMedia(otherAdmin, target)).toEqual({ ok: false, reason: "forbidden" });
+  });
+
   it("should refuse a dish photo from someone who is not the cook", async () => {
     const f = await seed();
     const target = { kind: "dish" as const, id: f.dishId };
