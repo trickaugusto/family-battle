@@ -857,10 +857,22 @@
   line-height: 0;
 }
 
+/* Lista sem rolagem própria: cresce com a página (só rolagem vertical). */
+.dishPhotoList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
 .dishPhotoRow {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   border-top: 1px solid #221e33;
   padding-top: 8px;
 }
@@ -873,4 +885,32 @@
 .dishPhotoRow .checkinName,
 .checkinRow .checkinName {
   flex: 1 1 auto;
+}
+
+/* Nome longo de sobremesa quebra linha em vez de empurrar o status pra fora. */
+.dishPhotoRow .checkinName small {
+  overflow-wrap: anywhere;
+}
+
+/* Status da foto como ícone redondo de tamanho fixo. */
+.dishPhotoOk,
+.dishPhotoMissing {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dishPhotoOk {
+  background: var(--accent);
+  color: #0e0c16;
+}
+
+.dishPhotoMissing {
+  border: 1.5px dashed var(--muted);
+  color: var(--muted);
 }
